@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
 import { ErrorModalService } from '../../services/error-modal.service';
 import { Patient, PatientService } from '../../services/patient.service';
-import { AssessmentService, Assessment } from '../../services/assessment.service';
+import { AssessmentService, Assessment, TypeCompileQuest } from '../../services/assessment.service';
 import { AssessmentPdfService } from '../../services/assessment-pdf.service';
 
 type SortDirection = 'asc' | 'desc' | '';
@@ -28,23 +28,28 @@ export class QuestionnaireAssessmentComponent implements OnInit {
   showPatientSelector = true;
   isLoading = false;
   
-  // Assessments for selected patient
+// Assessments for selected patient
   patientAssessments: Assessment[] = [];
   isLoadingAssessments = false;
 
   // Search
   searchLastName = '';
   searchFirstName = '';
-  
+
   // Sorting
   sortState: SortState = { column: '', direction: '' };
   sortableColumns = ['firstName', 'lastName', 'fiscalCode', 'birthDate'];
-  
+
   // Pagination
   currentPage = 1;
   pageSize = 10;
   pageSizeOptions = [5, 10, 25, 50];
   totalPages = 1;
+
+  // Tipo compilazione
+  typeCompileQuests: TypeCompileQuest[] = [];
+  showTypeSelector = false;
+  selectedType: TypeCompileQuest | null = null;
 
   constructor(
     private patientService: PatientService,
@@ -57,6 +62,7 @@ export class QuestionnaireAssessmentComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadPatients();
+    this.loadTypeCompileQuests();
 
     const patientId = this.route.snapshot.paramMap.get('patientId');
     if (patientId) {
@@ -69,6 +75,13 @@ export class QuestionnaireAssessmentComponent implements OnInit {
         error: () => this.errorModalService.showError('Paziente non trovato')
       });
     }
+  }
+
+  loadTypeCompileQuests(): void {
+    this.assessmentService.getTypeCompileQuests().subscribe({
+      next: types => this.typeCompileQuests = types,
+      error: () => this.errorModalService.showError('Impossibile caricare i tipi di compilazione')
+    });
   }
 
   loadPatients(): void {
@@ -249,8 +262,30 @@ export class QuestionnaireAssessmentComponent implements OnInit {
 
   onStartAssessment(): void {
     if (this.selectedPatient?.id) {
-      this.router.navigate(['/assessment/run', this.selectedPatient.id]);
+      this.showTypeSelector = true;
+      this.selectedType = null;
     }
+  }
+
+  selectType(type: TypeCompileQuest): void {
+    this.selectedType = type;
+  }
+
+  confirmStartAssessment(): void {
+    if (!this.selectedType) {
+      this.errorModalService.showError('Seleziona un tipo di compilazione');
+      return;
+    }
+    if (this.selectedPatient?.id) {
+      this.router.navigate(['/assessment/run', this.selectedPatient.id], {
+        state: { compileTypeId: this.selectedType.id }
+      });
+    }
+  }
+
+  cancelTypeSelector(): void {
+    this.showTypeSelector = false;
+    this.selectedType = null;
   }
 
   onDownloadPdf(assessment: Assessment): void {

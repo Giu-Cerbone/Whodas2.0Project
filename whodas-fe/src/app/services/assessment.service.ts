@@ -32,6 +32,7 @@ export interface Assessment {
   answeredItems?: number;
   missingItems?: number;
   interpretation?: string;
+  compileTypeId?: number;
 }
 
 export interface DomainScore {
@@ -63,9 +64,17 @@ export interface AssessmentResult {
   interpretation?: string;
 }
 
+export interface TypeCompileQuest {
+  id?: number;
+  descType?: string;
+  specificDesc?: string;
+  additionalNotes?: string;
+}
+
 @Injectable({providedIn: 'root'})
 export class AssessmentService {
   private baseUrl = `${environment.baseUrl}/${environment.apiVersion}/assessments`;
+  private typeCompileQuestUrl = `${environment.baseUrl}/${environment.apiVersion}/type-compile-quest`;
 
   constructor(private http: HttpClient) {}
 
@@ -99,5 +108,15 @@ export class AssessmentService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /** Recupera la lista dei tipi di compilazione del questionario. */
+  getTypeCompileQuests(): Observable<TypeCompileQuest[]> {
+    return this.http.get<TypeCompileQuest[]>(this.typeCompileQuestUrl);
+  }
+
+  /** Recupera un singolo tipo di compilazione per ID. */
+  getTypeCompileQuest(id: number): Observable<TypeCompileQuest> {
+    return this.http.get<TypeCompileQuest>(`${this.typeCompileQuestUrl}/${id}`);
   }
 }

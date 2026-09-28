@@ -75,8 +75,13 @@ public class Assessment {
     @Column(name = "scored_at")
     private LocalDateTime scoredAt;
 
-    @OneToMany(mappedBy = "assessment", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(targetEntity = ItemResponse.class, fetch = FetchType.LAZY, cascade =CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "assessment_id")
     private List<ItemResponse> responses;
+
+    /** Tipo di compilazione del questionario (FK a tab_type_compile_quest). */
+    @Column(name = "compile_type_id")
+    private Long compileTypeId;
 
     public Assessment() {}
 
@@ -124,4 +129,6 @@ public class Assessment {
     public void setScoredAt(LocalDateTime scoredAt) { this.scoredAt = scoredAt; }
     public List<ItemResponse> getResponses() { return responses; }
     public void setResponses(List<ItemResponse> responses) { this.responses = responses; }
+    public Long getCompileTypeId() { return compileTypeId; }
+    public void setCompileTypeId(Long compileTypeId) { this.compileTypeId = compileTypeId; }
 }

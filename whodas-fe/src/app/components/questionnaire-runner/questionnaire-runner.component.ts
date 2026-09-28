@@ -18,6 +18,7 @@ import { QuestionnaireRunnerService, QuestionnaireItem, QuestionnaireDomain, Que
 export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   patient: Patient | null = null;
   patientId: number | null = null;
+  compileTypeId: number | null = null;
   
   domains: QuestionnaireDomain[] = [];
   currentItem: QuestionnaireItem | null = null;
@@ -44,7 +45,7 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   ];
 
   constructor(
-    private route: ActivatedRoute,
+    private route:ActivatedRoute,
     private router: Router,
     private patientService: PatientService,
     private assessmentService: AssessmentService,
@@ -56,7 +57,13 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
     this.domains = this.questionnaireService.getDomains();
     this.scaleLabels = this.questionnaireService.getScaleLabels();
     
-    this.subscriptions.add(
+    // Recupera il tipo di compilazione dallo stato di navigazione
+    const navState = history.state;
+    if (navState && navState.compileTypeId) {
+      this.compileTypeId = navState.compileTypeId;
+    }
+    
+this.subscriptions.add(
       this.route.paramMap.subscribe(params => {
         const id = params.get('patientId');
         if (id) {
@@ -169,7 +176,8 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
         version: 'WHODAS-2.0-36',
         status: 'completed',
         mode: 'interviewer',
-        responses: this.assessmentResult.responses
+        responses: this.assessmentResult.responses,
+        compileTypeId: this.compileTypeId ?? undefined
       };
 
       this.assessmentService.create(assessment as Assessment).subscribe({
@@ -198,7 +206,8 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
       mode: 'interviewer',
       responses: Array.from(this.responses.entries())
         .filter(([k]) => k !== 'worksOrStudies')
-        .map(([itemCode, score]) => ({ itemCode, score }))
+        .map(([itemCode, score]) => ({ itemCode, score })),
+      compileTypeId: this.compileTypeId ?? undefined
     };
 
     this.assessmentService.create(draft as Assessment).subscribe({

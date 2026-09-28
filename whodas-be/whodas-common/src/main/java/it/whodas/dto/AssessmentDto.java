@@ -21,6 +21,8 @@ public class AssessmentDto {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime completedAt;
+    /** ID del tipo di compilazione (tab_type_compile_quest). */
+    private Long compileTypeId;
 
     public AssessmentDto() {}
 
@@ -48,4 +50,6 @@ public class AssessmentDto {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public LocalDateTime getCompletedAt() { return completedAt; }
     public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
+    public Long getCompileTypeId() { return compileTypeId; }
+    public void setCompileTypeId(Long compileTypeId) { this.compileTypeId = compileTypeId; }
 }

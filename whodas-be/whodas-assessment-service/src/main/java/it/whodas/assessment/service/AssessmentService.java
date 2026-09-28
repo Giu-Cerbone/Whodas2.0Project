@@ -57,6 +57,7 @@ public class AssessmentService {
         entity.setLanguage(dto.getLanguage() != null ? dto.getLanguage() : "it-IT");
         entity.setInterviewer(dto.getInterviewer());
         entity.setNotes(dto.getNotes());
+        entity.setCompileTypeId(dto.getCompileTypeId());
         entity.setResponses(toEntities(dto.getResponses(), entity));
         LocalDateTime now = LocalDateTime.now();
         entity.setCreatedAt(now);
@@ -75,6 +76,7 @@ public class AssessmentService {
         if (dto.getLanguage() != null) existing.setLanguage(dto.getLanguage());
         if (dto.getInterviewer() != null) existing.setInterviewer(dto.getInterviewer());
         if (dto.getNotes() != null) existing.setNotes(dto.getNotes());
+        if (dto.getCompileTypeId() != null) existing.setCompileTypeId(dto.getCompileTypeId());
 
         if (dto.getResponses() != null) {
             // Sostituisce l'insieme di risposte: orphanRemoval rimuove le righe orfane.
@@ -288,6 +290,7 @@ public class AssessmentService {
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
         dto.setCompletedAt(entity.getCompletedAt());
+        dto.setCompileTypeId(entity.getCompileTypeId());
         if (entity.getResponses() != null) {
             dto.setResponses(entity.getResponses().stream().map(r -> {
                 ItemResponseDto responseDto = new ItemResponseDto();

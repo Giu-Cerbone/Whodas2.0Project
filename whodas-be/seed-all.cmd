@@ -73,12 +73,17 @@ for %%N in (001_patients 002_questionnaire_items 003_assessments 004_item_respon
     if errorlevel 1 exit /b 1
 )
 
-rem --- 2. allineamento schema ----------------------------------------------
+rem --- 2. tipo compilazione (tabella + FK + seed) -----------------------------
+set /a STEP+=1
+call :run "!SQL_DIR!\009_type_compile_quest.sql"
+if errorlevel 1 exit /b 1
+
+rem --- 3. allineamento schema ----------------------------------------------
 set /a STEP+=1
 call :run "!SQL_DIR!\008_align_schema.sql"
 if errorlevel 1 exit /b 1
 
-rem --- 3. dati di test ------------------------------------------------------
+rem --- 4. dati di test ------------------------------------------------------
 set /a STEP+=1
 call :run "!SQL_DIR!\007_seed_test_data.sql"
 if errorlevel 1 exit /b 1

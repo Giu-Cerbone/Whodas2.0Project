@@ -475,24 +475,32 @@ CROSS JOIN (VALUES
 ) AS v(seq, status, fattore, mode);
 
 INSERT INTO assessments
-    (patient_id, version, status, mode, language, interviewer, notes, created_at, updated_at)
-SELECT p.patient_id,
-       '36-ITEM',
-       p.status,
-       p.mode,
-       'it-IT',
-       'Dr. ' || (t.cognomi)[1 + (p.id % array_length(t.cognomi, 1))],
-       CASE p.seq
-           WHEN 1 THEN 'Valutazione iniziale.'
-           WHEN 2 THEN 'Follow-up: rivalutazione periodica.'
-           ELSE        'Bozza in compilazione.'
-       END,
-       TIMESTAMP '2025-01-06 08:00' + ((p.patient_id * 137) % 560) * INTERVAL '1 day'
-                             + ((p.patient_id * 29) % 480) * INTERVAL '1 minute',
-       TIMESTAMP '2025-01-06 08:00' + ((p.patient_id * 137) % 560) * INTERVAL '1 day'
-                             + ((p.patient_id * 29) % 480) * INTERVAL '1 minute'
-FROM _valutazioni p
-CROSS JOIN _tasti t;
+    (patient_id, version, status, mode, language, interviewer, notes, created_at, updated_at, compile_type_id)
+    SELECT p.patient_id,
+           '36-ITEM',
+           p.status,
+           p.mode,
+           'it-IT',
+           'Dr. ' || (t.cognomi)[1 + (p.id % array_length(t.cognomi, 1))],
+           CASE p.seq
+               WHEN 1 THEN 'Valutazione iniziale.'
+               WHEN 2 THEN 'Follow-up: rivalutazione periodica.'
+               ELSE        'Bozza in compilazione.'
+           END,
+           TIMESTAMP '2025-01-06 08:00' + ((p.patient_id * 137) % 560) * INTERVAL '1 day'
+                                + ((p.patient_id * 29) % 480) * INTERVAL '1 minute',
+           TIMESTAMP '2025-01-06 08:00' + ((p.patient_id * 137) % 560) * INTERVAL '1 day'
+                                + ((p.patient_id * 29) % 480) * INTERVAL '1 minute',
+           -- Mappa la modalità di compilazione al tipo corrispondente:
+           --   SELF_ADMINISTERED -> 1 (Autosomministrato)
+           --   INTERVIEWER        -> 2 (Somministrato da un intervistatore)
+           CASE p.mode
+               WHEN 'SELF_ADMINISTERED' THEN 1
+               WHEN 'INTERVIEWER'        THEN 2
+               ELSE 1
+           END
+    FROM _valutazioni p
+    CROSS JOIN _tasti t;
 
 -- ---------------------------------------------------------------------
 -- 5. ITEM RESPONSES

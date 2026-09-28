@@ -1,5 +1,33 @@
 /* Questionnaire Assessment Component Styles */
 
+/* Type Selector */
+.bg-gradient-primary {
+  background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+}
+
+.transition-all {
+  transition: all 0.2s ease;
+}
+
+.border-3 {
+  border-width: 3px !important;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Hover effect on type cards */
+.card[type="type-card"]:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.card[type="type-card"] {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Sortable table */
 .sortable-table th.sortable {
   cursor: pointer;
   user-select: none;
