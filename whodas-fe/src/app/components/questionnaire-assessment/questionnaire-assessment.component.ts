@@ -295,7 +295,10 @@ export class QuestionnaireAssessmentComponent implements OnInit {
         const filename = this.generateFilename(assessment);
         this.pdfService.triggerDownload(blob, filename);
       },
-      error: () => this.errorModalService.showError('Errore durante il download del PDF')
+      error: (err) => {
+        const msg = err?.message || err?.error?.message || 'Errore sconosciuto';
+        this.errorModalService.showError('Errore durante il download del PDF: ' + msg);
+      }
     });
   }
 
@@ -305,7 +308,10 @@ export class QuestionnaireAssessmentComponent implements OnInit {
       next: (blob) => {
         this.pdfService.triggerPrint(blob);
       },
-      error: () => this.errorModalService.showError('Errore durante l\'apertura del PDF')
+      error: (err) => {
+        const msg = err?.message || err?.error?.message || 'Errore sconosciuto';
+        this.errorModalService.showError('Errore durante l\'apertura del PDF: ' + msg);
+      }
     });
   }
 

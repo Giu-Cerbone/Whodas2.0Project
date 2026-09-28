@@ -13,7 +13,6 @@ import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.LineSeparator;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
-import com.itextpdf.layout.properties.HorizontalAlignment;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 import com.itextpdf.layout.properties.VerticalAlignment;
@@ -35,6 +34,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -62,10 +64,9 @@ public class AssessmentPdfService {
             Document document = new Document(pdfDoc, PageSize.A4);
             document.setMargins(36, 36, 36, 36);
 
-            PdfFont font = PdfFontFactory.createFont("Helvetica", PdfEncodings.WINANSI, 
-                    com.itextpdf.kernel.font.PdfFontFactory.EmbeddingStrategy.FORCE_EMBEDDED);
-            PdfFont fontBold = PdfFontFactory.createFont("Helvetica-Bold", PdfEncodings.WINANSI,
-                    com.itextpdf.kernel.font.PdfFontFactory.EmbeddingStrategy.FORCE_EMBEDDED);
+            // Use embedded TTF fonts from classpath for proper Unicode support
+            PdfFont font = loadFont("fonts/Roboto-Regular.ttf");
+            PdfFont fontBold = loadFont("fonts/Roboto-Bold.ttf");
 
             addHeader(document, font, fontBold, assessment);
             addPatientInfo(document, font, fontBold, assessment);
@@ -78,6 +79,41 @@ public class AssessmentPdfService {
             return new ByteArrayResource(baos.toByteArray());
         } catch (Exception e) {
             throw new RuntimeException("Error generating PDF", e);
+        }
+    }
+
+    private PdfFont loadFont(String fontPath) {
+        // Try to load TTF from classpath
+        try {
+            InputStream is = getClass().getResourceAsStream("/" + fontPath);
+            if (is != null) {
+                byte[] fontBytes = is.readAllBytes();
+                return PdfFontFactory.createFont(fontBytes, "WinAnsi");
+            }
+        } catch (Exception ignored) {}
+
+        // Try to load from filesystem
+        try {
+            String[] fontPaths = {
+                "C:\\Windows\\Fonts\\arial.ttf",
+                "C:\\Windows\\Fonts\\arialbd.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+            };
+            String target = fontPath.contains("Bold") ? fontPaths[1] : fontPaths[0];
+            if (fontPath.contains("DejaVu")) {
+                target = fontPath.contains("Bold") ? fontPaths[3] : fontPaths[2];
+            }
+            if (new File(target).exists()) {
+                return PdfFontFactory.createFont(target, "WinAnsi");
+            }
+        } catch (Exception ignored) {}
+
+        // Fallback: use built-in Helvetica
+        try {
+            return PdfFontFactory.createFont("Helvetica", "WinAnsi");
+        } catch (Exception e) {
+            throw new RuntimeException("Unable to load any font", e);
         }
     }
 
