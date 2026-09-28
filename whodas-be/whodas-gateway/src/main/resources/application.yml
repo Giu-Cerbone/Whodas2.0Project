@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: whodas-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:4200"
+            allowedMethods: "GET,POST,PUT,DELETE,OPTIONS"
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
+        - id: whodas-patient-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/patients,/api/v1/patients/**
+        - id: whodas-questionnaire-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/v1/questionnaire,/api/v1/questionnaire/**
+        - id: whodas-assessment-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/v1/assessments,/api/v1/assessments/**
+        - id: whodas-certificate-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/v1/certificates,/api/v1/certificates/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+logging:
+  level:
+    it.whodas.gateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG

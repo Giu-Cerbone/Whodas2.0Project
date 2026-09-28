@@ -1,0 +1,55 @@
+Partendo da questo spunto generale:
+-----------------------------------------
+In generale il WHODAS 2.0 è pensato per essere compilato principalmente dalla persona interessata (il paziente), perché misura le difficoltà che la persona percepisce nelle attività della vita quotidiana.
+
+Esistono però diverse modalità di compilazione:
+
+Autosomministrato: il paziente compila il questionario da solo.
+Somministrato da un intervistatore: un professionista (medico, psicologo, assistente sociale o altro operatore formato) legge le domande e registra le risposte del paziente.
+Proxy: un familiare, caregiver o altra persona che assiste il paziente risponde al posto suo quando quest'ultimo non è in grado di farlo adeguatamente.
+----------------------------------
+Quindi, in merito allo spunto evidenziato e alle tre modalita' di compilazione, cerchiamo di riorganizzare e allineare il progetto in particolare sulla gestione del questionario sia dal alto Backend "whodas-be" e sia da lato Fronte End "whodas-fe" e sia dal lato database se necessita, per
+poter fare in modo che la compilazione del questionario possa essere fatta sceglire al paziente in merito alle 3 voci di compilazioni.
+Avere la possibilita' da Fronte End di scegliere i tre tipi di  compilazioni su cui poi viene
+risposto il questionario, i tre tipi di compilazione saranno caricati da lato BackEnd tramite un appositi API esposta da una controller da "whodas-be" che leggera' dalla tabella "tab_type_compile_quest" le info che servono. 
+Il Front End nella sua modifica dovra' far capire o con delle hint o con dei showmessage che per ogni tipo di compilazione c'e' da visualizzare anche la sua Specifica Descrizione tipo magari con dei css apposito, se ci sono, e le sue note aggiuntive magari con css apposito, se ci sono. 
+Da lato Back end "whodas-be", in merito alla modifica che dovrai fare al DataBase che ti indico nella tag di sotto STEP-DB, allinearei il BackEnd di conseguenza alle modifiche effettuate al database in merito magari a relazioni nuovi o nuove tabelle trovate.
+
+Dopo aver eseguito lo STEP-DB, Devi allineare tutto "whodas-be" sulle modifiche fatte al db e quindi dare response al FrontEnd con le nuove info aggiornate o inserite.
+
+
+tag STEP-DB
+Per accedere al data abse dei utilizzare la connessione JDBC con il seguente url : jdbc:postgresql://localhost:5432/mydb
+UserName = postgres
+Passwd   = postgres
+
+Si dovra' creare la tabella "tab_type_compile_quest" che deve contenere :
+
+1) ID di sequenza
+2) Descrizione Tipo
+3) Specifica Descrizione Tipo
+4) Note Aggiuntive
+
+Tieni presente che le voci da inserire in tabella sono le seguenti :
+
+
+Descrizone Tipo : Autosomministrato
+Specifica Descrizione Tipo: il paziente compila il questionario da solo.
+Note Aggiuntive: Non è obbligatorio che sia presente il medico curante.
+Descrizone Tipo : Somministrato da un intervistatore
+Specifica Descrizione Tipo: un professionista (medico, psicologo, assistente sociale o altro operatore formato) legge le domande e registra le risposte del paziente.
+Note Aggiuntive: Le risposte devono comunque provenire dal paziente, eventualmente con l'aiuto di un operatore che spiega le domande.
+Descrizone Tipo : Proxy
+Specifica Descrizione Tipo: un familiare, caregiver o altra persona che assiste il paziente risponde al posto suo quando quest'ultimo non è in grado di farlo adeguatamente.
+Note Aggiuntive: Se il paziente ha difficoltà cognitive, comunicative o di altro tipo, può essere utilizzata la compilazione tramite proxy (familiare/caregiver)
+
+
+Per i nomi delle colonne del record della tabella ,trova tu una nomenclatura idenea non molto lunga pero.
+
+
+Una volta creato la tabella adesso dobbiamo allineare la gestione dei questionari, perche' questa deve contenere le informazione di tipo di cmpilazione, quindi deve essere messa in relaziona alla tabella "tab_type_compile_quest"
+ 
+
+Aggiorna, di tutte le modifiche fate e/o tabelle nuove create anche i file sql che trovi sotto il progetto "whodas-be" nella cartella DLLDB, creai eventuali sql per tabelle nuove.
+Per la tabella nuova tab_type_compile_quest mi devi anceh poter rilascire le insert dei valori che sono dentro, quindi lo script oltre a contenerre la solita create table dopo deve anche avere la export dei dati in formato insert.
+## Fine Tabg STEP-DB

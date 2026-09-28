@@ -1,0 +1,36 @@
+Partendo da questo file pdf allegato, e in corrispopndenza della cartella allegata untitled, vorrei creare un progetto a microservizi che possa gestire il certificato whodas 2.0 cosi come descritto nel pdf.
+
+Elencati i vari step da eseguire
+
+Step: A
+1) La prima cosa analizzare bene il pdf allegato e ricavare una analisi funzionale.
+2) Dalla analisi Funzionale cercare di interpretarla in analisi tecnica per lo sviluppo dell'applicazione che soddisfi tutta l'analisi funzionale fatta.
+3) Sara, messo a disposizione anche un DataBase H" server all'url :jdbc:h2:tcp://localhost:9092/C:/Users/PeppinoUser/IdeaProjects/untitled/data/h2db/h2db con usernamae=sa e password vuota per
+   poter creare tutte i ddl come script di creazione di tutte le tabelle e indici o altro che serve per il disegno relazionale del progetto.. e poi glis tessi script ddl creati devono essere salvati in una caretlla del progetto (che sara' il backend).
+
+Step: B
+    Il progetto sara creato e sviluppato da una parte di Backend e una parte di FronteEnd.
+
+1) Per la parte di BackEnd si dvra' sviluppare una pplicazione a  microservizi con nomeclatura che inizia che whodas e dovra' essere creata sotto la cartella backend.
+2) L'applicazione sara' di tecnologia Java 26 , maven, Spring Boot (quindi strato controller, service, repository), JPA Hibernate con apposite entity.
+3) Dovra' utilizare l'apposita interface mapper sping boot per la mappatura tra entity e dto e dto entity create.
+4) Dovraì gestire tutte le eccezioni analizzati.
+5) Rispondere in RestController a request apposite e response json apposite.
+
+
+Step: C
+    Per la parte fi fronte End,
+
+1) Dobbiamo avere una applicazione che si chiamera' "fronted-whodas" e sara' creata sotto la cartella "untitled".
+2) L' applicazione sara' di tecnologia Angular ultima versione utile, uilizzando come librerie di di layer grafico primeNG.
+3) Si dovra' creare un stile css per il momento preso da dei tipo standard a scelta di css PrimeNG.
+4) L'applicaizone dovra' gestire tramite menu e accesso tutte le funzionalita' apposite.
+5) L'applicazione dovra' provvedere a crare tutti i componenti e servizi e gli accessi a tutte end point dei servizi REST che verranno pubblicati dal backend.
+6) L'applicazione dovra' geste tutte gli eventi delle eventuali form o visualizzazioni e dovra' gestire eventuali message di errore che possono
+   arrivare dalla response di back end . Tale message dovranno esser visualizati in un modalita' panel modale.
+
+
+
+
+
+
