@@ -3,7 +3,7 @@ package it.whodas.common.domain;
 public enum DomainType {
     COGNITION("Comprendere e comunicare", "Cognition", "Understanding and communicating", 6),
     MOBILITY("Mobilità", "Mobility", "Moving and getting around", 5),
-    SELF_CURE("Cura di sé", "Self-care", "Hygiene, dressing, eating and staying alone", 4),
+    SELF_CARE("Cura di sé", "Self-care", "Hygiene, dressing, eating and staying alone", 4),
     GETTING_ALONG("Relazionarsi con le persone", "Getting along", "Interacting with other people", 5),
     LIFE_ACTIVITIES("Attività della vita quotidiana", "Life activities", "Domestic responsibilities, leisure, work and school", 8),
     PARTICIPATION("Partecipazione alla vita sociale", "Participation", "Joining in community activities", 8);
