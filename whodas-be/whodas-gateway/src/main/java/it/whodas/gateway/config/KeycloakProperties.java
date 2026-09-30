@@ -59,4 +59,8 @@ public class KeycloakProperties {
     public String jwkSetUri() {
         return realmUrl() + "/protocol/openid-connect/certs";
     }
+
+    public String introspectionEndpoint() {
+        return realmUrl() + "/protocol/openid-connect/token/introspect";
+    }
 }

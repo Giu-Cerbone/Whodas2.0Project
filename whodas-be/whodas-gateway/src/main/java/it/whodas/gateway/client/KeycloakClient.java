@@ -56,6 +56,39 @@ public class KeycloakClient {
         return callTokenEndpoint(form);
     }
 
+    public Mono<TokenValidationResult> introspectToken(String token) {
+        MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+        form.add("token", token);
+        addSecret(form);
+        return webClient.post()
+                .uri(properties.introspectionEndpoint())
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .accept(MediaType.APPLICATION_JSON)
+                .bodyValue(form)
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, clientResponse -> clientResponse
+                        .bodyToMono(String.class)
+                        .defaultIfEmpty("")
+                        .flatMap(body -> {
+                            log.warn("Keycloak ha rifiutato l'introspezione: status={} body={}",
+                                    clientResponse.statusCode().value(), body);
+                            return Mono.error(new KeycloakTokenException(body));
+                        }))
+                .bodyToMono(JsonNode.class)
+                .map(body -> new TokenValidationResult(
+                        body.path("active").asBoolean(false),
+                        body.path("username").asText(null),
+                        body.path("exp").asLong(0),
+                        body.path("iat").asLong(0),
+                        body.path("sub").asText(null)))
+                .defaultIfEmpty(new TokenValidationResult(false, null, 0, 0, null))
+                .onErrorResume(KeycloakTokenException.class, e -> Mono.just(new TokenValidationResult(false, null, 0, 0, null)))
+                .onErrorResume(e -> {
+                    log.error("Errore di comunicazione con Keycloak per l'introspezione", e);
+                    return Mono.just(new TokenValidationResult(false, null, 0, 0, null));
+                });
+    }
+
     private void addSecret(MultiValueMap<String, String> form) {
         String secret = properties.getClientSecret();
         if (secret != null && !secret.isBlank()) {

@@ -74,18 +74,26 @@ public class AuthController {
     }
 
     @PostMapping("/validate")
-    public ResponseEntity<Map<String, Object>> validateToken(@RequestHeader(value = "Authorization", required = false) String token) {
-        Map<String, Object> response = new HashMap<>();
-
-        if (token != null && token.startsWith("Bearer ") && token.length() > "Bearer ".length()) {
-            response.put("valid", true);
-            response.put("message", "Token is valid");
-            return ResponseEntity.ok(response);
+    public Mono<ResponseEntity<Map<String, Object>>> validateToken(@RequestHeader("TOKEN") String token) {
+        if (token == null || token.isBlank()) {
+            return Mono.just(ResponseEntity.status(401).body(errorBody("Token mancante")));
         }
 
-        response.put("valid", false);
-        response.put("message", "Invalid token");
-        return ResponseEntity.status(401).body(response);
+        return keycloakClient.introspectToken(token)
+                .map(result -> {
+                    Map<String, Object> response = new HashMap<>();
+                    if (!result.active()) {
+                        response.put("valid", false);
+                        response.put("message", "Token non valido o scaduto");
+                        return ResponseEntity.status(401).body(response);
+                    }
+                    response.put("valid", true);
+                    response.put("message", "Token valido");
+                    response.put("username", result.username());
+                    response.put("sub", result.sub());
+                    response.put("exp", result.exp());
+                    return ResponseEntity.ok(response);
+                });
     }
 
     private ResponseEntity<Map<String, Object>> error(String message) {
