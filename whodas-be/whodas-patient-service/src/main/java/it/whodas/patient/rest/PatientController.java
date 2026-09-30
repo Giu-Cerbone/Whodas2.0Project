@@ -12,7 +12,6 @@ import it.whodas.patient.service.PatientService;
 
 @RestController
 @RequestMapping("/api/v1/patients")
-@CrossOrigin(origins = "http://localhost:4200")
 public class PatientController {
 
     private final PatientService service;

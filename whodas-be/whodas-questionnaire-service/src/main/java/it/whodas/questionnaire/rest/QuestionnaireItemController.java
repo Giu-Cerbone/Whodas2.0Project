@@ -12,7 +12,6 @@ import it.whodas.questionnaire.service.QuestionnaireItemService;
 
 @RestController
 @RequestMapping("/api/v1/questionnaire")
-@CrossOrigin(origins = "http://localhost:4200")
 public class QuestionnaireItemController {
 
     private final QuestionnaireItemService service;

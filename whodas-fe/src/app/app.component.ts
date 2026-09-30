@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 
 import { ErrorModalComponent } from './components/error-modal/error-modal.component';
 import { ErrorModalService } from './services/error-modal.service';
+import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -17,7 +18,11 @@ export class AppComponent {
   title = 'whodas-fe';
   showNavbar = true;
 
-  constructor(private router: Router, public errorModalService: ErrorModalService) {
+  constructor(
+    private router: Router,
+    public errorModalService: ErrorModalService,
+    public authService: AuthService
+  ) {
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd)
     ).subscribe((event: NavigationEnd) => {
@@ -27,7 +32,7 @@ export class AppComponent {
   }
 
   logout(): void {
-    localStorage.removeItem('auth_token');
-    this.router.navigate(['/dashboard']);
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }

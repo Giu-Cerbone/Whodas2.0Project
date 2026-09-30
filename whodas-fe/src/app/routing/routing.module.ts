@@ -1,13 +1,15 @@
 import { Routes } from '@angular/router';
+import { AuthGuard } from '../guards/auth.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-  { path: 'dashboard', loadComponent: () => import('../components/dashboard/dashboard.component').then(c => c.DashboardComponent) },
-  { path: 'patients', loadComponent: () => import('../components/patient-list/patient-list.component').then(c => c.PatientListComponent) },
-  { path: 'patients/new', loadComponent: () => import('../components/patient-form/patient-form.component').then(c => c.PatientFormComponent) },
-  { path: 'patients/edit/:id', loadComponent: () => import('../components/patient-form/patient-form.component').then(c => c.PatientFormComponent) },
-  { path: 'questionnaire', loadComponent: () => import('../components/questionnaire-assessment/questionnaire-assessment.component').then(c => c.QuestionnaireAssessmentComponent) },
-  { path: 'questionnaire/:patientId', loadComponent: () => import('../components/questionnaire-assessment/questionnaire-assessment.component').then(c => c.QuestionnaireAssessmentComponent) },
-  { path: 'assessment/run/:patientId', loadComponent: () => import('../components/questionnaire-runner/questionnaire-runner.component').then(c => c.QuestionnaireRunnerComponent) },
+  { path: 'login', loadComponent: () => import('../components/header/login.component').then(c => c.HeaderComponent) },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: 'dashboard', loadComponent: () => import('../components/dashboard/dashboard.component').then(c => c.DashboardComponent),canActivate: [AuthGuard] },
+  { path: 'patients', loadComponent: () => import('../components/patient-list/patient-list.component').then(c => c.PatientListComponent),canActivate: [AuthGuard] },
+  { path: 'patients/new', loadComponent: () => import('../components/patient-form/patient-form.component').then(c => c.PatientFormComponent),canActivate: [AuthGuard] },
+  { path: 'patients/edit/:id', loadComponent: () => import('../components/patient-form/patient-form.component').then(c => c.PatientFormComponent),canActivate: [AuthGuard] },
+  { path: 'questionnaire', loadComponent: () => import('../components/questionnaire-assessment/questionnaire-assessment.component').then(c => c.QuestionnaireAssessmentComponent),canActivate: [AuthGuard] },
+  { path: 'questionnaire/:patientId', loadComponent: () => import('../components/questionnaire-assessment/questionnaire-assessment.component').then(c => c.QuestionnaireAssessmentComponent),canActivate: [AuthGuard] },
+  { path: 'assessment/run/:patientId', loadComponent: () => import('../components/questionnaire-runner/questionnaire-runner.component').then(c => c.QuestionnaireRunnerComponent),canActivate: [AuthGuard] },
   { path: '**', redirectTo: 'dashboard' }
 ];

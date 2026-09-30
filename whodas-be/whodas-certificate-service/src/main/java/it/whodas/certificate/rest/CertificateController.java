@@ -12,7 +12,6 @@ import it.whodas.certificate.service.CertificateService;
 
 @RestController
 @RequestMapping("/api/v1/certificates")
-@CrossOrigin(origins = "http://localhost:4200")
 public class CertificateController {
 
     private final CertificateService service;

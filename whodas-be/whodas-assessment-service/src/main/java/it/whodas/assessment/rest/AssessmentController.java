@@ -17,7 +17,6 @@ import it.whodas.common.dto.AssessmentResultDto;
 
 @RestController
 @RequestMapping("/api/v1/assessments")
-@CrossOrigin(origins = "http://localhost:4200")
 public class AssessmentController {
 
     private final AssessmentService service;

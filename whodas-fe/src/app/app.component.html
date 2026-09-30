@@ -26,8 +26,8 @@
         </li>
       </ul>
       <div class="d-flex align-items-center">
-        <span class="text-white me-3 small">
-          <i class="fas fa-user me-1"></i>Operatore
+        <span class="text-white me-3 small text-nowrap flex-shrink-0 user-badge">
+          <i class="fas fa-user me-1"></i>{{ (authService.currentUser$ | async) || 'Operatore' }}
         </span>
         <button class="btn btn-outline-light btn-sm" (click)="logout()">
           <i class="fas fa-sign-out-alt me-1"></i>Esci

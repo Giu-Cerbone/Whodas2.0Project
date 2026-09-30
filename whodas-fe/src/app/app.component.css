@@ -11,3 +11,10 @@
 .main-content {
   flex: 1;
 }
+
+.navbar .user-badge {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.25px;
+  opacity: 0.95;
+}
