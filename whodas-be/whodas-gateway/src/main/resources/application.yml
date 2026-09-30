@@ -8,29 +8,10 @@ spring:
     name: whodas-gateway
   cloud:
     gateway:
-      # Unica sorgente degli header CORS: il gateway. I servizi downstream
-      # (7002-7005) NON devono aggiungere @CrossOrigin, altrimenti
-      # l'header Access-Control-Allow-Origin arriva al browser due volte
-      # e la richiesta viene bloccata dal browser.
-      globalcors:
-        cors-configurations:
-          '[/**]':
-            allowedOrigins:
-              - "http://localhost:4200"
-            allowedMethods:
-              - GET
-              - POST
-              - PUT
-              - PATCH
-              - DELETE
-              - OPTIONS
-            allowedHeaders: "*"
-            exposedHeaders:
-              - Content-Disposition
-              - Content-Type
-              - Authorization
-            allowCredentials: true
-            maxAge: 3600
+      # Nessuna logica CORS nel gateway: il front-end chiama le API in
+      # modalita' pubblica e senza restrizioni tramite il proxy Angular
+      # (src/proxy.conf.json -> /api verso localhost:7001), quindi le richieste
+      # sono same-origin. Non aggiungere @CrossOrigin ne' spring.cloud.gateway.globalcors.
       discovery:
         locator:
           enabled: false

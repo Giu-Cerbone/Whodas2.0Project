@@ -1,13 +1,15 @@
 package it.whodas.common.config;
 
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class CommonConfig {
 
     /**
+     * Nessuna configurazione CORS nei servizi downstream: il front-end accetta
+     * tutte le API in modalita' pubblica e senza restrizioni, anche passando dal
+     * gateway, che resta l'unico punto di ingresso (porta 7001).
+     *
      * Nota: il bean ModelMapper e' stato rimosso. Con MatchingStrategies.STRICT
      * scartava silenziosamente i campi con nomi diversi tra DTO ed entita'
      * (code/text vs itemCode/questionText, birthDate String vs LocalDate,
@@ -15,14 +17,4 @@ public class CommonConfig {
      * fallivano sui vincoli NOT NULL. La conversione ora e' esplicita nei
      * service e nei mapper MapStruct.
      */
-    @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(org.springframework.web.servlet.config.annotation.CorsRegistry registry) {
-                // CORS gestito solo dal gateway (porta 7001)
-                // I servizi downstream non devono aggiungere header CORS
-            }
-        };
-    }
 }

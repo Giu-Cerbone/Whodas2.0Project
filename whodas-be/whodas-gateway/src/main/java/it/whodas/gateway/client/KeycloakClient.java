@@ -98,21 +98,4 @@ public class KeycloakClient {
                     return Mono.just(new TokenResponse(null, null, null, 0));
                 });
     }
-
-    public record TokenResponse(String accessToken, String refreshToken, String tokenType, long expiresIn, String errorDescription) {
-
-        public TokenResponse(String accessToken, String refreshToken, String tokenType, long expiresIn) {
-            this(accessToken, refreshToken, tokenType, expiresIn, null);
-        }
-
-        public boolean isValid() {
-            return accessToken != null && !accessToken.isBlank();
-        }
-    }
-
-    static class KeycloakTokenException extends RuntimeException {
-        KeycloakTokenException(String message) {
-            super(message);
-        }
-    }
 }

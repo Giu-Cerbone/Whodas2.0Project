@@ -1,5 +1,7 @@
 export const environment = {
   production: true,
-  baseUrl: 'http://localhost:8081',
-  apiVersion: 'api/v1'
+  // Stessa forma della configurazione di sviluppo: in produzione il reverse
+  // proxy (stesso dominio) inoltra /api al gateway, quindi nessun CORS.
+  baseUrl: '/api',
+  apiVersion: 'v1'
 };

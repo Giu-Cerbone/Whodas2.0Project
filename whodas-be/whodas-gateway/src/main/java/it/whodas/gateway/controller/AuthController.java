@@ -1,6 +1,9 @@
 package it.whodas.gateway.controller;
 
 import it.whodas.gateway.client.KeycloakClient;
+import it.whodas.gateway.client.TokenResponse;
+import it.whodas.gateway.dto.LoginRequest;
+import it.whodas.gateway.dto.RefreshRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -33,12 +36,12 @@ public class AuthController {
         return keycloakClient.requestAccessToken(request.getUsername(), request.getPassword())
                 .map(token -> {
                     if (!token.isValid()) {
-                        String errorMsg = token.errorDescription() != null ? token.errorDescription() : "Credenziali non valide";
+                        String errorMsg = token.errorDescription() != null ? token.errorDescription() : "Credenziali non valide 123";
                         return ResponseEntity.status(401).body(errorBody(errorMsg));
                     }
                     return ResponseEntity.ok(successBody("Login successful", token));
                 })
-                .defaultIfEmpty(ResponseEntity.status(401).body(errorBody("Credenziali non valide")));
+                .defaultIfEmpty(ResponseEntity.status(401).body(errorBody("Credenziali non valide 456")));
     }
 
     @PostMapping("/refresh")
@@ -89,7 +92,7 @@ public class AuthController {
         return ResponseEntity.badRequest().body(errorBody(message));
     }
 
-    private Map<String, Object> successBody(String message, KeycloakClient.TokenResponse token) {
+    private Map<String, Object> successBody(String message, TokenResponse token) {
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("message", message);
@@ -105,38 +108,5 @@ public class AuthController {
         response.put("success", false);
         response.put("message", message);
         return response;
-    }
-}
-
-class LoginRequest {
-    private String username;
-    private String password;
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-}
-
-class RefreshRequest {
-    private String refreshToken;
-
-    public String getRefreshToken() {
-        return refreshToken;
-    }
-
-    public void setRefreshToken(String refreshToken) {
-        this.refreshToken = refreshToken;
     }
 }
