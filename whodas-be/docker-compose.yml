@@ -1,0 +1,133 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database
+  db:
+    image: postgres:16-alpine
+    container_name: whodas-db
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-mydb}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Patient Service
+  patient-service:
+    build:
+      context: whodas-be
+      dockerfile: dockerfile
+    container_name: whodas-patient-service
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-mydb}
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - SERVER_PORT=7002
+    ports:
+      - "7002:7002"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Questionnaire Service
+  questionnaire-service:
+    build:
+      context: whodas-be
+      dockerfile: dockerfile
+    container_name: whodas-questionnaire-service
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-mydb}
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - SERVER_PORT=7003
+    ports:
+      - "7003:7003"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Assessment Service
+  assessment-service:
+    build:
+      context: whodas-be
+      dockerfile: dockerfile
+    container_name: whodas-assessment-service
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-mydb}
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - SERVER_PORT=7004
+    ports:
+      - "7004:7004"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Certificate Service
+  certificate-service:
+    build:
+      context: whodas-be
+      dockerfile: dockerfile
+    container_name: whodas-certificate-service
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-mydb}
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - SERVER_PORT=7005
+    ports:
+      - "7005:7005"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # API Gateway
+  gateway:
+    build:
+      context: whodas-be
+      dockerfile: dockerfile
+    container_name: whodas-gateway
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-mydb}
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - SERVER_PORT=7001
+      - PATIENT_SERVICE_URL=http://patient-service:7002
+      - QUESTIONNAIRE_SERVICE_URL=http://questionnaire-service:7003
+      - ASSESSMENT_SERVICE_URL=http://assessment-service:7004
+      - CERTIFICATE_SERVICE_URL=http://certificate-service:7005
+    ports:
+      - "7001:7001"
+    depends_on:
+      patient-service:
+        condition: service_started
+      questionnaire-service:
+        condition: service_started
+      assessment-service:
+        condition: service_started
+      certificate-service:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

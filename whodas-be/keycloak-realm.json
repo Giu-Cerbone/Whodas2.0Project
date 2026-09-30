@@ -1,0 +1,54 @@
+{
+  "realm": "whodas-realm",
+  "enabled": true,
+  "displayName": "WHODAS 2.0",
+  "clients": [
+    {
+      "clientId": "whodas20-client",
+      "name": "WHODAS 2.0 Backend",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "whodas20-key",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "protocol": "openid-connect",
+      "attributes": {
+        "access.token.lifespan": "3600",
+        "refresh.token.lifespan": "86400"
+      },
+      "defaultAccessScopes": [
+        "openid",
+        "profile",
+        "email"
+      ],
+      "optionalScopes": [
+        "offline_access"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "testuser",
+      "email": "testuser@whodas.com",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "test123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "user"
+      ]
+    }
+  ]
+}
