@@ -36,7 +36,7 @@ public class AuthController {
         return keycloakClient.requestAccessToken(request.getUsername(), request.getPassword())
                 .map(token -> {
                     if (!token.isValid()) {
-                        String errorMsg = token.errorDescription() != null ? token.errorDescription() : "Credenziali non valide 123";
+                        String errorMsg = token.errorDescription() != null ? token.errorDescription() : "Credenziali non valide ClinetID e Clint Secret";
                         return ResponseEntity.status(401).body(errorBody(errorMsg));
                     }
                     return ResponseEntity.ok(successBody("Login successful", token));
