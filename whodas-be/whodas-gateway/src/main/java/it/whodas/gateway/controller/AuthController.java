@@ -36,12 +36,12 @@ public class AuthController {
         return keycloakClient.requestAccessToken(request.getUsername(), request.getPassword())
                 .map(token -> {
                     if (!token.isValid()) {
-                        String errorMsg = token.errorDescription() != null ? token.errorDescription() : "Credenziali non valide ClinetID e Clint Secret";
+                        String errorMsg = token.errorDescription() != null ? token.errorDescription() : "Credenziali non valide ClientID e Client Secret";
                         return ResponseEntity.status(401).body(errorBody(errorMsg));
                     }
                     return ResponseEntity.ok(successBody("Login successful", token));
                 })
-                .defaultIfEmpty(ResponseEntity.status(401).body(errorBody("Credenziali non valide 456")));
+                .defaultIfEmpty(ResponseEntity.status(401).body(errorBody("Credenziali non valide ClientID e Client Secret -- ")));
     }
 
     @PostMapping("/refresh")
