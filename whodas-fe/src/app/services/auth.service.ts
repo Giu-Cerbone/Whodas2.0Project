@@ -1,7 +1,16 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject, tap, of } from 'rxjs';
+import { Observable, BehaviorSubject, tap, map } from 'rxjs';
 import { Router } from '@angular/router';
+
+export interface AuthUser {
+  username: string;
+  name: string;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  roles: string[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -10,18 +19,34 @@ export class AuthService {
   private apiUrl = 'api/v1/auth';
   private tokenKey = 'auth_token';
   private userKey = 'auth_user';
-  private currentUserSubject = new BehaviorSubject<any>(null);
+  private currentUserSubject = new BehaviorSubject<AuthUser | null>(null);
 
-  currentUser$ = this.currentUserSubject.asObservable();
+  currentUser$: Observable<AuthUser | null> = this.currentUserSubject.asObservable();
+  currentUserName$: Observable<string> = this.currentUser$.pipe(
+    map(user => user?.name || user?.username || '')
+  );
 
   constructor(private http: HttpClient, private router: Router) {
     this.loadUserFromStorage();
   }
 
   private loadUserFromStorage(): void {
-    const user = localStorage.getItem(this.userKey);
-    if (user) {
-      this.currentUserSubject.next(JSON.parse(user));
+    const stored = localStorage.getItem(this.userKey);
+    if (stored) {
+      try {
+        this.currentUserSubject.next(JSON.parse(stored) as AuthUser);
+        return;
+      } catch (e) {
+        localStorage.removeItem(this.userKey);
+      }
+    }
+    const token = localStorage.getItem(this.tokenKey);
+    if (token) {
+      const user = this.userFromToken(token);
+      if (user) {
+        localStorage.setItem(this.userKey, JSON.stringify(user));
+        this.currentUserSubject.next(user);
+      }
     }
   }
 
@@ -30,9 +55,11 @@ export class AuthService {
       tap(response => {
         if (response.token) {
           localStorage.setItem(this.tokenKey, response.token);
-          if (response.user) {
-            localStorage.setItem(this.userKey, JSON.stringify(response.user));
-            this.currentUserSubject.next(response.user);
+          const user = this.userFromToken(response.token)
+            ?? this.userFromResponse(response.user, username);
+          if (user) {
+            localStorage.setItem(this.userKey, JSON.stringify(user));
+            this.currentUserSubject.next(user);
           }
         }
       })
@@ -54,7 +81,64 @@ export class AuthService {
     return !!this.getToken();
   }
 
-  getCurrentUser(): any {
+  getCurrentUser(): AuthUser | null {
     return this.currentUserSubject.value;
+  }
+
+  private userFromResponse(user: any, fallbackUsername: string): AuthUser | null {
+    if (!user) {
+      return null;
+    }
+    const firstName = user.firstName ?? user.given_name ?? null;
+    const lastName = user.lastName ?? user.family_name ?? null;
+    const username = user.username ?? user.preferred_username ?? fallbackUsername;
+    return {
+      username,
+      name: user.name || [firstName, lastName].filter(Boolean).join(' ') || username,
+      firstName,
+      lastName,
+      email: user.email ?? null,
+      roles: user.roles ?? []
+    };
+  }
+
+  private userFromToken(token: string): AuthUser | null {
+    const claims = this.decodeJwtPayload(token);
+    if (!claims) {
+      return null;
+    }
+    const firstName = claims['given_name'] ?? null;
+    const lastName = claims['family_name'] ?? null;
+    const username = claims['preferred_username'] ?? claims['username'] ?? claims['sub'] ?? null;
+    if (!username) {
+      return null;
+    }
+    return {
+      username,
+      name: claims['name'] || [firstName, lastName].filter(Boolean).join(' ') || username,
+      firstName,
+      lastName,
+      email: claims['email'] ?? null,
+      roles: claims['realm_access']?.roles ?? []
+    };
+  }
+
+  private decodeJwtPayload(token: string): any {
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      return null;
+    }
+    try {
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=');
+      const binary = atob(padded);
+      const json = binary
+        .split('')
+        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('');
+      return JSON.parse(decodeURIComponent(json));
+    } catch (e) {
+      return null;
+    }
   }
 }
