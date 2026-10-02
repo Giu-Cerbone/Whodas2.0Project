@@ -1,55 +1,26 @@
-Partendo da questo spunto generale:
------------------------------------------
-In generale il WHODAS 2.0 è pensato per essere compilato principalmente dalla persona interessata (il paziente), perché misura le difficoltà che la persona percepisce nelle attività della vita quotidiana.
+Dobbiamo creare un nuovo servizio, che dobbiamo configurare sotto il gateway.
 
-Esistono però diverse modalità di compilazione:
+IL Progetto prevede 2 step A,B:
 
-Autosomministrato: il paziente compila il questionario da solo.
-Somministrato da un intervistatore: un professionista (medico, psicologo, assistente sociale o altro operatore formato) legge le domande e registra le risposte del paziente.
-Proxy: un familiare, caregiver o altra persona che assiste il paziente risponde al posto suo quando quest'ultimo non è in grado di farlo adeguatamente.
-----------------------------------
-Quindi, in merito allo spunto evidenziato e alle tre modalita' di compilazione, cerchiamo di riorganizzare e allineare il progetto in particolare sulla gestione del questionario sia dal alto Backend "whodas-be" e sia da lato Fronte End "whodas-fe" e sia dal lato database se necessita, per
-poter fare in modo che la compilazione del questionario possa essere fatta sceglire al paziente in merito alle 3 voci di compilazioni.
-Avere la possibilita' da Fronte End di scegliere i tre tipi di  compilazioni su cui poi viene
-risposto il questionario, i tre tipi di compilazione saranno caricati da lato BackEnd tramite un appositi API esposta da una controller da "whodas-be" che leggera' dalla tabella "tab_type_compile_quest" le info che servono. 
-Il Front End nella sua modifica dovra' far capire o con delle hint o con dei showmessage che per ogni tipo di compilazione c'e' da visualizzare anche la sua Specifica Descrizione tipo magari con dei css apposito, se ci sono, e le sue note aggiuntive magari con css apposito, se ci sono. 
-Da lato Back end "whodas-be", in merito alla modifica che dovrai fare al DataBase che ti indico nella tag di sotto STEP-DB, allinearei il BackEnd di conseguenza alle modifiche effettuate al database in merito magari a relazioni nuovi o nuove tabelle trovate.
-
-Dopo aver eseguito lo STEP-DB, Devi allineare tutto "whodas-be" sulle modifiche fatte al db e quindi dare response al FrontEnd con le nuove info aggiornate o inserite.
+A) Modifiche a Fron End "whodas-fe"
+    1) Download
+        1.1) Si deve prevedere di creare un component apposito e apposito servizio per poter gestire la richiesta di download da Backend di un modello WHODAS 2.0 compilabile.
+    2) Upload
+        2.1) Se deve prevedere di creare un component apposito e apposito servizio per poter gestire la richiesta di upload da Backend di un documento/modello(accettati solo quelli PDF,Word,Excel) WHODAS 2.0 compilabile compatibile.
 
 
-tag STEP-DB
-Per accedere al data abse dei utilizzare la connessione JDBC con il seguente url : jdbc:postgresql://localhost:5432/whodas
-UserName = postgres
-Passwd   = postgres
+B) Modifiche a BackEnd
+    1) Download
+       1.1) Si dovra' far esporre una API rest per porter scaricare un file pdf di un modello nostro whodas 2.0, ma compilabile.. cioe' con informazioni necessarie da poter editare o scrivere se stampato.
+    2) Upload
+       2.1) Si dovra' far esporre una API rest per porter uploadare un domcumento/modello(accettati solo quelli PDF,Word,Excel) dal FrontEnd
+       2.2) Analizzare il file ricevuto
+       2.2.1)  PDF
+                Prima cerca tamite una modalita' OCR utilizzado la migliore libreria pdf utile al progetto di backend da utilizzare per analizzare il contenuto interno e
+                poter riconoscere le informazioni quelle compilate in merito a cosa.
+                Fatto cio e' trovate le infomazioni utili si devono importare correttamente nel DataBase in maniera relazionata corretta in merito al paziente, questionario ecc....
 
-Si dovra' creare la tabella "tab_type_compile_quest" che deve contenere :
-
-1) ID di sequenza
-2) Descrizione Tipo
-3) Specifica Descrizione Tipo
-4) Note Aggiuntive
-
-Tieni presente che le voci da inserire in tabella sono le seguenti :
-
-
-Descrizone Tipo : Autosomministrato
-Specifica Descrizione Tipo: il paziente compila il questionario da solo.
-Note Aggiuntive: Non è obbligatorio che sia presente il medico curante.
-Descrizone Tipo : Somministrato da un intervistatore
-Specifica Descrizione Tipo: un professionista (medico, psicologo, assistente sociale o altro operatore formato) legge le domande e registra le risposte del paziente.
-Note Aggiuntive: Le risposte devono comunque provenire dal paziente, eventualmente con l'aiuto di un operatore che spiega le domande.
-Descrizone Tipo : Proxy
-Specifica Descrizione Tipo: un familiare, caregiver o altra persona che assiste il paziente risponde al posto suo quando quest'ultimo non è in grado di farlo adeguatamente.
-Note Aggiuntive: Se il paziente ha difficoltà cognitive, comunicative o di altro tipo, può essere utilizzata la compilazione tramite proxy (familiare/caregiver)
-
-
-Per i nomi delle colonne del record della tabella ,trova tu una nomenclatura idenea non molto lunga pero.
-
-
-Una volta creato la tabella adesso dobbiamo allineare la gestione dei questionari, perche' questa deve contenere le informazione di tipo di cmpilazione, quindi deve essere messa in relaziona alla tabella "tab_type_compile_quest"
- 
-
-Aggiorna, di tutte le modifiche fate e/o tabelle nuove create anche i file sql che trovi sotto il progetto "whodas-be" nella cartella DLLDB, creai eventuali sql per tabelle nuove.
-Per la tabella nuova tab_type_compile_quest mi devi anceh poter rilascire le insert dei valori che sono dentro, quindi lo script oltre a contenerre la solita create table dopo deve anche avere la export dei dati in formato insert.
-## Fine Tabg STEP-DB
+       2.2.2) Se Word/Excel :
+                Prima cerca tamite una modalita' OCR utilizzado la migliore libreria word/excel utile al progetto di backend da utilizzare per analizzare il contenuto interno e
+                poter riconoscere le informazioni quelle compilate in merito a cosa.
+                Fatto cio e' trovate le infomazioni utili si devono importare correttamente nel DataBase in maniera relazionata corretta in merito al paziente, questionario ecc....
