@@ -12,7 +12,7 @@ if "%JAVA_BIN%"=="" (
 )
 if not defined DB_HOST     set "DB_HOST=localhost"
 if not defined DB_PORT     set "DB_PORT=5432"
-if not defined DB_NAME     set "DB_NAME=mydb"
+if not defined DB_NAME     set "DB_NAME=whodas"
 if not defined DB_USERNAME set "DB_USERNAME=postgres"
 if not defined DB_PASSWORD set "DB_PASSWORD=postgres"
 

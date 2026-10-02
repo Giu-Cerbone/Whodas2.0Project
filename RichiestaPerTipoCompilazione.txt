@@ -19,7 +19,7 @@ Dopo aver eseguito lo STEP-DB, Devi allineare tutto "whodas-be" sulle modifiche 
 
 
 tag STEP-DB
-Per accedere al data abse dei utilizzare la connessione JDBC con il seguente url : jdbc:postgresql://localhost:5432/mydb
+Per accedere al data abse dei utilizzare la connessione JDBC con il seguente url : jdbc:postgresql://localhost:5432/whodas
 UserName = postgres
 Passwd   = postgres
 

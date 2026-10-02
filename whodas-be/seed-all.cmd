@@ -15,7 +15,7 @@ rem
 rem Variabili di ambiente opzionali:
 rem   DB_HOST      (default: localhost)
 rem   DB_PORT      (default: 5432)
-rem   DB_NAME      (default: mydb)
+rem   DB_NAME      (default: whodas)
 rem   DB_USERNAME  (default: postgres)
 rem   DB_PASSWORD  (default: postgres)
 rem   JAVA_BIN     (default: JAVA_HOME\bin\java.exe, oppure java.exe)
@@ -27,7 +27,7 @@ set "TOOLS_DIR=%SCRIPT_DIR%tools"
 
 if "%DB_HOST%"==""     set "DB_HOST=localhost"
 if "%DB_PORT%"==""     set "DB_PORT=5432"
-if "%DB_NAME%"==""     set "DB_NAME=mydb"
+if "%DB_NAME%"==""     set "DB_NAME=whodas"
 if "%DB_USERNAME%"=="" set "DB_USERNAME=postgres"
 if "%DB_PASSWORD%"=="" set "DB_PASSWORD=postgres"
 
