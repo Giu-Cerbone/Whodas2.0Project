@@ -9,6 +9,8 @@ rem
 rem Si connette a PostgreSQL via JDBC (nessuna dipendenza da Docker o psql).
 rem Esegue, nell'ordine:
 rem    001..006  creazione tabelle e indici (idempotenti)
+rem    009       tipo di compilazione del questionario
+rem    010       tabelle del document service (import documenti)
 rem    008       allineamento dello schema (vincoli CHECK, NOT NULL)
 rem    007       generazione dei dati di test
 rem
@@ -64,7 +66,7 @@ echo   Driver  : %PG_JAR%
 echo.
 
 set "STEP=0"
-set "TOTAL=9"
+set "TOTAL=10"
 
 rem --- 1. schema ------------------------------------------------------------
 for %%N in (001_patients 002_questionnaire_items 003_assessments 004_item_responses 005_certificates 006_certificate_domain_scores) do (
@@ -78,12 +80,17 @@ set /a STEP+=1
 call :run "!SQL_DIR!\009_type_compile_quest.sql"
 if errorlevel 1 exit /b 1
 
-rem --- 3. allineamento schema ----------------------------------------------
+rem --- 3. tabelle del document service ---------------------------------------
+set /a STEP+=1
+call :run "!SQL_DIR!\010_document_imports.sql"
+if errorlevel 1 exit /b 1
+
+rem --- 4. allineamento schema ----------------------------------------------
 set /a STEP+=1
 call :run "!SQL_DIR!\008_align_schema.sql"
 if errorlevel 1 exit /b 1
 
-rem --- 4. dati di test ------------------------------------------------------
+rem --- 5. dati di test ------------------------------------------------------
 set /a STEP+=1
 call :run "!SQL_DIR!\007_seed_test_data.sql"
 if errorlevel 1 exit /b 1

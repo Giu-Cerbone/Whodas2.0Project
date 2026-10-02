@@ -11,5 +11,8 @@ export const routes: Routes = [
   { path: 'questionnaire', loadComponent: () => import('../components/questionnaire-assessment/questionnaire-assessment.component').then(c => c.QuestionnaireAssessmentComponent),canActivate: [AuthGuard] },
   { path: 'questionnaire/:patientId', loadComponent: () => import('../components/questionnaire-assessment/questionnaire-assessment.component').then(c => c.QuestionnaireAssessmentComponent),canActivate: [AuthGuard] },
   { path: 'assessment/run/:patientId', loadComponent: () => import('../components/questionnaire-runner/questionnaire-runner.component').then(c => c.QuestionnaireRunnerComponent),canActivate: [AuthGuard] },
+  { path: 'documents', loadComponent: () => import('../components/document-upload/document-upload.component').then(c => c.DocumentUploadComponent),canActivate: [AuthGuard] },
+  { path: 'documents/download', loadComponent: () => import('../components/document-download/document-download.component').then(c => c.DocumentDownloadComponent),canActivate: [AuthGuard] },
+  { path: 'documents/history', loadComponent: () => import('../components/document-history/document-history.component').then(c => c.DocumentHistoryComponent),canActivate: [AuthGuard] },
   { path: '**', redirectTo: 'dashboard' }
 ];

@@ -36,6 +36,10 @@ spring:
           uri: http://localhost:7005
           predicates:
             - Path=/api/v1/certificates,/api/v1/certificates/**
+        - id: whodas-document-service
+          uri: http://localhost:7006
+          predicates:
+            - Path=/api/v1/documents,/api/v1/documents/**
 
 management:
   endpoints:

@@ -1,0 +1,5 @@
+it\whodas\patient\service\PatientService.class
+it\whodas\patient\WhodasPatientServiceApplication.class
+it\whodas\patient\domain\Patient.class
+it\whodas\patient\repository\PatientRepository.class
+it\whodas\patient\rest\PatientController.class
