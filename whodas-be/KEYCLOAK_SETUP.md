@@ -25,9 +25,10 @@ This guide will help you configure Keycloak SSO for the whodas-be gateway projec
 
 3. **Create Client**
    - Go to "Clients" → "Create client"
-   - Client ID: `whodas-be`
+   - Client ID: `whodas20-client`
    - Client authentication: ON
    - Standard flow: ON
+   - Direct access grants: ON (needed for password grant)
    - Access type: `confidential`
    - Valid redirect URIs: `http://localhost:4200/*`
    - Web origins: `http://localhost:4200`
@@ -36,7 +37,7 @@ This guide will help you configure Keycloak SSO for the whodas-be gateway projec
 4. **Get Client Secret**
    - Go to the client's "Credentials" tab
    - Copy the "Secret" value
-   - Update the configuration below with this secret
+   - Update `keycloak-realm.json` and `whodas-gateway/src/main/resources/application.yml` with this secret
 
 5. **Create Roles**
    - Go to "Roles" → "Create role"
@@ -59,17 +60,63 @@ This guide will help you configure Keycloak SSO for the whodas-be gateway projec
 
 ### Automated Setup
 
-Run the setup script:
+All scripts read `keycloak-realm.json` (single source of truth) and call the Keycloak
+Admin REST API directly. They are idempotent: safe to run on a fresh or existing server.
+
 ```bash
 # Windows
 setup-keycloak.bat
 
-# Linux/Mac
-chmod +x setup-keycloak.sh
-./setup-keycloak.sh
+# Node (also available inside the .bat)
+node setup-keycloak.js
+node setup-keycloak.js --verify-only
+
+# PowerShell
+powershell -ExecutionPolicy Bypass -File setup-keycloak.ps1
+powershell -ExecutionPolicy Bypass -File setup-keycloak.ps1 -VerifyOnly
 ```
 
-Before running, update the `keycloak-realm.json` file with your actual client secret.
+Overridable environment variables: `KEYCLOAK_URL`, `KC_ADMIN_USER`, `KC_ADMIN_PASS`, `REALM_FILE`.
+
+### Native JSON import
+
+`keycloak-realm.json` is a valid `RealmRepresentation`: it can be imported as is with a
+single REST call.
+
+```bash
+# Deletes the realm if present, then POST /admin/realms with the JSON file verbatim
+node setup-keycloak.js --import
+
+# Same, but imports into a temporary realm first to validate the JSON, then removes it
+node setup-keycloak.js --import --keep-realm
+
+node setup-keycloak.js --import --json    # machine readable output
+```
+
+What the import does:
+
+1. `GET /admin/realms/whodas-realm` (404 if absent)
+2. `DELETE /admin/realms/whodas-realm` when it already exists (skipped with `--keep-realm`)
+3. `POST /admin/realms` with the JSON body → `201 Created`
+4. Ensures the client scopes (`basic` is mandatory, otherwise the access token has no `sub`)
+5. Assigns the realm default roles to the imported users
+6. Runs the verification suite
+
+What the scripts do:
+
+1. Resolve the admin REST base path (`/admin` for Keycloak 17+, `/auth/admin` for older versions).
+2. Create or update the realm `whodas-realm`.
+3. Create the realm roles listed in `keycloak-realm.json`.
+4. Create or synchronize the client `whodas20-client` (confidential, direct access grants ON).
+5. Assign the client scopes, including `basic` (without it the access token has no `sub` claim).
+6. Create the users, reset their password and assign realm roles.
+7. Verify: OIDC discovery, JWKS, password grant, JWT RS256 signature, userinfo,
+   refresh token, client credentials.
+
+Exit code is `0` only when every verification step passes.
+
+> If Keycloak runs with a non-persistent dev database, the realm is lost at every
+> restart: re-run the setup script after each restart.
 
 ## Spring Boot Configuration
 
@@ -81,57 +128,55 @@ The gateway has been configured with the following:
 - `spring-security-oauth2-jose`
 
 ### 2. Security Configuration
-Created `SecurityConfig.java` to:
-- Protect all endpoints except health checks
-- Validate JWT tokens from Keycloak
-- Extract roles from Keycloak realm and resource access
+`SecurityConfig.java` currently keeps every route public (`permitAll()`) and does not
+validate JWT tokens: the `keycloak.*` properties are declared but unused. Enabling
+resource-server validation is a separate step.
 
 ### 3. Application Configuration
 Updated `application.yml` with:
+- Keycloak base URL, realm, client id and client secret
 - JWT issuer URI: `http://localhost:8080/realms/whodas-realm`
-- JWK set URI for token validation
-- Load balancer discovery for microservices
 
 ## Testing the Setup
 
 ### Get an Access Token
 
 ```bash
-# Using curl
+# Using curl (the client is confidential: client_secret is mandatory)
 curl -X POST http://localhost:8080/realms/whodas-realm/protocol/openid-connect/token \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "username=testuser&password=test123&client_id=whodas-be&grant_type=password"
+  -d "grant_type=password&client_id=whodas20-client&client_secret=whodas20-client-key&username=testuser&password=test123&scope=openid%20profile%20email"
 ```
 
 ### Use the Token
 
 ```bash
-# Test protected endpoint
-curl -X GET http://localhost:8080/api/v1/patients \
+# The gateway listens on 7001
+curl -X GET http://localhost:7001/api/v1/patients \
   -H "Authorization: Bearer <access_token>"
 ```
 
 ## Configuration Details
 
 ### Keycloak Client Settings
-- **Client ID**: `whodas-be`
-- **Client Secret**: [Your secret from Keycloak]
+- **Client ID**: `whodas20-client`
+- **Client Secret**: must match `keycloak-realm.json` and `application.yml`
 - **Auth Type**: `client-secret`
-- **Flow**: Standard flow
+- **Flow**: Standard flow + Direct access grants
 - **Access Type**: confidential
 
 ### JWT Token Validation
-The gateway validates JWT tokens by:
+The gateway is expected to validate JWT tokens by:
 1. Checking the issuer matches `http://localhost:8080/realms/whodas-realm`
 2. Verifying the token signature using Keycloak's public keys
 3. Extracting roles from `realm_access.roles` and `resource_access.*.roles`
 
 ### Microservice Communication
-All microservices are now accessible through the gateway using load balancer discovery:
-- Patient Service: `http://localhost:8080/api/v1/patients`
-- Questionnaire Service: `http://localhost:8080/api/v1/questionnaire`
-- Assessment Service: `http://localhost:8080/api/v1/assessments`
-- Certificate Service: `http://localhost:8080/api/v1/certificates`
+All microservices are reachable through the gateway (routes declared in `application.yml`):
+- Patient Service: `http://localhost:7001/api/v1/patients`
+- Questionnaire Service: `http://localhost:7001/api/v1/questionnaire`
+- Assessment Service: `http://localhost:7001/api/v1/assessments`
+- Certificate Service: `http://localhost:7001/api/v1/certificates`
 
 ## Troubleshooting
 
@@ -163,7 +208,8 @@ logging:
 
 ## Next Steps
 
-1. Update the `keycloak-realm.json` with your actual client secret
-2. Run the setup script to create the realm and client
-3. Configure your frontend (Angular app) with the client ID `whodas-be`
+1. Run `setup-keycloak.bat` (or `node setup-keycloak.js`) to provision realm, client and users
+2. Configure the frontend (Angular app) with the client ID `whodas20-client` and issuer
+   `http://localhost:8080/realms/whodas-realm`
+3. Enable JWT validation in `SecurityConfig` if the gateway must reject anonymous requests
 4. Test the authentication flow end-to-end

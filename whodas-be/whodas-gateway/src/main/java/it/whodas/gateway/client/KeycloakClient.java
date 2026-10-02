@@ -31,17 +31,18 @@ public class KeycloakClient {
 
     public Mono<TokenResponse> requestAccessToken(String username, String password) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("grant_type", "client_credentials");
+        form.add("grant_type", "password");
         form.add("client_id", properties.getClientId());
         form.add("username", username);
         form.add("password", password);
+        form.add("scope", properties.scope());
         addSecret(form);
         return callTokenEndpoint(form);
     }
 
     public Mono<TokenResponse> refreshAccessToken(String refreshToken) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("grant_type", "client_credentials");
+        form.add("grant_type", "refresh_token");
         form.add("client_id", properties.getClientId());
         form.add("refresh_token", refreshToken);
         addSecret(form);
@@ -58,7 +59,9 @@ public class KeycloakClient {
 
     public Mono<TokenValidationResult> introspectToken(String token) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+        form.add("client_id", properties.getClientId());
         form.add("token", token);
+        form.add("token_type_hint", "access_token");
         addSecret(form);
         return webClient.post()
                 .uri(properties.introspectionEndpoint())

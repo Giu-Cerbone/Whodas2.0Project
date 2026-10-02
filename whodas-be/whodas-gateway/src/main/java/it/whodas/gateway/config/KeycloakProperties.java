@@ -10,7 +10,8 @@ public class KeycloakProperties {
     private String baseUrl = "http://localhost:8080";
     private String realm = "whodas-realm";
     private String clientId = "whodas20-client";
-    private String clientSecret = "";
+    private String clientSecret = "whodas20-client-key";
+    private String scope = "openid profile email";
 
     public String getBaseUrl() {
         return baseUrl;
@@ -42,6 +43,18 @@ public class KeycloakProperties {
 
     public void setClientSecret(String clientSecret) {
         this.clientSecret = clientSecret;
+    }
+
+    public String getScope() {
+        return scope;
+    }
+
+    public void setScope(String scope) {
+        this.scope = scope;
+    }
+
+    public String scope() {
+        return scope;
     }
 
     public String realmUrl() {
