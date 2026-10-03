@@ -1,0 +1,58 @@
+﻿{
+    "id":  "q4RN_RhZRJ2aFEnlJ8vOwQ",
+    "name":  "ldap",
+    "providerId":  "ldap",
+    "providerType":  "org.keycloak.storage.UserStorageProvider",
+    "parentId":  "2476b3c3-f749-4bc2-aeb0-a425d7e4602b",
+    "subType":  "user",
+    "config":  {
+                   "krbPrincipalAttribute":  [
+                                                 "krb5PrincipalName"
+                                             ],
+                   "fullSyncPeriod":  [
+                                          "-1"
+                                      ],
+                   "pagination":  [
+                                      "true"
+                                  ],
+                   "searchScope":  [
+                                       "1"
+                                   ],
+                   "usersDn":  [
+                                   "ou=users,dc=whodascompany,dc=local"
+                               ],
+                   "priority":  [
+                                    "0"
+                                ],
+                   "importEnabled":  [
+                                         "true"
+                                     ],
+                   "bindDn":  [
+                                  "cn=admin,dc=whodascompany,dc=local"
+                              ],
+                   "changedSyncPeriod":  [
+                                             "-1"
+                                         ],
+                   "usernameLDAPAttribute":  [
+                                                 "uid"
+                                             ],
+                   "bindCredential":  [
+                                          "**********"
+                                      ],
+                   "rdnLDAPAttribute":  [
+                                            "uid"
+                                        ],
+                   "editMode":  [
+                                    "READ_ONLY"
+                                ],
+                   "uuidLDAPAttribute":  [
+                                             "entryUUID"
+                                         ],
+                   "connectionUrl":  [
+                                         "ldap://172.17.0.4:389"
+                                     ],
+                   "batchSizeForSync":  [
+                                            "1000"
+                                        ]
+               }
+}
