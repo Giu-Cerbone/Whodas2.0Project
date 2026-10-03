@@ -618,6 +618,94 @@ async function ensureUsers(adminPath, token, cfg) {
   }
 }
 
+async function ensureLdapProvider(adminPath, token, cfg) {
+  head('LDAP User Federation');
+  const ldapConfig = (cfg.ldapSetup && cfg.ldapSetup.provider) || {
+    connectionUrl: 'ldap://172.17.0.4:389',
+    baseDn: 'dc=whodascompany,dc=local',
+    bindDn: 'cn=admin,dc=whodascompany,dc=local',
+    bindCredential: 'admin',
+    usersDn: 'ou=users,dc=whodascompany,dc=local',
+    userObjectClasses: [],
+    usernameLDAPAttribute: 'uid',
+    rdnLDAPAttribute: 'uid',
+    uuidLDAPAttribute: 'entryUUID',
+    userModelAttribute: 'username',
+    searchScope: '1',
+    pagination: 'true',
+    batchSizeForSync: '1000',
+    fullSyncPeriod: '-1',
+    changedSyncPeriod: '-1',
+    priority: '0',
+    importEnabled: 'true',
+    editMode: 'READ_ONLY'
+  };
+
+  const wanted = {
+    name: 'ldap',
+    providerId: 'ldap',
+    providerType: 'org.keycloak.storage.UserStorageProvider',
+    subType: 'user',
+    config: {
+      connectionUrl: [ldapConfig.connectionUrl],
+      baseDn: [ldapConfig.baseDn],
+      bindDn: [ldapConfig.bindDn],
+      bindCredential: [ldapConfig.bindCredential],
+      usersDn: [ldapConfig.usersDn],
+      userObjectClasses: Array.isArray(ldapConfig.userObjectClasses) ? ldapConfig.userObjectClasses : [ldapConfig.userObjectClasses].filter(Boolean),
+      usernameLDAPAttribute: [ldapConfig.usernameLDAPAttribute],
+      rdnLDAPAttribute: [ldapConfig.rdnLDAPAttribute],
+      uuidLDAPAttribute: [ldapConfig.uuidLDAPAttribute],
+      userModelAttribute: [ldapConfig.userModelAttribute],
+      searchScope: [ldapConfig.searchScope],
+      pagination: [ldapConfig.pagination],
+      batchSizeForSync: [ldapConfig.batchSizeForSync],
+      fullSyncPeriod: [ldapConfig.fullSyncPeriod],
+      changedSyncPeriod: [ldapConfig.changedSyncPeriod],
+      priority: [ldapConfig.priority],
+      importEnabled: [ldapConfig.importEnabled],
+      editMode: [ldapConfig.editMode]
+    }
+  };
+
+  const existing = await api('GET', adminPath, `/realms/${cfg.realm}/components?parent=${cfg.realm}&type=org.keycloak.storage.UserStorageProvider`, {
+    token,
+    expect: [200]
+  });
+  const current = (existing.body || []).find((c) => c.providerId === 'ldap' && c.name === 'ldap');
+
+  if (!current) {
+    const created = await api('POST', adminPath, `/realms/${cfg.realm}/components`, { token, body: wanted, expect: [201] });
+    const reread = await api('GET', adminPath, `/realms/${cfg.realm}/components?parent=${cfg.realm}&type=org.keycloak.storage.UserStorageProvider`, {
+      token,
+      expect: [200]
+    });
+    const provider = (reread.body || []).find((c) => c.providerId === 'ldap' && c.name === 'ldap');
+    log('ldap', `Provider LDAP 'ldap' creato nel realm '${cfg.realm}'`, 'ok', 'id=' + (provider ? provider.id : 'n/d'));
+    return provider;
+  }
+
+  log('ldap', `Provider LDAP 'ldap' gia' esistente nel realm '${cfg.realm}'`, 'info', 'id=' + current.id);
+
+  if (VERIFY_ONLY) return current;
+
+  const merged = Object.assign({}, current, wanted);
+  await api('PUT', adminPath, `/realms/${cfg.realm}/components/${current.id}`, { token, body: merged, expect: [204] });
+  log('ldap', `Provider LDAP 'ldap' sincronizzato nel realm '${cfg.realm}'`, 'ok');
+
+  return current;
+}
+
+async function ensureLdapSync(adminPath, token, cfg, provider) {
+  if (!provider) return;
+  const sync = await api('POST', adminPath, `/realms/${cfg.realm}/user-storage/${provider.id}/sync?direction=fetch&action=triggerFullSync`, {
+    token,
+    expect: [200]
+  });
+  const status = sync.body && sync.body.status ? sync.body.status : 'HTTP ' + sync.status;
+  log('ldap-sync', `Sincronizzazione utenti da LDAP`, sync.status === 200 ? 'ok' : 'warn', status);
+}
+
 async function verify(cfg, client) {
   head('Verifica funzionale');
   const realmPath = `/realms/${cfg.realm}`;
@@ -774,7 +862,11 @@ async function main() {
     await ensureRoles(adminPath, token, cfg);
   }
   const client = await ensureClient(adminPath, token, cfg);
-  if (!VERIFY_ONLY) await ensureUsers(adminPath, token, cfg);
+  const ldapProvider = await ensureLdapProvider(adminPath, token, cfg);
+  if (!VERIFY_ONLY) {
+    await ensureLdapSync(adminPath, token, cfg, ldapProvider);
+    await ensureUsers(adminPath, token, cfg);
+  }
   await verify(cfg, client);
 }
 

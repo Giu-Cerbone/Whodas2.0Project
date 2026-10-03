@@ -47,7 +47,29 @@
           }
         ]
       }
-    ]
+    ],
+    "ldapSetup": {
+      "provider": {
+        "connectionUrl": "ldap://172.17.0.4:389",
+        "baseDn": "dc=whodascompany,dc=local",
+        "bindDn": "cn=admin,dc=whodascompany,dc=local",
+        "bindCredential": "admin",
+        "usersDn": "ou=users,dc=whodascompany,dc=local",
+        "userObjectClasses": [],
+        "usernameLDAPAttribute": "uid",
+        "rdnLDAPAttribute": "uid",
+        "uuidLDAPAttribute": "entryUUID",
+        "userModelAttribute": "username",
+        "searchScope": "1",
+        "pagination": "true",
+        "batchSizeForSync": "1000",
+        "fullSyncPeriod": "-1",
+        "changedSyncPeriod": "-1",
+        "priority": "0",
+        "importEnabled": "true",
+        "editMode": "READ_ONLY"
+      }
+    }
   },
 
   "clients": [
@@ -93,6 +115,24 @@
         {
           "type": "password",
           "value": "test123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "user"
+      ]
+    },
+    {
+      "username": "whodas_user",
+      "email": "whodas_user@prava.lin",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Whodas",
+      "lastName": "User",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "whodas_user",
           "temporary": false
         }
       ],

@@ -108,10 +108,10 @@ public class AuthController {
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
         response.put("message", message);
-        response.put("token", token.accessToken());
-        response.put("refreshToken", token.refreshToken());
-        response.put("tokenType", token.tokenType());
-        response.put("expiresIn", token.expiresIn());
+        response.put("access_token", token.accessToken());
+        response.put("refresh_token", token.refreshToken());
+        response.put("token_type", token.tokenType());
+        response.put("expires_in", token.expiresIn());
         return response;
     }
 
