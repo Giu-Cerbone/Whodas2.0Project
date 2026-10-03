@@ -73,8 +73,10 @@ curl -X POST http://localhost:8080/realms/whodas-realm/protocol/openid-connect/t
 
 Use the token:
 ```bash
-curl -X GET http://localhost:8080/api/v1/patients \
-  -H "Authorization: Bearer <access_token>"
+# L'unico header di autenticazione accettato dal gateway e' Authorization: Basic
+# con base64("username:token")
+curl -X GET http://localhost:7001/api/v1/patients \
+  -u "testuser:<access_token>"
 ```
 
 ## Configuration Files Updated

@@ -19,6 +19,7 @@ export class AuthService {
   private apiUrl = 'api/v1/auth';
   private tokenKey = 'auth_token';
   private userKey = 'auth_user';
+  private usernameKey = 'auth_username';
   private currentUserSubject = new BehaviorSubject<AuthUser | null>(null);
 
   currentUser$: Observable<AuthUser | null> = this.currentUserSubject.asObservable();
@@ -53,9 +54,11 @@ export class AuthService {
   login(username: string, password: string): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/login`, { username, password }).pipe(
       tap(response => {
-        if (response.token) {
-          localStorage.setItem(this.tokenKey, response.token);
-          const user = this.userFromToken(response.token)
+        const token = response?.token ?? response?.access_token;
+        if (token) {
+          localStorage.setItem(this.tokenKey, token);
+          localStorage.setItem(this.usernameKey, username);
+          const user = this.userFromToken(token)
             ?? this.userFromResponse(response.user, username);
           if (user) {
             localStorage.setItem(this.userKey, JSON.stringify(user));
@@ -66,9 +69,33 @@ export class AuthService {
     );
   }
 
+  /**
+   * Credenziale HTTP Basic (base64 di "username:token") da mettere nell'header
+   * Authorization di ogni richiesta successiva al login: il token e' quello
+   * restituito dalla risposta di login.
+   */
+  getBasicCredential(): string | null {
+    const token = this.getToken();
+    if (!token) {
+      return null;
+    }
+    const username = localStorage.getItem(this.usernameKey)
+      ?? this.currentUserSubject.value?.username
+      ?? '';
+    return this.encodeBase64(`${username}:${token}`);
+  }
+
+  private encodeBase64(value: string): string {
+    const bytes = new TextEncoder().encode(value);
+    let binary = '';
+    bytes.forEach(byte => binary += String.fromCharCode(byte));
+    return btoa(binary);
+  }
+
   logout(): void {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
+    localStorage.removeItem(this.usernameKey);
     this.currentUserSubject.next(null);
     this.router.navigate(['/login']);
   }

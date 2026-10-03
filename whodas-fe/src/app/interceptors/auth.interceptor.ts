@@ -13,10 +13,12 @@ export class AuthInterceptor implements HttpInterceptor {
   ) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const token = localStorage.getItem('auth_token');
-    if (token) {
+    // Unico header di autenticazione ammesso: Authorization in Basic, con il
+    // token di accesso ricevuto dalla risposta di login.
+    const credential = this.authService.getBasicCredential();
+    if (credential) {
       req = req.clone({
-        setHeaders: { Authorization: `Bearer ${token}` }
+        setHeaders: { Authorization: `Basic ${credential}` }
       });
     }
 

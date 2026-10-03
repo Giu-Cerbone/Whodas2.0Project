@@ -1,26 +1,5 @@
-Dobbiamo creare un nuovo servizio, che dobbiamo configurare sotto il gateway.
-
-IL Progetto prevede 2 step A,B:
-
-A) Modifiche a Fron End "whodas-fe"
-    1) Download
-        1.1) Si deve prevedere di creare un component apposito e apposito servizio per poter gestire la richiesta di download da Backend di un modello WHODAS 2.0 compilabile.
-    2) Upload
-        2.1) Se deve prevedere di creare un component apposito e apposito servizio per poter gestire la richiesta di upload da Backend di un documento/modello(accettati solo quelli PDF,Word,Excel) WHODAS 2.0 compilabile compatibile.
-
-
-B) Modifiche a BackEnd
-    1) Download
-       1.1) Si dovra' far esporre una API rest per porter scaricare un file pdf di un modello nostro whodas 2.0, ma compilabile.. cioe' con informazioni necessarie da poter editare o scrivere se stampato.
-    2) Upload
-       2.1) Si dovra' far esporre una API rest per porter uploadare un domcumento/modello(accettati solo quelli PDF,Word,Excel) dal FrontEnd
-       2.2) Analizzare il file ricevuto
-       2.2.1)  PDF
-                Prima cerca tamite una modalita' OCR utilizzado la migliore libreria pdf utile al progetto di backend da utilizzare per analizzare il contenuto interno e
-                poter riconoscere le informazioni quelle compilate in merito a cosa.
-                Fatto cio e' trovate le infomazioni utili si devono importare correttamente nel DataBase in maniera relazionata corretta in merito al paziente, questionario ecc....
-
-       2.2.2) Se Word/Excel :
-                Prima cerca tamite una modalita' OCR utilizzado la migliore libreria word/excel utile al progetto di backend da utilizzare per analizzare il contenuto interno e
-                poter riconoscere le informazioni quelle compilate in merito a cosa.
-                Fatto cio e' trovate le infomazioni utili si devono importare correttamente nel DataBase in maniera relazionata corretta in merito al paziente, questionario ecc....
+Dobbiamo fare una allineamento alle request che vengono fatte tra Fronte End e BackEnd.
+L'allineamento e' questo.
+1) Una volta che lutente ha fatto il login, lato Front End,se ricevuta risposta positiva, dalla reponse deve essere preso il tocken e passato ad ogni request fatta successivamente alla login iniziale.
+    1.1 )Nella header della request deve essere passata l' Basic Authetication che come valore di Beear  ha il valore del token ricevo dalla reponse.
+2) Allineare il Backend a prevedere di leggere il valore del tocken ricevuto dall'header come Basic Authetication a validarlo, con annessa response message di mancata validazione al Front End, ad ogni request ricevuta.

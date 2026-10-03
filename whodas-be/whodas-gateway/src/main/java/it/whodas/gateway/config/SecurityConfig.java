@@ -7,14 +7,18 @@ import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 
 /**
- * Accesso pubblico a tutte le API, senza autenticazione e senza CORS.
+ * Nessuna autenticazione Spring Security e nessun CORS.
+ *
+ * L'autenticazione delle richieste e' affidata a TokenValidationGlobalFilter,
+ * che legge il token dall'header Authorization: Basic base64("username:token").
+ * Spring Security resta deliberatamente disattivato (httpBasic incluso) perche'
+ * non deve interpretare quell'header.
  *
  * Vincoli di progetto:
  * - nessuna logica CORS (niente @CrossOrigin, niente spring.cloud.gateway.globalcors,
  *   niente CorsConfigurationSource): il front-end Angular parla al gateway attraverso
  *   il proxy di sviluppo (src/proxy.conf.json -> /api verso localhost:7001), quindi le
  *   richieste sono same-origin e il browser non richiede header CORS.
- * - ogni rotta REST e' pubblica: il gateway non applica filtri di sicurezza.
  */
 @Configuration
 @EnableWebFluxSecurity

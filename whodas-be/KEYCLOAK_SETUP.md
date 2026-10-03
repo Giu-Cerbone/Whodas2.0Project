@@ -152,8 +152,10 @@ curl -X POST http://localhost:8080/realms/whodas-realm/protocol/openid-connect/t
 
 ```bash
 # The gateway listens on 7001
+# Authorization e' l'unico header di autenticazione accettato, in schema Basic
+# con base64("username:access_token")
 curl -X GET http://localhost:7001/api/v1/patients \
-  -H "Authorization: Bearer <access_token>"
+  -u "testuser:<access_token>"
 ```
 
 ## Configuration Details

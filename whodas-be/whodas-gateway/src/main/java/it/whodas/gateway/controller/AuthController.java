@@ -1,5 +1,6 @@
 package it.whodas.gateway.controller;
 
+import it.whodas.gateway.auth.BasicCredentials;
 import it.whodas.gateway.client.KeycloakClient;
 import it.whodas.gateway.client.TokenResponse;
 import it.whodas.gateway.dto.LoginRequest;
@@ -76,9 +77,8 @@ public class AuthController {
 
     @PostMapping("/validate")
     public Mono<ResponseEntity<Map<String, Object>>> validateToken(
-            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization,
-            @RequestHeader(name = "TOKEN", required = false) String legacyToken) {
-        String token = extractToken(authorization, legacyToken);
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+        String token = BasicCredentials.extractToken(authorization);
         if (token == null) {
             return Mono.just(ResponseEntity.status(401).body(errorBody("Token mancante")));
         }
@@ -102,22 +102,6 @@ public class AuthController {
 
     private ResponseEntity<Map<String, Object>> error(String message) {
         return ResponseEntity.badRequest().body(errorBody(message));
-    }
-
-    private String extractToken(String authorization, String legacyToken) {
-        if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
-            String token = authorization.substring(7).trim();
-            if (!token.isEmpty()) {
-                return token;
-            }
-        }
-        if (authorization != null && !authorization.isBlank() && !authorization.contains(" ")) {
-            return authorization.trim();
-        }
-        if (legacyToken != null && !legacyToken.isBlank()) {
-            return legacyToken.trim();
-        }
-        return null;
     }
 
     private Map<String, Object> successBody(String message, TokenResponse token) {

@@ -1,5 +1,6 @@
 package it.whodas.gateway.filter;
 
+import it.whodas.gateway.auth.BasicCredentials;
 import it.whodas.gateway.client.KeycloakClient;
 import it.whodas.gateway.client.TokenValidationResult;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -18,8 +19,6 @@ import java.util.Set;
 
 @Component
 public class TokenValidationGlobalFilter implements GlobalFilter, Ordered {
-
-    private static final String LEGACY_TOKEN_HEADER = "TOKEN";
 
     private static final Set<String> EXCLUDED_PATHS = Set.of(
             "/api/v1/auth/login",
@@ -62,18 +61,7 @@ public class TokenValidationGlobalFilter implements GlobalFilter, Ordered {
 
     private String extractToken(ServerWebExchange exchange) {
         HttpHeaders headers = exchange.getRequest().getHeaders();
-        String authorization = headers.getFirst(HttpHeaders.AUTHORIZATION);
-        if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
-            String token = authorization.substring(7).trim();
-            if (!token.isEmpty()) {
-                return token;
-            }
-        }
-        String legacy = headers.getFirst(LEGACY_TOKEN_HEADER);
-        if (legacy != null && !legacy.isBlank()) {
-            return legacy.trim();
-        }
-        return null;
+        return BasicCredentials.extractToken(headers.getFirst(HttpHeaders.AUTHORIZATION));
     }
 
     private Mono<Void> unauthorized(ServerHttpResponse response) {
