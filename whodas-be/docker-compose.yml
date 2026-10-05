@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # PostgreSQL database
   db:
@@ -22,8 +20,8 @@ services:
   # Patient Service
   patient-service:
     build:
-      context: whodas-be
-      dockerfile: dockerfile
+      context: whodas-patient-service
+      dockerfile: Dockerfile
     container_name: whodas-patient-service
     environment:
       - DB_HOST=db
@@ -42,8 +40,8 @@ services:
   # Questionnaire Service
   questionnaire-service:
     build:
-      context: whodas-be
-      dockerfile: dockerfile
+      context: whodas-questionnaire-service
+      dockerfile: Dockerfile
     container_name: whodas-questionnaire-service
     environment:
       - DB_HOST=db
@@ -62,8 +60,8 @@ services:
   # Assessment Service
   assessment-service:
     build:
-      context: whodas-be
-      dockerfile: dockerfile
+      context: whodas-assessment-service
+      dockerfile: Dockerfile
     container_name: whodas-assessment-service
     environment:
       - DB_HOST=db
@@ -82,8 +80,8 @@ services:
   # Certificate Service
   certificate-service:
     build:
-      context: whodas-be
-      dockerfile: dockerfile
+      context: whodas-certificate-service
+      dockerfile: Dockerfile
     container_name: whodas-certificate-service
     environment:
       - DB_HOST=db
@@ -102,8 +100,8 @@ services:
   # API Gateway
   gateway:
     build:
-      context: whodas-be
-      dockerfile: dockerfile
+      context: whodas-gateway
+      dockerfile: Dockerfile
     container_name: whodas-gateway
     environment:
       - DB_HOST=db
@@ -126,6 +124,19 @@ services:
       assessment-service:
         condition: service_started
       certificate-service:
+        condition: service_started
+    restart: unless-stopped
+
+  # Frontend
+  frontend:
+    build:
+      context: ../whodas-fe
+      dockerfile: Dockerfile
+    container_name: whodas-fe
+    ports:
+      - "80:80"
+    depends_on:
+      gateway:
         condition: service_started
     restart: unless-stopped
 
