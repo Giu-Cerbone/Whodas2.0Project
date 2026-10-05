@@ -21,8 +21,8 @@ services:
   # Patient Service
   patient-service:
     build:
-      context: whodas-patient-service
-      dockerfile: Dockerfile
+      context: whodas-be
+      dockerfile: dockerfile
     container_name: whodas-patient-service
     environment:
       - DB_HOST=db
@@ -41,8 +41,8 @@ services:
   # Questionnaire Service
   questionnaire-service:
     build:
-      context: whodas-questionnaire-service
-      dockerfile: Dockerfile
+      context: whodas-be
+      dockerfile: dockerfile
     container_name: whodas-questionnaire-service
     environment:
       - DB_HOST=db
@@ -81,8 +81,8 @@ services:
   # Certificate Service
   certificate-service:
     build:
-      context: whodas-certificate-service
-      dockerfile: Dockerfile
+      context: whodas-be
+      dockerfile: dockerfile
     container_name: whodas-certificate-service
     environment:
       - DB_HOST=db
@@ -101,8 +101,8 @@ services:
   # API Gateway
   gateway:
     build:
-      context: whodas-gateway
-      dockerfile: Dockerfile
+      context: whodas-be
+      dockerfile: dockerfile
     container_name: whodas-gateway
     environment:
       - DB_HOST=db
