@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-10-03T19:44:35+0200",
-    comments = "version: 1.6.3, compiler: javac, environment: Java 21 (Oracle Corporation)"
+    date = "2026-10-05T20:33:32+0200",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 26.0.2.1 (Oracle Corporation)"
 )
 @Component
 public class QuestionnaireItemMapperImpl implements QuestionnaireItemMapper {
