@@ -116,6 +116,10 @@ services:
       - QUESTIONNAIRE_SERVICE_URL=http://questionnaire-service:7003
       - ASSESSMENT_SERVICE_URL=http://assessment-service:7004
       - CERTIFICATE_SERVICE_URL=http://certificate-service:7005
+      - DOCUMENT_SERVICE_URL=http://document-service:7006
+      - SPRING_CONFIG_ADDITIONAL_LOCATION=file:/config/
+    volumes:
+      - ./whodas-gateway/src/main/resources/application.yml:/config/application.yml:ro
     ports:
       - "7001:7001"
     depends_on:
@@ -128,19 +132,5 @@ services:
       certificate-service:
         condition: service_started
     restart: unless-stopped
-
-  # Frontend
-  frontend:
-    build:
-      context: ../whodas-fe
-      dockerfile: Dockerfile
-    container_name: whodas-fe
-    ports:
-      - "80:80"
-    depends_on:
-      gateway:
-        condition: service_started
-    restart: unless-stopped
-
 volumes:
   postgres_data:

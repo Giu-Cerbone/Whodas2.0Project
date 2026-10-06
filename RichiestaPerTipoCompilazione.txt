@@ -1,16 +1,4 @@
-Esclusivamente tramite le sue API REST di accesso di Keycloak.
-
-Ho necessita che mi aiuti a configurare il mio keycloak che gira su Http://localhost:8080 username=admin, password=admin in particolar modo:
-
-    1) ho un sistema LDAP server dopo aver lanciato il seguente comando docker di creazione:
-       "docker run -d --name openldap -p 389:389 -e LDAP_ORGANISATION="WhodasCompany" -e LDAP_DOMAIN="whodascompany.local" -e LDAP_ADMIN_PASSWORD=admin  osixia/openldap:latest"
-       Ed e' attualmente attivo.
-       Ho creato sotto la SUA DN un uid che contiene il valore "whodas_user" con il suo attributo "userPassword" (valore = whodas_user).
-
-    2)  Adesso ho necesita' che mi configurare sotto il mio keycloak abbia un nuovo client ID e che ci sia una utenza nuova legata a questo nuovo clientID che tramite
-        configurazione di collegamento verso LDAP  possa validare un un utente passato da keycloak e a sua volta dal fronte end. Esempio "whodas_user"
-        (In poche parole Il Front End , dovra' passare l'utente whodas_user e la sua password  (valore di attibuto "userPassword") ,nella fase di login,
-        KeyCloack dovra' intercettare l'utenza che tamite al suo riferimento al clientID configurato verso LDAP, puo' convalidare i dati mandati.
-
-
-
+MI devi aggiustare il problema di login del FrontEnd "whodas-fe".
+Premotto che tutto e' sotto docker desktop local tutto e' gia avviato.
+Perche' quando entro con "whodas_user" dalla pagina di login mi compare dalla console del browser :  POST http://localhost/api/v1/auth/login net::ERR_CONNECTION_REFUSED
+MI devi correggere il problema.

@@ -15,29 +15,54 @@ spring:
       discovery:
         locator:
           enabled: false
+      filter:
+        request-body-caching:
+          enabled: true
       routes:
+        # Auth controller (local) - explicit forward routes for each endpoint
+        - id: auth-login
+          uri: forward:/api/v1/auth/login
+          predicates:
+            - Path=/api/v1/auth/login
+        - id: auth-refresh
+          uri: forward:/api/v1/auth/refresh
+          predicates:
+            - Path=/api/v1/auth/refresh
+        - id: auth-client-token
+          uri: forward:/api/v1/auth/client-token
+          predicates:
+            - Path=/api/v1/auth/client-token
+        - id: auth-validate
+          uri: forward:/api/v1/auth/validate
+          predicates:
+            - Path=/api/v1/auth/validate
+        # Patient Service
         - id: whodas-patient-service
-          uri: http://localhost:7002
+          uri: ${PATIENT_SERVICE_URL:http://localhost:7002}
           predicates:
             - Path=/api/v1/patients,/api/v1/patients/**
+        # Questionnaire Service
         - id: whodas-questionnaire-service
-          uri: http://localhost:7003
+          uri: ${QUESTIONNAIRE_SERVICE_URL:http://localhost:7003}
           predicates:
             - Path=/api/v1/questionnaire,/api/v1/questionnaire/**
+        # Assessment Service
         - id: whodas-assessment-service
-          uri: http://localhost:7004
+          uri: ${ASSESSMENT_SERVICE_URL:http://localhost:7004}
           predicates:
             - Path=/api/v1/assessments,/api/v1/assessments/**
         - id: whodas-type-compile-quest
-          uri: http://localhost:7004
+          uri: ${ASSESSMENT_SERVICE_URL:http://localhost:7004}
           predicates:
             - Path=/api/v1/type-compile-quest,/api/v1/type-compile-quest/**
+        # Certificate Service
         - id: whodas-certificate-service
-          uri: http://localhost:7005
+          uri: ${CERTIFICATE_SERVICE_URL:http://localhost:7005}
           predicates:
             - Path=/api/v1/certificates,/api/v1/certificates/**
+        # Document Service
         - id: whodas-document-service
-          uri: http://localhost:7006
+          uri: ${DOCUMENT_SERVICE_URL:http://localhost:7006}
           predicates:
             - Path=/api/v1/documents,/api/v1/documents/**
 

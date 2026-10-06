@@ -1,5 +1,6 @@
 package it.whodas.gateway.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import it.whodas.gateway.auth.BasicCredentials;
 import it.whodas.gateway.client.KeycloakClient;
 import it.whodas.gateway.client.TokenResponse;
@@ -9,12 +10,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
 import java.util.Map;
-
-import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -23,27 +24,43 @@ public class AuthController {
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     private final KeycloakClient keycloakClient;
+    private final ObjectMapper objectMapper;
 
-    public AuthController(KeycloakClient keycloakClient) {
+    public AuthController(KeycloakClient keycloakClient, ObjectMapper objectMapper) {
         this.keycloakClient = keycloakClient;
+        this.objectMapper = objectMapper;
     }
 
     @PostMapping("/login")
-    public Mono<ResponseEntity<Map<String, Object>>> login(@RequestBody LoginRequest request) {
-        if (request.getUsername() == null || request.getPassword() == null
-                || request.getUsername().isBlank() || request.getPassword().isBlank()) {
-            return Mono.just(error("Username e password sono obbligatori"));
-        }
-
-        return keycloakClient.requestAccessToken(request.getUsername(), request.getPassword())
-                .map(token -> {
-                    if (!token.isValid()) {
-                        String errorMsg = token.errorDescription() != null ? token.errorDescription() : "Credenziali non valide ClientID e Client Secret";
-                        return ResponseEntity.status(401).body(errorBody(errorMsg));
-                    }
-                    return ResponseEntity.ok(successBody("Login successful", token));
+    public Mono<ResponseEntity<Map<String, Object>>> login(ServerHttpRequest request) {
+        return request.getBody()
+                .map(dataBuffer -> {
+                    byte[] bytes = new byte[dataBuffer.readableByteCount()];
+                    dataBuffer.read(bytes);
+                    return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
                 })
-                .defaultIfEmpty(ResponseEntity.status(401).body(errorBody("Credenziali non valide ClientID e Client Secret -- ")));
+                .defaultIfEmpty("")
+                .flatMap(body -> {
+                    try {
+                        LoginRequest loginRequest = objectMapper.readValue(body, LoginRequest.class);
+                        if (loginRequest.getUsername() == null || loginRequest.getPassword() == null
+                                || loginRequest.getUsername().isBlank() || loginRequest.getPassword().isBlank()) {
+                            return Mono.just(error("Username e password sono obbligatori"));
+                        }
+                        return keycloakClient.requestAccessToken(loginRequest.getUsername(), loginRequest.getPassword())
+                                .map(token -> {
+                                    if (!token.isValid()) {
+                                        String errorMsg = token.errorDescription() != null ? token.errorDescription() : "Credenziali non valide ClientID e Client Secret";
+                                        return ResponseEntity.status(401).body(errorBody(errorMsg));
+                                    }
+                                    return ResponseEntity.ok(successBody("Login successful", token));
+                                })
+                                .defaultIfEmpty(ResponseEntity.status(401).body(errorBody("Credenziali non valide ClientID e Client Secret -- ")));
+                    } catch (Exception e) {
+                        log.error("Errore parsing login request: {}", e.getMessage());
+                        return Mono.just(error("Richiesta non valida"));
+                    }
+                });
     }
 
     @PostMapping("/refresh")
