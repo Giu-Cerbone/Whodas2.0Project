@@ -98,6 +98,50 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+# Keycloak SSO
+  keycloak-db:
+    image: postgres:16-alpine
+    container_name: whodas-keycloak-db
+    environment:
+      POSTGRES_USER: ${KC_DB_USERNAME:-keycloak}
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD:-keycloak}
+      POSTGRES_DB: ${KC_DB_NAME:-keycloak}
+    volumes:
+      - keycloak_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0.7
+    container_name: whodas-keycloak
+    command: start-dev
+    environment:
+      KC_DB_USERNAME: ${KC_DB_USERNAME:-keycloak}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:-keycloak}
+      KC_DB_NAME: ${KC_DB_NAME:-keycloak}
+      KC_DB_HOST: keycloak-db
+      KC_DB_PORT: 5432
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_STRICT: false
+      KC_HOSTNAME_STRICT_BACKCHANNEL: false
+      KC_PROXY_ENABLED: true
+      KEYCLOAK_ADMIN: ${KC_ADMIN_USER:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KC_ADMIN_PASS:-admin}
+    ports:
+      - "8180:8080"
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./keycloak-realm.json:/keycloak/realm.json:ro
+      - ./setup-keycloak.js:/setup-keycloak.js:ro
+
   # API Gateway
   gateway:
     build:
@@ -111,7 +155,7 @@ services:
       - DB_USERNAME=${DB_USERNAME:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - SERVER_PORT=7001
-      - KEYCLOAK_BASE_URL=http://host.docker.internal:8080
+      - KEYCLOAK_BASE_URL=http://host.docker.internal:8180
       - PATIENT_SERVICE_URL=http://patient-service:7002
       - QUESTIONNAIRE_SERVICE_URL=http://questionnaire-service:7003
       - ASSESSMENT_SERVICE_URL=http://assessment-service:7004
@@ -123,6 +167,8 @@ services:
     ports:
       - "7001:7001"
     depends_on:
+      keycloak:
+        condition: service_started
       patient-service:
         condition: service_started
       questionnaire-service:
@@ -132,5 +178,7 @@ services:
       certificate-service:
         condition: service_started
     restart: unless-stopped
+
 volumes:
   postgres_data:
+  keycloak_db_data:

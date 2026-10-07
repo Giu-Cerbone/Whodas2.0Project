@@ -50,7 +50,7 @@
     ],
     "ldapSetup": {
       "provider": {
-        "connectionUrl": "ldap://172.17.0.4:389",
+        "connectionUrl": "ldap://172.17.0.2:389",
         "baseDn": "dc=whodascompany,dc=local",
         "bindDn": "cn=admin,dc=whodascompany,dc=local",
         "bindCredential": "admin",
