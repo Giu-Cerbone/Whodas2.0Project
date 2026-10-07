@@ -1,6 +1,11 @@
 @echo off
 setlocal EnableExtensions
 
+set "KEYCLOAK_BASE_URL=http://localhost:8080"
+set "KEYCLOAK_REALM=whodas-realm"
+set "KEYCLOAK_CLIENT_ID=whodas20-client"
+set "KEYCLOAK_CLIENT_SECRET=whodas20-client-key"
+# poi avvia il gateway
 set "SCRIPT_DIR=%~dp0"
 set "PROJECT_DIR=%SCRIPT_DIR%"
 
@@ -29,6 +34,7 @@ start "WHODAS Questionnaire Service" /D "%PROJECT_DIR%whodas-questionnaire-servi
 start "WHODAS Assessment Service" /D "%PROJECT_DIR%whodas-assessment-service" "%JAVA_BIN%" -jar "%PROJECT_DIR%whodas-assessment-service\target\whodas-assessment-service-1.0.0.jar" --server.port=7004
 start "WHODAS Certificate Service" /D "%PROJECT_DIR%whodas-certificate-service" "%JAVA_BIN%" -jar "%PROJECT_DIR%whodas-certificate-service\target\whodas-certificate-service-1.0.0.jar" --server.port=7005
 start "WHODAS Document Service" /D "%PROJECT_DIR%whodas-document-service" "%JAVA_BIN%" -jar "%PROJECT_DIR%whodas-document-service\target\whodas-document-service-1.0.0.jar" --server.port=7006
+start "WHODAS Notification Service" /D "%PROJECT_DIR%whodas-notification-service" /B "%JAVA_BIN%" -jar "%PROJECT_DIR%whodas-notification-service\target\whodas-notification-service-1.0.0.jar" --server.port=7007
 timeout /t 5 /nobreak >nul
 start "WHODAS Gateway" /D "%PROJECT_DIR%whodas-gateway" "%JAVA_BIN%" -jar "%PROJECT_DIR%whodas-gateway\target\whodas-gateway-1.0.0.jar" --server.port=7001
 
@@ -38,4 +44,5 @@ echo Questionnaire: http://localhost:7003
 echo Assessment: http://localhost:7004
 echo Certificate: http://localhost:7005
 echo Document: http://localhost:7006
+echo Notification: http://localhost:7007
 echo Gateway: http://localhost:7001

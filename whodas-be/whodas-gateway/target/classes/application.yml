@@ -55,7 +55,7 @@ spring:
           uri: ${ASSESSMENT_SERVICE_URL:http://localhost:7004}
           predicates:
             - Path=/api/v1/type-compile-quest,/api/v1/type-compile-quest/**
-        # Certificate Service
+# Certificate Service
         - id: whodas-certificate-service
           uri: ${CERTIFICATE_SERVICE_URL:http://localhost:7005}
           predicates:
@@ -65,6 +65,11 @@ spring:
           uri: ${DOCUMENT_SERVICE_URL:http://localhost:7006}
           predicates:
             - Path=/api/v1/documents,/api/v1/documents/**
+        # Notification Service
+        - id: whodas-notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:7007}
+          predicates:
+            - Path=/api/v1/notifications,/api/v1/notifications/**
 
 management:
   endpoints:

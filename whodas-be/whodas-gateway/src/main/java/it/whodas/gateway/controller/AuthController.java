@@ -40,6 +40,7 @@ public class AuthController {
                     return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
                 })
                 .defaultIfEmpty("")
+                .next()
                 .flatMap(body -> {
                     try {
                         LoginRequest loginRequest = objectMapper.readValue(body, LoginRequest.class);

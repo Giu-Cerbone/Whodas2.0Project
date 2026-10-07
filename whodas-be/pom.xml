@@ -19,6 +19,7 @@
         <module>whodas-assessment-service</module>
         <module>whodas-certificate-service</module>
         <module>whodas-document-service</module>
+        <module>whodas-notification-service</module>
         <module>whodas-gateway</module>
     </modules>
 

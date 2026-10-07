@@ -9,6 +9,7 @@ import org.springframework.core.Ordered;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
@@ -55,13 +56,33 @@ public class TokenValidationGlobalFilter implements GlobalFilter, Ordered {
                     if (!result.active()) {
                         return unauthorized(exchange.getResponse());
                     }
+                    String username = result.username();
+                     if (username != null && !username.isBlank()) {
+                        ServerHttpRequest mutated = exchange.getRequest().mutate()
+                                .header("X-Username", username)
+                                .build();
+                        ServerWebExchange mutatedExchange = exchange.mutate().request(mutated).build();
+                        return chain.filter(mutatedExchange);
+                    }
                     return chain.filter(exchange);
                 });
     }
 
+    /**
+     * Estrae il token dall'header Authorization: Basic, oppure dal query
+     * parameter 'token' (necessario per le connessioni SSE, dove il browser
+     * non invia header personalizzati tramite EventSource).
+     */
     private String extractToken(ServerWebExchange exchange) {
         HttpHeaders headers = exchange.getRequest().getHeaders();
-        return BasicCredentials.extractToken(headers.getFirst(HttpHeaders.AUTHORIZATION));
+        String token = BasicCredentials.extractToken(headers.getFirst(HttpHeaders.AUTHORIZATION));
+        if (token == null) {
+            String tokenParam = exchange.getRequest().getQueryParams().getFirst("token");
+            if (tokenParam != null && !tokenParam.isBlank()) {
+                token = tokenParam;
+            }
+        }
+        return token;
     }
 
     private Mono<Void> unauthorized(ServerHttpResponse response) {

@@ -1,9 +1,18 @@
-Io ho la mia applicazione completa "whodas-be" e "whodas-fe" deployato sotto il mio
-docker desktop locale.
-Sono presenti tutti conteiner che servono per poter far girare il progetto Whopdas.
-Leggendo le informazioni sel mio docker desktop in riferimento al progetto "whodas-fe" e  "whodas-be", e come
-comunicano tra di lo e il "whodas-be".
-MI servirebbero 2 documenti uno del tipo PDF("modello.pdf") e uno del tipo XML("modello.xml") (devono essere entrambi due documenti esclusivamente grafici quindi con oggetti appositi che rappresntano servizi o prodotti esterni o servizi esterni e come sono relazionati tra di loro e non solo testuali)
-I due dcoumenti devono esclusivamente rappresentare il modello "Solition Architecture Diagram"
+Dobbiamo fare una aggiunta di un servizio nel progetto competo.
+Questa Modifica non deve influire per il momento la parte Docker , assolutamente non deve toccare nulla su Docker. Questa modifica deve essere far per la macchina locale prima.
+Gestione notifiche tra "whodas-be" e "whodas-fe".
 
-Quindi ti chiedo di potermi fare una rappresentazione grafica  utilizando oggeti grafici assolutamenti congrui al servizio che si sta' rappresentando o aprodotto o all'infrastuttura...ecc..ec..
+1) Si deve creare un servizio che permette tramite un una risposta in modalita' JSON, di poter mandare al Front End "whodas-fe", delle informazioni
+   in JSON: {tipo_obj:"notifiche",type_message:"Warning", oggetto:"Problema",description:"Prova Descrizione", dataSpedizione: today, dataLettura:null,dataElimina:null}
+   Il servizio non dovra' essere chiamato ma sara' lui a mandare al Front End "whodas-fe".
+   Il servizio si interfaccera' anche con il DataBase dove dovra' scriver su una struttura apposita tabella, da creare su DataBase e aggionare anche la cartellla DLLDB per lo script ddl di questa nuova tabella.
+   La tabella dovra' una chiave univoqua legata a un sequencee avere poi le informazioni delle property del JOSN piu' quelle dell operatore utente collegato piu' una colonna che puo' contenere a secondo dell' operazione fatta ('SPEDITO','LETTO',MODIFICATO',CANCELLATO') ,
+   Dovranno essere aggiornate a paragone di ID la colonna "dataLettura" in caso il messaggio viene letto dal lato "whodas-fe" una volta perto e letto e  "dataElimina" in caso venga eliminato in maniera logica.
+   Quindi il "whodas-be" quando mando il mesg deve anceh srivere in tabella.MI esequi quanto scritto nel txt
+
+
+2) Nel Front End "whodas-fe"  dovra' prevedere un component con tanto di layer grafico apposito per la gestione delle message ricevute dal "whodas-be" magari esempio : in visualizzazione, storico, lette, non lette , eliminate, catalogarle  ecc.. ecc.. , poter far visualizzare il corpo del mesaggio della notifica o la notifica intera..
+   Inoltre sulla top bar , tra l'operatoe e il pulsante Esci , si dvra' inserire un qualche oggetto grafico o altro che rappresenti l'avvenuta di una notifica da lato "whodas-be", evidenziando il numero di quelle arrivate, una volta sopra con il mouse o con il click pote far vedere un piccolo pannello delle notifiche arivate.
+   e magari segnarlo come letta o non letta una volta letta deve scomparire dal pannellino.
+   E' fndamentale che il pannellino abbia solo quello nuove arrivate e non lette
+
