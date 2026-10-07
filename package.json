@@ -2,5 +2,27 @@
   "dependencies": {
     "pdf-parse": "^2.4.5",
     "pdf2json": "^4.1.0"
-  }
+  },
+  "devDependencies": {
+    "puppeteer": "^25.12.0"
+  },
+  "name": "whodas2.0project",
+  "version": "1.0.0",
+  "description": "",
+  "main": "extract-pdf.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Giu-Cerbone/Whodas2.0Project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Giu-Cerbone/Whodas2.0Project/issues"
+  },
+  "homepage": "https://github.com/Giu-Cerbone/Whodas2.0Project#readme"
 }

@@ -1,4 +1,9 @@
-MI devi aggiustare il problema di login del FrontEnd "whodas-fe".
-Premotto che tutto e' sotto docker desktop local tutto e' gia avviato.
-Perche' quando entro con "whodas_user" dalla pagina di login mi compare dalla console del browser :  POST http://localhost/api/v1/auth/login net::ERR_CONNECTION_REFUSED
-MI devi correggere il problema.
+Io ho la mia applicazione completa "whodas-be" e "whodas-fe" deployato sotto il mio
+docker desktop locale.
+Sono presenti tutti conteiner che servono per poter far girare il progetto Whopdas.
+Leggendo le informazioni sel mio docker desktop in riferimento al progetto "whodas-fe" e  "whodas-be", e come
+comunicano tra di lo e il "whodas-be".
+MI servirebbero 2 documenti uno del tipo PDF("modello.pdf") e uno del tipo XML("modello.xml") (devono essere entrambi due documenti esclusivamente grafici quindi con oggetti appositi che rappresntano servizi o prodotti esterni o servizi esterni e come sono relazionati tra di loro e non solo testuali)
+I due dcoumenti devono esclusivamente rappresentare il modello "Solition Architecture Diagram"
+
+Quindi ti chiedo di potermi fare una rappresentazione grafica  utilizando oggeti grafici assolutamenti congrui al servizio che si sta' rappresentando o aprodotto o all'infrastuttura...ecc..ec..
