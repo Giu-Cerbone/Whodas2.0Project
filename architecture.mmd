@@ -1,0 +1,85 @@
+%% Architettura WHODAS 2.0 Platform
+%% Diagramma tecnico completo con SSO LDAP e DB
+
+flowchart TB
+    %% Styling
+    classDef userClass fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,font-weight:bold
+    classDef feClass fill:#E3F2FD,stroke:#1565C0,stroke-width:2px
+    classDef proxyClass fill:#FFF3E0,stroke:#E65100,stroke-width:1px,stroke-dasharray: 5 5
+    classDef ssoClass fill:#FCE4EC,stroke:#C2185B,stroke-width:2px
+    classDef ldapClass fill:#F48FB1,stroke:#C2185B,stroke-width:2px
+    classDef gwClass fill:#FFF3E0,stroke:#E65100,stroke-width:2px,font-weight:bold
+    classDef msClass fill:#F3E5F5,stroke:#7B1FA2,stroke-width:2px
+    classDef commonClass fill:#D1C4E9,stroke:#7B1FA2,stroke-width:1px,stroke-dasharray: 5 5
+    classDef dbClass fill:#E8EAF6,stroke:#3F51B5,stroke-width:2px
+    classDef schemaClass fill:#E8EAF6,stroke:#3F51B5,stroke-width:1px,stroke-dasharray: 5 5
+    classDef noteClass fill:#F5F5F5,stroke:#616161,stroke-width:1px
+
+    %% External User
+    User[("Utente Finale<br/>(Browser)")]:::userClass
+
+    %% Frontend Tier
+    subgraph FE["Frontend Tier"]
+        FE_App["whodas-fe<br/>Angular 18<br/>Port: 80 (Nginx)"]:::feClass
+        FE_Proxy["Angular Dev Proxy<br/>api to localhost:7001"]:::proxyClass
+    end
+
+    %% SSO / Identity Tier
+    subgraph SSO["Identity & Access Tier (SSO)"]
+        KC["Keycloak<br/>Port: 8080<br/>Realm: whodas-realm<br/>Client: whodas20-client"]:::ssoClass
+        LDAP["LDAP Server<br/>OpenLDAP / AD<br/>Port: 389<br/>DC=whodascompany,DC=local<br/>OU=users"]:::ldapClass
+    end
+
+    %% API Gateway Tier
+    subgraph GW["API Gateway Tier"]
+        GW_Main["whodas-gateway<br/>Spring Cloud Gateway<br/>Port: 7001"]:::gwClass
+        GW_Routes["Routes:<br/>patients to patient-service:7002<br/>questionnaire to questionnaire-service:7003<br/>assessments to assessment-service:7004<br/>certificates to certificate-service:7005<br/>documents to document-service:7006<br/>auth to Keycloak"]:::gwClass
+    end
+
+    %% Microservices Tier
+    subgraph MS["Microservices Tier (Spring Boot 3.4 / Java 21)"]
+        SVC_Patient["Patient Service<br/>Port: 7002<br/>Gestione Pazienti / Anagrafica"]:::msClass
+        SVC_Quest["Questionnaire Service<br/>Port: 7003<br/>Questionari WHODAS 2.0<br/>(12/36 item, intervistatore/auto)"]:::msClass
+        SVC_Assess["Assessment Service<br/>Port: 7004<br/>Calcolo Punteggi WHODAS 2.0<br/>Type-Compile Questionnaire"]:::msClass
+        SVC_Cert["Certificate Service<br/>Port: 7005<br/>Generazione Certificati PDF<br/>(iText / AcroForm)"]:::msClass
+        SVC_Doc["Document Service<br/>Port: 7006<br/>Import/Export Documenti<br/>OCR (Tesseract/Tess4J)<br/>PDFBox / Apache POI"]:::msClass
+        Common["whodas-common<br/>Shared DTOs, Entities<br/>Exceptions, Security Config"]:::commonClass
+    end
+
+    %% Data Tier
+    subgraph DB["Data Tier"]
+        PG[("PostgreSQL 16<br/>Port: 5432<br/>Database: whodas<br/>Volume: postgres_data")]:::dbClass
+        Schemas["Schemi DB:<br/>patient_schema<br/>questionnaire_schema<br/>assessment_schema<br/>certificate_schema<br/>document_schema<br/>(DDL in DLLDB)"]:::schemaClass
+        InitScripts["Init Scripts<br/>(DDLDB/*.sql)"]:::schemaClass
+    end
+
+    %% Connections
+    User -->|HTTPS<br/>Login/SSO| FE_App
+    FE_App -->|api Proxy| GW_Main
+    FE_App -.->|OIDC Login<br/>Token Request| KC
+    GW_Main -.->|Token Validation<br/>Introspection| KC
+    
+    GW_Main -->|patients| SVC_Patient
+    GW_Main -->|questionnaire| SVC_Quest
+    GW_Main -->|assessments| SVC_Assess
+    GW_Main -->|certificates| SVC_Cert
+    GW_Main -->|documents| SVC_Doc
+
+    SVC_Patient -->|JDBC| PG
+    SVC_Quest -->|JDBC| PG
+    SVC_Assess -->|JDBC| PG
+    SVC_Cert -->|JDBC| PG
+    SVC_Doc -->|JDBC| PG
+
+    SVC_Doc -.->|REST patients| SVC_Patient
+    SVC_Doc -.->|REST questionnaire| SVC_Quest
+    SVC_Doc -.->|REST assessments| SVC_Assess
+
+    KC -->|User Federation<br/>LDAP Bind| LDAP
+    InitScripts --> PG
+    Schemas --> PG
+
+    %% Notes
+    DockerNote["Docker Network: whodas-be_default<br/>Tutti i container backend nella stessa rete<br/>Frontend si collega via network esterno"]:::noteClass
+    
+    TechStack["TECHNOLOGY STACK<br/><br/>Frontend: Angular 18, TypeScript, RxJS, Angular Material<br/>Gateway: Spring Cloud Gateway 2024.0.0<br/>Backend: Spring Boot 3.4.2, Java 21<br/>Build: Maven (multi-module)<br/>Database: PostgreSQL 16 (Alpine)<br/>SSO: Keycloak 24+ (OIDC/OAuth2)<br/>LDAP: OpenLDAP / Active Directory<br/>Document: iText 8, PDFBox 3, Apache POI 5, Tess4J 5<br/>Container: Docker / Docker Compose<br/>Monitoring: Spring Boot Actuator, Micrometer"]:::noteClass

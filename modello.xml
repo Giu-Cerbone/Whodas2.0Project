@@ -1,0 +1,215 @@
+<mxfile host="app.diagrams.net" modified="2026-10-07T11:11:34.000Z" agent="5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" etag="whodas-architecture" version="26.0.12" type="device">
+  <diagram name="Architettura WHODAS 2.0" id="whodas-arch">
+    <mxGraphModel dx="1120" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <!-- External User -->
+        <mxCell id="user" value="Utente Finale&#10;(Browser)" style="shape=ellipse;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="300" width="140" height="80" as="geometry"/>
+        </mxCell>
+        
+        <!-- Frontend Container -->
+        <mxCell id="frontend-group" value="Frontend Tier" style="shape=swimlane;html=1;startSize=26;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=14;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="150" width="300" height="500" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="frontend" value="whodas-fe&#10;Angular 18&#10;Port: 80 (Nginx)" style="shape=roundedRectangle;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;fontSize=12;" vertex="1" parent="frontend-group">
+          <mxGeometry x="30" y="50" width="240" height="120" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="proxy" value="Angular Dev Proxy&#10;/api → localhost:7001" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;" vertex="1" parent="frontend-group">
+          <mxGeometry x="30" y="200" width="240" height="60" as="geometry"/>
+        </mxCell>
+        
+        <!-- SSO / Keycloak Group -->
+        <mxCell id="sso-group" value="Identity & Access Tier (SSO)" style="shape=swimlane;html=1;startSize=26;fillColor=#FCE4EC;strokeColor=#C2185B;fontSize=14;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="50" width="350" height="300" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="keycloak" value="Keycloak&#10;Port: 8080&#10;Realm: whodas-realm&#10;Client: whodas20-client" style="shape=roundedRectangle;whiteSpace=wrap;html=1;fillColor=#F8BBD0;strokeColor=#C2185B;fontSize=12;" vertex="1" parent="sso-group">
+          <mxGeometry x="30" y="40" width="280" height="110" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="ldap" value="LDAP Server&#10;OpenLDAP / AD&#10;Port: 389&#10;DC=whodascompany,DC=local&#10;OU=users,DC=whodascompany,DC=local" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#F48FB1;strokeColor=#C2185B;fontSize=11;direction=south;" vertex="1" parent="sso-group">
+          <mxGeometry x="30" y="170" width="280" height="100" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="keycloak-ldap" value="User Federation&#10;(LDAP Provider)" style="shape=connector;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#C2185B;fontSize=10;dashed=1;" edge="1" parent="sso-group" source="keycloak" target="ldap">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="140" y="150" as="sourcePoint"/>
+            <mxPoint x="140" y="170" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- API Gateway -->
+        <mxCell id="gateway-group" value="API Gateway Tier" style="shape=swimlane;html=1;startSize=26;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=14;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="400" width="350" height="250" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="gateway" value="whodas-gateway&#10;Spring Cloud Gateway&#10;Port: 7001" style="shape=roundedRectangle;whiteSpace=wrap;html=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;fontStyle=1;" vertex="1" parent="gateway-group">
+          <mxGeometry x="30" y="40" width="280" height="90" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="gateway-routes" value="Routes:&#10;/api/v1/patients → patient-service:7002&#10;/api/v1/questionnaire → questionnaire-service:7003&#10;/api/v1/assessments → assessment-service:7004&#10;/api/v1/certificates → certificate-service:7005&#10;/api/v1/documents → document-service:7006&#10;/api/v1/auth → local (Keycloak)" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#E65100;fontSize=10;" vertex="1" parent="gateway-group">
+          <mxGeometry x="30" y="150" width="280" height="80" as="geometry"/>
+        </mxCell>
+        
+        <!-- Microservices Tier -->
+        <mxCell id="ms-group" value="Microservices Tier (Spring Boot 3.4 / Java 21)" style="shape=swimlane;html=1;startSize=26;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontSize=14;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="700" width="700" height="350" as="geometry"/>
+        </mxCell>
+        
+        <!-- Patient Service -->
+        <mxCell id="patient-svc" value="Patient Service&#10;Port: 7002&#10;Gestione Pazienti / Anagrafica" style="shape=roundedRectangle;whiteSpace=wrap;html=1;fillColor=#E1BEE7;strokeColor=#7B1FA2;fontSize=11;" vertex="1" parent="ms-group">
+          <mxGeometry x="20" y="40" width="200" height="90" as="geometry"/>
+        </mxCell>
+        
+        <!-- Questionnaire Service -->
+        <mxCell id="questionnaire-svc" value="Questionnaire Service&#10;Port: 7003&#10;Questionari WHODAS 2.0&#10;(12/36 item, intervistatore/auto)" style="shape=roundedRectangle;whiteSpace=wrap;html=1;fillColor=#E1BEE7;strokeColor=#7B1FA2;fontSize=11;" vertex="1" parent="ms-group">
+          <mxGeometry x="250" y="40" width="200" height="90" as="geometry"/>
+        </mxCell>
+        
+        <!-- Assessment Service -->
+        <mxCell id="assessment-svc" value="Assessment Service&#10;Port: 7004&#10;Calcolo Punteggi WHODAS 2.0&#10;Type-Compile Questionnaire" style="shape=roundedRectangle;whiteSpace=wrap;html=1;fillColor=#E1BEE7;strokeColor=#7B1FA2;fontSize=11;" vertex="1" parent="ms-group">
+          <mxGeometry x="480" y="40" width="200" height="90" as="geometry"/>
+        </mxCell>
+        
+        <!-- Certificate Service -->
+        <mxCell id="certificate-svc" value="Certificate Service&#10;Port: 7005&#10;Generazione Certificati PDF&#10;(iText / AcroForm)" style="shape=roundedRectangle;whiteSpace=wrap;html=1;fillColor=#E1BEE7;strokeColor=#7B1FA2;fontSize=11;" vertex="1" parent="ms-group">
+          <mxGeometry x="20" y="160" width="200" height="90" as="geometry"/>
+        </mxCell>
+        
+        <!-- Document Service -->
+        <mxCell id="document-svc" value="Document Service&#10;Port: 7006&#10;Import/Export Documenti&#10;OCR (Tesseract/Tess4J)&#10;PDFBox / Apache POI" style="shape=roundedRectangle;whiteSpace=wrap;html=1;fillColor=#E1BEE7;strokeColor=#7B1FA2;fontSize=11;" vertex="1" parent="ms-group">
+          <mxGeometry x="250" y="160" width="200" height="110" as="geometry"/>
+        </mxCell>
+        
+        <!-- Common Library -->
+        <mxCell id="common-lib" value="whodas-common&#10;Shared DTOs, Entities,&#10;Exceptions, Security Config" style="shape=parallelogram;whiteSpace=wrap;html=1;fillColor=#D1C4E9;strokeColor=#7B1FA2;fontSize=11;" vertex="1" parent="ms-group">
+          <mxGeometry x="480" y="160" width="200" height="90" as="geometry"/>
+        </mxCell>
+        
+        <!-- Database Tier -->
+        <mxCell id="db-group" value="Data Tier" style="shape=swimlane;html=1;startSize=26;fillColor=#E8EAF6;strokeColor=#3F51B5;fontSize=14;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="150" width="280" height="400" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="postgres" value="PostgreSQL 16&#10;Port: 5432&#10;Database: whodas&#10;Schemas per servizio&#10;Volume: postgres_data" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#C5CAE9;strokeColor=#3F51B5;fontSize=12;direction=south;" vertex="1" parent="db-group">
+          <mxGeometry x="30" y="40" width="220" height="140" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="schemas" value="Schemi DB:&#10;• patient_schema&#10;• questionnaire_schema&#10;• assessment_schema&#10;• certificate_schema&#10;• document_schema&#10;(DDL in ./DLLDB)" style="shape=note;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#3F51B5;fontSize=10;" vertex="1" parent="db-group">
+          <mxGeometry x="30" y="200" width="220" height="130" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="init-scripts" value="Init Scripts&#10;(DLLDB/*.sql)" style="shape=document;whiteSpace=wrap;html=1;fillColor=#E8EAF6;strokeColor=#3F51B5;fontSize=10;" vertex="1" parent="db-group">
+          <mxGeometry x="30" y="350" width="220" height="40" as="geometry"/>
+        </mxCell>
+        
+        <!-- Connections -->
+        <!-- User -> Frontend -->
+        <mxCell id="conn-user-fe" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#2E7D32;strokeWidth=2;fontSize=11;html=1;endArrow=block;" value="HTTPS&#10;Login/SSO" edge="1" parent="1" source="user" target="frontend">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <!-- Frontend -> Gateway -->
+        <mxCell id="conn-fe-gw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#1565C0;strokeWidth=2;fontSize=11;html=1;endArrow=block;" value="/api/*&#10;(Proxy)" edge="1" parent="1" source="frontend" target="gateway">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <!-- Frontend -> Keycloak (direct for login) -->
+        <mxCell id="conn-fe-kc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#C2185B;strokeWidth=2;fontSize=11;html=1;endArrow=block;dashed=1;" value="OIDC Login&#10;Token Request" edge="1" parent="1" source="frontend" target="keycloak">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <!-- Gateway -> Keycloak (token validation) -->
+        <mxCell id="conn-gw-kc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#C2185B;strokeWidth=2;fontSize=11;html=1;endArrow=block;dashed=1;" value="Token Validation&#10;Introspection" edge="1" parent="1" source="gateway" target="keycloak">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <!-- Gateway -> Microservices -->
+        <mxCell id="conn-gw-patient" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#7B1FA2;strokeWidth=2;fontSize=10;html=1;endArrow=block;" value="/patients" edge="1" parent="1" source="gateway" target="patient-svc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="conn-gw-questionnaire" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#7B1FA2;strokeWidth=2;fontSize=10;html=1;endArrow=block;" value="/questionnaire" edge="1" parent="1" source="gateway" target="questionnaire-svc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="conn-gw-assessment" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#7B1FA2;strokeWidth=2;fontSize=10;html=1;endArrow=block;" value="/assessments&#10;/type-compile-quest" edge="1" parent="1" source="gateway" target="assessment-svc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="conn-gw-certificate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#7B1FA2;strokeWidth=2;fontSize=10;html=1;endArrow=block;" value="/certificates" edge="1" parent="1" source="gateway" target="certificate-svc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="conn-gw-document" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#7B1FA2;strokeWidth=2;fontSize=10;html=1;endArrow=block;" value="/documents" edge="1" parent="1" source="gateway" target="document-svc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <!-- Microservices -> Database -->
+        <mxCell id="conn-patient-db" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#3F51B5;strokeWidth=1;html=1;endArrow=block;" value="JDBC" edge="1" parent="1" source="patient-svc" target="postgres">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="conn-questionnaire-db" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#3F51B5;strokeWidth=1;html=1;endArrow=block;" value="JDBC" edge="1" parent="1" source="questionnaire-svc" target="postgres">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="conn-assessment-db" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#3F51B5;strokeWidth=1;html=1;endArrow=block;" value="JDBC" edge="1" parent="1" source="assessment-svc" target="postgres">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="conn-certificate-db" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#3F51B5;strokeWidth=1;html=1;endArrow=block;" value="JDBC" edge="1" parent="1" source="certificate-svc" target="postgres">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="conn-document-db" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#3F51B5;strokeWidth=1;html=1;endArrow=block;" value="JDBC" edge="1" parent="1" source="document-svc" target="postgres">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <!-- Document Service -> Other Services (REST) -->
+        <mxCell id="conn-doc-patient" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#7B1FA2;strokeWidth=1;fontSize=9;html=1;endArrow=block;dashed=1;" value="REST&#10;/patients" edge="1" parent="1" source="document-svc" target="patient-svc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="conn-doc-questionnaire" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#7B1FA2;strokeWidth=1;fontSize=9;html=1;endArrow=block;dashed=1;" value="REST&#10;/questionnaire" edge="1" parent="1" source="document-svc" target="questionnaire-svc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <mxCell id="conn-doc-assessment" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#7B1FA2;strokeWidth=1;fontSize=9;html=1;endArrow=block;dashed=1;" value="REST&#10;/assessments" edge="1" parent="1" source="document-svc" target="assessment-svc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <!-- Keycloak -> LDAP -->
+        <mxCell id="conn-kc-ldap" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;strokeColor=#C2185B;strokeWidth=2;fontSize=11;html=1;endArrow=block;" value="User Federation&#10;LDAP Bind" edge="1" parent="1" source="keycloak" target="ldap">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        
+        <!-- Legend -->
+        <mxCell id="legend" value="LEGENDA&#10;&#9679; Linea continua = Comunicazione sincrona (REST/gRPC)&#10;&#9679; Linea tratteggiata = Comunicazione async / validazione token&#10;&#9679; Verde = Frontend / Utente&#10;&#9679; Blu = Frontend Tier&#10;&#9679; Rosa = SSO / Identity (Keycloak + LDAP)&#10;&#9679; Arancione = API Gateway&#10;&#9679; Viola = Microservices (Spring Boot)&#10;&#9679; Indaco = Database (PostgreSQL)" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=10;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="50" width="350" height="280" as="geometry"/>
+        </mxCell>
+        
+        <!-- Docker Network Note -->
+        <mxCell id="docker-note" value="Docker Network: whodas-be_default&#10;Tutti i container backend nella stessa rete&#10;Frontend si collega via network esterno" style="shape=note;whiteSpace=wrap;html=1;fillColor=#E0F2F1;strokeColor=#00695C;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="350" width="350" height="80" as="geometry"/>
+        </mxCell>
+        
+        <!-- Technology Stack -->
+        <mxCell id="tech-stack" value="TECHNOLOGY STACK&#10;&#10;Frontend: Angular 18, TypeScript, RxJS, Angular Material&#10;Gateway: Spring Cloud Gateway 2024.0.0&#10;Backend: Spring Boot 3.4.2, Java 21&#10;Build: Maven (multi-module)&#10;Database: PostgreSQL 16 (Alpine)&#10;SSO: Keycloak 24+ (OIDC/OAuth2)&#10;LDAP: OpenLDAP / Active Directory&#10;Document: iText 8, PDFBox 3, Apache POI 5, Tess4J 5&#10;Container: Docker / Docker Compose&#10;Monitoring: Spring Boot Actuator, Micrometer" style="shape=note;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#616161;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="450" width="350" height="300" as="geometry"/>
+        </mxCell>
+        
+        <!-- Title -->
+        <mxCell id="title" value="Architettura Tecnica WHODAS 2.0 Platform" style="shape=label;html=1;fontSize=20;fontStyle=1;align=center;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="50" y="20" width="1600" height="40" as="geometry"/>
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
