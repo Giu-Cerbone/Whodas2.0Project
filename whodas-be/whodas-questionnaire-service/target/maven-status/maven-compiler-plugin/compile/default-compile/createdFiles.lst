@@ -1,9 +1,0 @@
-it\whodas\questionnaire\rest\QuestionnaireItemController.class
-it\whodas\questionnaire\domain\QuestionnaireItem.class
-it\whodas\questionnaire\repository\QuestionnaireItemRepository.class
-it\whodas\questionnaire\mapper\QuestionnaireItemMapperImpl.class
-it\whodas\questionnaire\config\SwaggerConfig.class
-it\whodas\questionnaire\domain\QuestionnaireItem$QuestionnaireItemBuilder.class
-it\whodas\questionnaire\mapper\QuestionnaireItemMapper.class
-it\whodas\questionnaire\service\QuestionnaireItemService.class
-it\whodas\questionnaire\WhodasQuestionnaireServiceApplication.class

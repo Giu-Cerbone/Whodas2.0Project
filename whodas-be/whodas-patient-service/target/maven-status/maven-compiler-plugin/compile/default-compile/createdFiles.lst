@@ -1,7 +1,0 @@
-it\whodas\patient\config\SwaggerConfig.class
-it\whodas\patient\domain\Patient$PatientBuilder.class
-it\whodas\patient\rest\PatientController.class
-it\whodas\patient\service\PatientService.class
-it\whodas\patient\WhodasPatientServiceApplication.class
-it\whodas\patient\domain\Patient.class
-it\whodas\patient\repository\PatientRepository.class

@@ -1,8 +1,0 @@
-it\whodas\notification\repository\NotificationRepository.class
-it\whodas\notification\service\NotificationService.class
-it\whodas\notification\config\SwaggerConfig.class
-it\whodas\notification\rest\NotificationController.class
-it\whodas\notification\WhodasNotificationServiceApplication.class
-it\whodas\notification\domain\Notification.class
-it\whodas\notification\domain\Notification$NotificationBuilder.class
-it\whodas\notification\service\SseEmitterRegistry.class
