@@ -35,9 +35,11 @@ public class NotificationDto {
     @Schema(description = "Sending timestamp", example = "2024-01-15T10:30:00")
     private LocalDateTime dataSpedizione;
 
+    @JsonInclude(JsonInclude.Include.ALWAYS)
     @Schema(description = "Reading timestamp", example = "2024-01-15T11:00:00")
     private LocalDateTime dataLettura;
 
+    @JsonInclude(JsonInclude.Include.ALWAYS)
     @Schema(description = "Deletion timestamp", example = "2024-01-15T12:00:00")
     private LocalDateTime dataElimina;
 

@@ -79,16 +79,34 @@ export class NotificationService {
   }
 
   private addNotification(notification: Notification): void {
+    const normalized = this.normalize(notification);
     const current = this.notificationsSubject.value;
-    this.notificationsSubject.next([notification, ...current]);
-    this.unreadCountSubject.next(this.unreadCountSubject.value + 1);
+    const existingIndex = normalized.id != null
+      ? current.findIndex(n => n.id === normalized.id)
+      : -1;
+
+    const updated = existingIndex >= 0
+      ? current.map((n, i) => (i === existingIndex ? normalized : n))
+      : [normalized, ...current];
+
+    this.notificationsSubject.next(updated);
+    this.updateUnreadCount(updated);
+  }
+
+  private normalize(notification: Notification): Notification {
+    return {
+      ...notification,
+      dataLettura: notification.dataLettura ?? null,
+      dataElimina: notification.dataElimina ?? null
+    };
   }
 
   loadNotifications(): Observable<Notification[]> {
     return this.http.get<Notification[]>(this.baseUrl).pipe(
       tap(notifications => {
-        this.notificationsSubject.next(notifications);
-        this.updateUnreadCount(notifications);
+        const normalized = notifications.map(n => this.normalize(n));
+        this.notificationsSubject.next(normalized);
+        this.updateUnreadCount(normalized);
       })
     );
   }
@@ -100,9 +118,10 @@ export class NotificationService {
   loadUnread(): Observable<Notification[]> {
     return this.http.get<Notification[]>(`${this.baseUrl}/unread`).pipe(
       tap(notifications => {
+        const normalized = notifications.map(n => this.normalize(n));
         const current = this.notificationsSubject.value.filter(n => n.dataElimina === null);
         const existingIds = new Set(current.map(n => n.id));
-        const merged = [...notifications];
+        const merged = [...normalized];
         for (const n of current) {
           if (!existingIds.has(n.id)) {
             merged.push(n);
@@ -125,7 +144,7 @@ export class NotificationService {
       tap(notification => {
         const current = this.notificationsSubject.value;
         this.notificationsSubject.next(
-          current.map(n => n.id === id ? notification : n)
+          current.map(n => n.id === id ? this.normalize(notification) : n)
         );
         this.updateUnreadCount(this.notificationsSubject.value);
       })
