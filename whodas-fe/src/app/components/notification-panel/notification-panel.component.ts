@@ -27,7 +27,7 @@ export class NotificationPanelComponent implements OnInit, OnDestroy {
     this.unreadSub = this.notificationService.unreadCount$.subscribe(count => {
       this.unreadCount = count;
     });
-    this.notificationService.loadUnread().subscribe();
+    this.refresh();
   }
 
   ngOnDestroy(): void {
@@ -38,8 +38,12 @@ export class NotificationPanelComponent implements OnInit, OnDestroy {
   togglePanel(): void {
     this.isOpen = !this.isOpen;
     if (this.isOpen) {
-      this.notificationService.loadUnread().subscribe();
+      this.refresh();
     }
+  }
+
+  private refresh(): void {
+    this.notificationService.loadUnread().subscribe();
   }
 
   closePanel(): void {
@@ -60,7 +64,7 @@ export class NotificationPanelComponent implements OnInit, OnDestroy {
     this.notificationService.markAllAsRead().subscribe();
   }
 
-  trackByIdx(index: number, _: Notification): number {
-    return index;
+  trackByIdx(_index: number, notification: Notification): number | undefined {
+    return notification.id;
   }
 }
