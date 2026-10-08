@@ -1,38 +1,36 @@
 package it.whodas.common.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /** Esito della creazione/aggiornamento dell'assessment derivato dall'import. */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Schema(description = "Imported assessment data transfer object")
 public class ImportedAssessmentDto {
+
+    @Schema(description = "Assessment ID", example = "1")
     private Long id;
+
+    @Schema(description = "Assessment status", example = "COMPLETED")
     private String status;
+
+    @Schema(description = "Overall percent disability", example = "45.5")
     private Double overallPercentDisability;
+
+    @Schema(description = "Interpretation", example = "Mild disability")
     private String interpretation;
+
+    @Schema(description = "Number of answers imported", example = "36")
     private int answersImported;
+
+    @Schema(description = "Whether the assessment was created", example = "true")
     private boolean created;
-
-    public ImportedAssessmentDto() {}
-
-    public ImportedAssessmentDto(Long id, String status, Double overallPercentDisability, String interpretation, int answersImported, boolean created) {
-        this.id = id;
-        this.status = status;
-        this.overallPercentDisability = overallPercentDisability;
-        this.interpretation = interpretation;
-        this.answersImported = answersImported;
-        this.created = created;
-    }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    public Double getOverallPercentDisability() { return overallPercentDisability; }
-    public void setOverallPercentDisability(Double overallPercentDisability) { this.overallPercentDisability = overallPercentDisability; }
-    public String getInterpretation() { return interpretation; }
-    public void setInterpretation(String interpretation) { this.interpretation = interpretation; }
-    public int getAnswersImported() { return answersImported; }
-    public void setAnswersImported(int answersImported) { this.answersImported = answersImported; }
-    public boolean isCreated() { return created; }
-    public void setCreated(boolean created) { this.created = created; }
 }

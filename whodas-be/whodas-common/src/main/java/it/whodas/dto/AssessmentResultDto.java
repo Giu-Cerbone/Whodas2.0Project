@@ -1,53 +1,61 @@
 package it.whodas.common.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.util.List;
 
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Schema(description = "Assessment result data transfer object")
 public class AssessmentResultDto {
+
+    @Schema(description = "Assessment ID", example = "1")
     private Long assessmentId;
+
+    @Schema(description = "Patient ID", example = "RSSMRA80A01H501Z")
     private String patientId;
+
+    @Schema(description = "Patient name", example = "Mario Rossi")
     private String patientName;
+
+    @Schema(description = "Assessment version", example = "36-ITEM")
     private String version;
+
+    @Schema(description = "Assessment status", example = "COMPLETED")
     private String status;
+
+    @Schema(description = "Total items", example = "36")
     private Integer totalItems;
+
+    @Schema(description = "Answered items", example = "36")
     private Integer answeredItems;
+
+    @Schema(description = "Missing items", example = "0")
     private Integer missingItems;
+
+    @Schema(description = "Overall simple score", example = "25.0")
     private Double overallSimpleScore;
+
+    @Schema(description = "Overall complex score", example = "30.0")
     private Double overallComplexScore;
+
+    @Schema(description = "Overall average score", example = "2.0")
     private Double overallAverageScore;
+
+    @Schema(description = "Overall percent disability", example = "45.5")
     private Double overallPercentDisability;
+
+    @Schema(description = "Domain scores")
     private List<DomainScoreDto> domainScores;
+
+    @Schema(description = "Interpretation", example = "Mild disability")
     private String interpretation;
-
-    public AssessmentResultDto() {}
-
-    public Long getAssessmentId() { return assessmentId; }
-    public void setAssessmentId(Long assessmentId) { this.assessmentId = assessmentId; }
-    public String getPatientId() { return patientId; }
-    public void setPatientId(String patientId) { this.patientId = patientId; }
-    public String getPatientName() { return patientName; }
-    public void setPatientName(String patientName) { this.patientName = patientName; }
-    public String getVersion() { return version; }
-    public void setVersion(String version) { this.version = version; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    public Integer getTotalItems() { return totalItems; }
-    public void setTotalItems(Integer totalItems) { this.totalItems = totalItems; }
-    public Integer getAnsweredItems() { return answeredItems; }
-    public void setAnsweredItems(Integer answeredItems) { this.answeredItems = answeredItems; }
-    public Integer getMissingItems() { return missingItems; }
-    public void setMissingItems(Integer missingItems) { this.missingItems = missingItems; }
-    public Double getOverallSimpleScore() { return overallSimpleScore; }
-    public void setOverallSimpleScore(Double overallSimpleScore) { this.overallSimpleScore = overallSimpleScore; }
-    public Double getOverallComplexScore() { return overallComplexScore; }
-    public void setOverallComplexScore(Double overallComplexScore) { this.overallComplexScore = overallComplexScore; }
-    public Double getOverallAverageScore() { return overallAverageScore; }
-    public void setOverallAverageScore(Double overallAverageScore) { this.overallAverageScore = overallAverageScore; }
-    public Double getOverallPercentDisability() { return overallPercentDisability; }
-    public void setOverallPercentDisability(Double overallPercentDisability) { this.overallPercentDisability = overallPercentDisability; }
-    public List<DomainScoreDto> getDomainScores() { return domainScores; }
-    public void setDomainScores(List<DomainScoreDto> domainScores) { this.domainScores = domainScores; }
-    public String getInterpretation() { return interpretation; }
-    public void setInterpretation(String interpretation) { this.interpretation = interpretation; }
 }

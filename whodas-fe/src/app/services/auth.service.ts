@@ -42,13 +42,30 @@ export class AuthService {
       }
     }
     const token = localStorage.getItem(this.tokenKey);
-    if (token) {
+    if (token && !this.isTokenExpired(token)) {
       const user = this.userFromToken(token);
       if (user) {
         localStorage.setItem(this.userKey, JSON.stringify(user));
         this.currentUserSubject.next(user);
       }
+    } else if (token) {
+      this.clearAuthData();
     }
+  }
+
+  private isTokenExpired(token: string): boolean {
+    const claims = this.decodeJwtPayload(token);
+    if (!claims || !claims['exp']) {
+      return true;
+    }
+    const exp = claims['exp'] * 1000;
+    return Date.now() >= exp;
+  }
+
+  private clearAuthData(): void {
+    localStorage.removeItem(this.tokenKey);
+    localStorage.removeItem(this.userKey);
+    localStorage.removeItem(this.usernameKey);
   }
 
   login(username: string, password: string): Observable<any> {
@@ -76,7 +93,7 @@ export class AuthService {
    */
   getBasicCredential(): string | null {
     const token = this.getToken();
-    if (!token) {
+    if (!token || this.isTokenExpired(token)) {
       return null;
     }
     const username = localStorage.getItem(this.usernameKey)
@@ -105,7 +122,8 @@ export class AuthService {
   }
 
   isLoggedIn(): boolean {
-    return !!this.getToken();
+    const token = this.getToken();
+    return !!token && !this.isTokenExpired(token);
   }
 
   getCurrentUser(): AuthUser | null {

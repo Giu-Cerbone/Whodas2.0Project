@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { filter, Subscription } from 'rxjs';
+import { filter, Subscription, first } from 'rxjs';
 
 import { ErrorModalComponent } from './components/error-modal/error-modal.component';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
@@ -18,24 +18,49 @@ import { NotificationService } from './services/notification.service';
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'whodas-fe';
-  showNavbar = true;
+  showNavbar = false;
   private userSub!: Subscription;
+  private routerSub!: Subscription;
 
   constructor(
     private router: Router,
     public errorModalService: ErrorModalService,
     public authService: AuthService,
     public notificationService: NotificationService
-  ) {
+  ) {}
+
+  ngOnInit(): void {
+    // Aspetta il primo NavigationEnd per conoscere l'URL reale (dopo redirect)
     this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd)
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      first()
     ).subscribe((event: NavigationEnd) => {
       this.showNavbar = !event.url.includes('/login');
+      if (this.showNavbar) {
+        this.initNotifications();
+      }
+    });
+
+    // Gestisce navigazioni successive
+    this.routerSub = this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd)
+    ).subscribe((event: NavigationEnd) => {
+      const newShowNavbar = !event.url.includes('/login');
+      if (newShowNavbar !== this.showNavbar) {
+        this.showNavbar = newShowNavbar;
+        if (this.showNavbar) {
+          this.initNotifications();
+        } else {
+          this.notificationService.disconnect();
+          this.userSub?.unsubscribe();
+        }
+      }
       window.scrollTo(0, 0);
     });
   }
 
-  ngOnInit(): void {
+  private initNotifications(): void {
+    this.userSub?.unsubscribe();
     this.userSub = this.authService.currentUser$.subscribe(user => {
       if (user && user.username) {
         this.notificationService.connect(user.username);
@@ -47,6 +72,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.userSub?.unsubscribe();
+    this.routerSub?.unsubscribe();
     this.notificationService.disconnect();
   }
 

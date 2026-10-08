@@ -1,41 +1,48 @@
 package it.whodas.common.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /** Singolo item WHODAS 2.0 riconosciuto nel documento importato. */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Schema(description = "Extracted item data transfer object")
 public class ExtractedItemDto {
+
+    @Schema(description = "Item code", example = "WHODAS-01")
     private String itemCode;
+
+    @Schema(description = "Domain code", example = "MOBILITY")
     private String domain;
+
+    @Schema(description = "Domain label in Italian", example = "Mobilità")
     private String domainLabelIt;
+
+    @Schema(description = "Question text in Italian", example = "Ha difficoltà a stare in piedi per lunghi periodi?")
     private String questionTextIt;
+
+    @Schema(description = "Raw value extracted", example = "2")
     private String rawValue;
+
+    @Schema(description = "Score (0-4)", example = "2")
     private Integer score;
+
+    @Schema(description = "Confidence level", example = "0.95")
     private double confidence;
+
+    @Schema(description = "Source of extraction", example = "OCR")
     private String source;
+
+    @Schema(description = "Additional note")
     private String note;
+
+    @Schema(description = "Number of days", example = "5")
     private Integer days;
-
-    public ExtractedItemDto() {}
-
-    public String getItemCode() { return itemCode; }
-    public void setItemCode(String itemCode) { this.itemCode = itemCode; }
-    public String getDomain() { return domain; }
-    public void setDomain(String domain) { this.domain = domain; }
-    public String getDomainLabelIt() { return domainLabelIt; }
-    public void setDomainLabelIt(String domainLabelIt) { this.domainLabelIt = domainLabelIt; }
-    public String getQuestionTextIt() { return questionTextIt; }
-    public void setQuestionTextIt(String questionTextIt) { this.questionTextIt = questionTextIt; }
-    public String getRawValue() { return rawValue; }
-    public void setRawValue(String rawValue) { this.rawValue = rawValue; }
-    public Integer getScore() { return score; }
-    public void setScore(Integer score) { this.score = score; }
-    public double getConfidence() { return confidence; }
-    public void setConfidence(double confidence) { this.confidence = confidence; }
-    public String getSource() { return source; }
-    public void setSource(String source) { this.source = source; }
-    public String getNote() { return note; }
-    public void setNote(String note) { this.note = note; }
-    public Integer getDays() { return days; }
-    public void setDays(Integer days) { this.days = days; }
 }

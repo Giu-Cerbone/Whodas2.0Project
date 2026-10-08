@@ -1,58 +1,66 @@
 package it.whodas.common.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
 /** Esito completo di un import di documento WHODAS 2.0. */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Schema(description = "Document import result data transfer object")
 public class DocumentImportResultDto {
+
+    @Schema(description = "Import ID", example = "1")
     private Long importId;
+
+    @Schema(description = "File name", example = "whodas_assessment.pdf")
     private String fileName;
+
+    @Schema(description = "File type", example = "PDF")
     private String fileType;
+
+    @Schema(description = "File size in bytes", example = "1024000")
     private long fileSizeBytes;
+
+    @Schema(description = "Extraction method", example = "OCR")
     private String extractionMethod;
+
+    @Schema(description = "Import status", example = "COMPLETED")
     private String status;
+
+    @Schema(description = "Compile type ID", example = "1")
     private Long compileTypeId;
+
+    @Schema(description = "Imported patient")
     private ImportedPatientDto patient;
+
+    @Schema(description = "Imported assessment")
     private ImportedAssessmentDto assessment;
+
+    @Schema(description = "Extracted fields")
     private List<ExtractedFieldDto> fields;
+
+    @Schema(description = "Extracted items")
     private List<ExtractedItemDto> items;
+
+    @Schema(description = "Warnings")
     private List<String> warnings;
+
+    @Schema(description = "Extracted text length", example = "5000")
     private int extractedTextLength;
+
+    @Schema(description = "Creation timestamp", example = "2024-01-15T10:30:00")
     private LocalDateTime createdAt;
+
+    @Schema(description = "Download URL")
     private String downloadUrl;
-
-    public DocumentImportResultDto() {}
-
-    public Long getImportId() { return importId; }
-    public void setImportId(Long importId) { this.importId = importId; }
-    public String getFileName() { return fileName; }
-    public void setFileName(String fileName) { this.fileName = fileName; }
-    public String getFileType() { return fileType; }
-    public void setFileType(String fileType) { this.fileType = fileType; }
-    public long getFileSizeBytes() { return fileSizeBytes; }
-    public void setFileSizeBytes(long fileSizeBytes) { this.fileSizeBytes = fileSizeBytes; }
-    public String getExtractionMethod() { return extractionMethod; }
-    public void setExtractionMethod(String extractionMethod) { this.extractionMethod = extractionMethod; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    public Long getCompileTypeId() { return compileTypeId; }
-    public void setCompileTypeId(Long compileTypeId) { this.compileTypeId = compileTypeId; }
-    public ImportedPatientDto getPatient() { return patient; }
-    public void setPatient(ImportedPatientDto patient) { this.patient = patient; }
-    public ImportedAssessmentDto getAssessment() { return assessment; }
-    public void setAssessment(ImportedAssessmentDto assessment) { this.assessment = assessment; }
-    public List<ExtractedFieldDto> getFields() { return fields; }
-    public void setFields(List<ExtractedFieldDto> fields) { this.fields = fields; }
-    public List<ExtractedItemDto> getItems() { return items; }
-    public void setItems(List<ExtractedItemDto> items) { this.items = items; }
-    public List<String> getWarnings() { return warnings; }
-    public void setWarnings(List<String> warnings) { this.warnings = warnings; }
-    public int getExtractedTextLength() { return extractedTextLength; }
-    public void setExtractedTextLength(int extractedTextLength) { this.extractedTextLength = extractedTextLength; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public String getDownloadUrl() { return downloadUrl; }
-    public void setDownloadUrl(String downloadUrl) { this.downloadUrl = downloadUrl; }
 }

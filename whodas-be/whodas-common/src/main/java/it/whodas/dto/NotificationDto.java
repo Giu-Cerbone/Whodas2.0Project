@@ -1,65 +1,60 @@
 package it.whodas.common.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalDateTime;
 
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Schema(description = "Notification data transfer object")
 public class NotificationDto {
 
+    @Schema(description = "Notification ID", example = "1")
     private Long id;
 
+    @Schema(description = "Object type", example = "notifiche", defaultValue = "notifiche")
     private String tipoObj = "notifiche";
 
+    @Schema(description = "Message type", example = "INFO")
     private String typeMessage;
 
+    @Schema(description = "Subject", example = "New assessment available")
     private String oggetto;
 
+    @Schema(description = "Description")
     private String description;
 
+    @Schema(description = "Sending timestamp", example = "2024-01-15T10:30:00")
     private LocalDateTime dataSpedizione;
 
+    @Schema(description = "Reading timestamp", example = "2024-01-15T11:00:00")
     private LocalDateTime dataLettura;
 
+    @Schema(description = "Deletion timestamp", example = "2024-01-15T12:00:00")
     private LocalDateTime dataElimina;
 
+    @Schema(description = "Status", example = "SPEDITO")
     private String stato;
 
+    @Schema(description = "User ID", example = "user123")
     private String userId;
 
+    @Schema(description = "Username", example = "mario.rossi")
     private String username;
 
+    @Schema(description = "Creation timestamp", example = "2024-01-15T10:30:00")
     private LocalDateTime createdAt;
 
+    @Schema(description = "Last update timestamp", example = "2024-01-15T11:00:00")
     private LocalDateTime updatedAt;
-
-    public NotificationDto() {}
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getTipoObj() { return tipoObj; }
-    public void setTipoObj(String tipoObj) { this.tipoObj = tipoObj; }
-    public String getTypeMessage() { return typeMessage; }
-    public void setTypeMessage(String typeMessage) { this.typeMessage = typeMessage; }
-    public String getOggetto() { return oggetto; }
-    public void setOggetto(String oggetto) { this.oggetto = oggetto; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public LocalDateTime getDataSpedizione() { return dataSpedizione; }
-    public void setDataSpedizione(LocalDateTime dataSpedizione) { this.dataSpedizione = dataSpedizione; }
-    public LocalDateTime getDataLettura() { return dataLettura; }
-    public void setDataLettura(LocalDateTime dataLettura) { this.dataLettura = dataLettura; }
-    public LocalDateTime getDataElimina() { return dataElimina; }
-    public void setDataElimina(LocalDateTime dataElimina) { this.dataElimina = dataElimina; }
-    public String getStato() { return stato; }
-    public void setStato(String stato) { this.stato = stato; }
-    public String getUserId() { return userId; }
-    public void setUserId(String userId) { this.userId = userId; }
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 
     public boolean isRead() {
         return dataLettura != null;

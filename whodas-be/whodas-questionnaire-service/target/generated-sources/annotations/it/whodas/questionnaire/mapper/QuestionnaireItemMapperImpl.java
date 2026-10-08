@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-10-07T16:37:17+0200",
-    comments = "version: 1.6.3, compiler: javac, environment: Java 26.0.2.1 (Oracle Corporation)"
+    date = "2026-10-08T21:54:30+0200",
+    comments = "version: 1.6.3, compiler: javac, environment: Java 24 (Oracle Corporation)"
 )
 @Component
 public class QuestionnaireItemMapperImpl implements QuestionnaireItemMapper {
@@ -21,20 +21,20 @@ public class QuestionnaireItemMapperImpl implements QuestionnaireItemMapper {
             return null;
         }
 
-        QuestionnaireItemDto questionnaireItemDto = new QuestionnaireItemDto();
+        QuestionnaireItemDto.QuestionnaireItemDtoBuilder questionnaireItemDto = QuestionnaireItemDto.builder();
 
-        questionnaireItemDto.setCode( entity.getItemCode() );
-        questionnaireItemDto.setText( entity.getQuestionText() );
-        questionnaireItemDto.setDomain( entity.getDomain() );
-        questionnaireItemDto.setDomainLabel( entity.getDomainLabel() );
-        questionnaireItemDto.setDomainLabelIt( entity.getDomainLabelIt() );
-        questionnaireItemDto.setQuestionTextIt( entity.getQuestionTextIt() );
-        questionnaireItemDto.setIcfCode( entity.getIcfCode() );
-        questionnaireItemDto.setItemGroup( entity.getItemGroup() );
-        questionnaireItemDto.setOrderNum( entity.getOrderNum() );
-        questionnaireItemDto.setResponseType( entity.getResponseType() );
+        questionnaireItemDto.code( entity.getItemCode() );
+        questionnaireItemDto.text( entity.getQuestionText() );
+        questionnaireItemDto.domain( entity.getDomain() );
+        questionnaireItemDto.domainLabel( entity.getDomainLabel() );
+        questionnaireItemDto.domainLabelIt( entity.getDomainLabelIt() );
+        questionnaireItemDto.questionTextIt( entity.getQuestionTextIt() );
+        questionnaireItemDto.icfCode( entity.getIcfCode() );
+        questionnaireItemDto.itemGroup( entity.getItemGroup() );
+        questionnaireItemDto.orderNum( entity.getOrderNum() );
+        questionnaireItemDto.responseType( entity.getResponseType() );
 
-        return questionnaireItemDto;
+        return questionnaireItemDto.build();
     }
 
     @Override
@@ -57,20 +57,20 @@ public class QuestionnaireItemMapperImpl implements QuestionnaireItemMapper {
             return null;
         }
 
-        QuestionnaireItem questionnaireItem = new QuestionnaireItem();
+        QuestionnaireItem.QuestionnaireItemBuilder questionnaireItem = QuestionnaireItem.builder();
 
-        questionnaireItem.setItemCode( dto.getCode() );
-        questionnaireItem.setQuestionText( dto.getText() );
-        questionnaireItem.setDomain( dto.getDomain() );
-        questionnaireItem.setDomainLabel( dto.getDomainLabel() );
-        questionnaireItem.setDomainLabelIt( dto.getDomainLabelIt() );
-        questionnaireItem.setQuestionTextIt( dto.getQuestionTextIt() );
-        questionnaireItem.setIcfCode( dto.getIcfCode() );
-        questionnaireItem.setItemGroup( dto.getItemGroup() );
-        questionnaireItem.setOrderNum( dto.getOrderNum() );
-        questionnaireItem.setResponseType( dto.getResponseType() );
+        questionnaireItem.itemCode( dto.getCode() );
+        questionnaireItem.questionText( dto.getText() );
+        questionnaireItem.domain( dto.getDomain() );
+        questionnaireItem.domainLabel( dto.getDomainLabel() );
+        questionnaireItem.domainLabelIt( dto.getDomainLabelIt() );
+        questionnaireItem.questionTextIt( dto.getQuestionTextIt() );
+        questionnaireItem.icfCode( dto.getIcfCode() );
+        questionnaireItem.itemGroup( dto.getItemGroup() );
+        questionnaireItem.orderNum( dto.getOrderNum() );
+        questionnaireItem.responseType( dto.getResponseType() );
 
-        return questionnaireItem;
+        return questionnaireItem.build();
     }
 
     @Override

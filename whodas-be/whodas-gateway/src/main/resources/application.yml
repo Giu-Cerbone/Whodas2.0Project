@@ -78,9 +78,9 @@ management:
         include: health,info,gateway
 
 keycloak:
-  base-url: http://host.docker.internal:8080
+  base-url: http://localhost:8180
   realm: whodas-realm
-  issuer-uri: http://host.docker.internal:8080/realms/whodas-realm
+  issuer-uri: http://localhost:8180/realms/whodas-realm
   client-id: whodas20-client
   client-secret: "whodas20-client-key"
   scope: "openid profile email"

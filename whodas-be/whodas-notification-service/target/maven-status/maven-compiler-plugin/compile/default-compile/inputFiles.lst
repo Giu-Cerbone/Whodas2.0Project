@@ -1,6 +1,7 @@
-I:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\domain\Notification.java
-I:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\repository\NotificationRepository.java
-I:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\rest\NotificationController.java
-I:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\service\NotificationService.java
-I:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\service\SseEmitterRegistry.java
-I:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\WhodasNotificationServiceApplication.java
+D:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\config\SwaggerConfig.java
+D:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\domain\Notification.java
+D:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\repository\NotificationRepository.java
+D:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\rest\NotificationController.java
+D:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\service\NotificationService.java
+D:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\service\SseEmitterRegistry.java
+D:\Progetti\Whodas2.0Project\whodas-be\whodas-notification-service\src\main\java\it\whodas\notification\WhodasNotificationServiceApplication.java

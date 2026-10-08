@@ -1,9 +1,7 @@
 package it.whodas.document.domain;
 
-import java.time.LocalDateTime;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,6 +11,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 /**
  * Valore riconosciuto in un documento importato: permette di sapere
@@ -21,121 +26,54 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "document_import_fields")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Schema(description = "Document import field entity")
 public class DocumentImportField {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Schema(description = "Import field ID", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
     @Column(name = "import_id", nullable = false)
+    @Schema(description = "Import ID", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
     private Long importId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "import_id", nullable = false, insertable = false, updatable = false)
     @JsonIgnore
+    @Schema(hidden = true)
     private DocumentImport documentImport;
 
     @Column(name = "field_key", nullable = false, length = 100)
+    @Schema(description = "Field key", example = "fiscalCode", requiredMode = Schema.RequiredMode.REQUIRED)
     private String fieldKey;
 
     @Column(name = "field_label", length = 200)
+    @Schema(description = "Field label", example = "Codice Fiscale")
     private String fieldLabel;
 
     @Column(name = "raw_value", columnDefinition = "TEXT")
+    @Schema(description = "Raw value", example = "RSSMRA80A01H501Z")
     private String rawValue;
 
     @Column(name = "normalized_value", columnDefinition = "TEXT")
+    @Schema(description = "Normalized value", example = "RSSMRA80A01H501Z")
     private String normalizedValue;
 
     @Column(name = "confidence")
+    @Schema(description = "Confidence", example = "0.95")
     private Double confidence;
 
     @Column(name = "source", length = 20)
+    @Schema(description = "Source", example = "OCR")
     private String source;
 
     @Column(name = "created_at", nullable = false)
+    @Schema(description = "Creation timestamp", example = "2024-01-15T10:30:00", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime createdAt;
-
-    public DocumentImportField() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getImportId() {
-        return importId;
-    }
-
-    public void setImportId(Long importId) {
-        this.importId = importId;
-    }
-
-    public DocumentImport getDocumentImport() {
-        return documentImport;
-    }
-
-    public void setDocumentImport(DocumentImport documentImport) {
-        this.documentImport = documentImport;
-    }
-
-    public String getFieldKey() {
-        return fieldKey;
-    }
-
-    public void setFieldKey(String fieldKey) {
-        this.fieldKey = fieldKey;
-    }
-
-    public String getFieldLabel() {
-        return fieldLabel;
-    }
-
-    public void setFieldLabel(String fieldLabel) {
-        this.fieldLabel = fieldLabel;
-    }
-
-    public String getRawValue() {
-        return rawValue;
-    }
-
-    public void setRawValue(String rawValue) {
-        this.rawValue = rawValue;
-    }
-
-    public String getNormalizedValue() {
-        return normalizedValue;
-    }
-
-    public void setNormalizedValue(String normalizedValue) {
-        this.normalizedValue = normalizedValue;
-    }
-
-    public Double getConfidence() {
-        return confidence;
-    }
-
-    public void setConfidence(Double confidence) {
-        this.confidence = confidence;
-    }
-
-    public String getSource() {
-        return source;
-    }
-
-    public void setSource(String source) {
-        this.source = source;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
 }

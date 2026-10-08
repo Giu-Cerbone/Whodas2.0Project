@@ -1,11 +1,11 @@
 @echo off
 setlocal EnableExtensions
 
-set "KEYCLOAK_BASE_URL=http://localhost:8080"
+set "KEYCLOAK_BASE_URL=http://localhost:8180"
 set "KEYCLOAK_REALM=whodas-realm"
 set "KEYCLOAK_CLIENT_ID=whodas20-client"
 set "KEYCLOAK_CLIENT_SECRET=whodas20-client-key"
-# poi avvia il gateway
+
 set "SCRIPT_DIR=%~dp0"
 set "PROJECT_DIR=%SCRIPT_DIR%"
 

@@ -1,55 +1,63 @@
 package it.whodas.common.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Schema(description = "Assessment data transfer object")
 public class AssessmentDto {
+
+    @Schema(description = "Assessment ID", example = "1")
     private Long id;
+
     @NotBlank(message = "Patient ID is required")
+    @Schema(description = "Patient ID", example = "RSSMRA80A01H501Z", requiredMode = Schema.RequiredMode.REQUIRED)
     private String patientId;
+
+    @Schema(description = "Assessment version", example = "36-ITEM")
     private String version;
+
+    @Schema(description = "Assessment status", example = "DRAFT")
     private String status;
+
+    @Schema(description = "Assessment mode", example = "SELF_ADMINISTERED")
     private String mode;
+
+    @Schema(description = "Assessment language", example = "it-IT")
     private String language;
+
+    @Schema(description = "Interviewer name", example = "Dr. Bianchi")
     private String interviewer;
+
+    @Schema(description = "Assessment notes")
     private String notes;
+
+    @Schema(description = "List of item responses")
     private List<ItemResponseDto> responses;
+
+    @Schema(description = "Creation timestamp", example = "2024-01-15T10:30:00")
     private LocalDateTime createdAt;
+
+    @Schema(description = "Last update timestamp", example = "2024-01-15T11:00:00")
     private LocalDateTime updatedAt;
+
+    @Schema(description = "Completion timestamp", example = "2024-01-15T11:30:00")
     private LocalDateTime completedAt;
+
     /** ID del tipo di compilazione (tab_type_compile_quest). */
+    @Schema(description = "Compile type ID", example = "1")
     private Long compileTypeId;
-
-    public AssessmentDto() {}
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getPatientId() { return patientId; }
-    public void setPatientId(String patientId) { this.patientId = patientId; }
-    public String getVersion() { return version; }
-    public void setVersion(String version) { this.version = version; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-    public String getMode() { return mode; }
-    public void setMode(String mode) { this.mode = mode; }
-    public String getLanguage() { return language; }
-    public void setLanguage(String language) { this.language = language; }
-    public String getInterviewer() { return interviewer; }
-    public void setInterviewer(String interviewer) { this.interviewer = interviewer; }
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
-    public List<ItemResponseDto> getResponses() { return responses; }
-    public void setResponses(List<ItemResponseDto> responses) { this.responses = responses; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
-    public LocalDateTime getCompletedAt() { return completedAt; }
-    public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
-    public Long getCompileTypeId() { return compileTypeId; }
-    public void setCompileTypeId(Long compileTypeId) { this.compileTypeId = compileTypeId; }
 }

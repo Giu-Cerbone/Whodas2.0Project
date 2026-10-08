@@ -1,12 +1,15 @@
 it\whodas\gateway\controller\AuthController.class
 it\whodas\gateway\dto\LoginRequest.class
+it\whodas\gateway\dto\RefreshRequest$RefreshRequestBuilder.class
 it\whodas\gateway\client\KeycloakClient.class
 it\whodas\gateway\config\SecurityConfig.class
 it\whodas\gateway\client\KeycloakTokenException.class
 it\whodas\gateway\client\TokenValidationResult.class
 it\whodas\gateway\WhodasGatewayApplication.class
 it\whodas\gateway\filter\TokenValidationGlobalFilter.class
+it\whodas\gateway\dto\LoginRequest$LoginRequestBuilder.class
 it\whodas\gateway\auth\BasicCredentials.class
+it\whodas\gateway\config\SwaggerConfig.class
 it\whodas\gateway\dto\RefreshRequest.class
 it\whodas\gateway\client\TokenResponse.class
 it\whodas\gateway\config\KeycloakProperties.class

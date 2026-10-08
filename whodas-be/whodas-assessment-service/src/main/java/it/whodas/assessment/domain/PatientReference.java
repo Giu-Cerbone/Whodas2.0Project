@@ -1,9 +1,15 @@
 package it.whodas.assessment.domain;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import org.hibernate.annotations.Immutable;
 
@@ -16,33 +22,38 @@ import java.time.LocalDate;
 @Entity
 @Immutable
 @Table(name = "patients")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Schema(description = "Patient reference entity")
 public class PatientReference {
 
     @Id
     @Column(name = "id")
+    @Schema(description = "Patient ID", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
     @Column(name = "first_name")
+    @Schema(description = "First name", example = "Mario")
     private String firstName;
 
     @Column(name = "last_name")
+    @Schema(description = "Last name", example = "Rossi")
     private String lastName;
 
     @Column(name = "fiscal_code")
+    @Schema(description = "Fiscal code", example = "RSSMRA80A01H501Z")
     private String fiscalCode;
 
     @Column(name = "birth_date")
+    @Schema(description = "Birth date", example = "1980-01-01")
     private LocalDate birthDate;
 
     @Column(name = "gender")
+    @Schema(description = "Gender", example = "M")
     private String gender;
-
-    public Long getId() { return id; }
-    public String getFirstName() { return firstName; }
-    public String getLastName() { return lastName; }
-    public String getFiscalCode() { return fiscalCode; }
-    public LocalDate getBirthDate() { return birthDate; }
-    public String getGender() { return gender; }
 
     public String getFullName() {
         if (firstName == null && lastName == null) {

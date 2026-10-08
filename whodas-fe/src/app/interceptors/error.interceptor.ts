@@ -11,6 +11,10 @@ export class ErrorInterceptor implements HttpInterceptor {
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(req).pipe(
       catchError(error => {
+        if (error.status === 401) {
+          // 401 è atteso quando non autenticati, non mostrare modal
+          return throwError(() => error);
+        }
         if (error.status === 404) {
           this.errorModalService.showError('Risorsa non trovata', 'NOT_FOUND', 404);
         } else if (error.status === 400) {
