@@ -621,7 +621,7 @@ async function ensureUsers(adminPath, token, cfg) {
 async function ensureLdapProvider(adminPath, token, cfg) {
   head('LDAP User Federation');
   const ldapConfig = (cfg.ldapSetup && cfg.ldapSetup.provider) || {
-    connectionUrl: 'ldap://172.17.0.4:389',
+    connectionUrl: 'ldap://ldap:389',
     baseDn: 'dc=whodascompany,dc=local',
     bindDn: 'cn=admin,dc=whodascompany,dc=local',
     bindCredential: 'admin',

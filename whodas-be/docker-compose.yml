@@ -163,6 +163,24 @@ services:
       timeout: 5s
       retries: 10
 
+  # LDAP (OpenLDAP) - base DN dc=whodascompany,dc=local
+  ldap:
+    image: osixia/openldap:1.5.0
+    container_name: whodas-ldap
+    command: --copy-service
+    environment:
+      LDAP_ORGANISATION: Whodas Company
+      LDAP_DOMAIN: whodascompany.local
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:-admin}
+      LDAP_TLS: "false"
+    ports:
+      - "389:389"
+    volumes:
+      - ldap_data:/var/lib/ldap
+      - ldap_config:/etc/ldap/slapd.d
+      - ./ldap/bootstrap.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/bootstrap.ldif:ro
+    restart: unless-stopped
+
   keycloak:
     image: quay.io/keycloak/keycloak:23.0.7
     container_name: whodas-keycloak
@@ -184,12 +202,38 @@ services:
     depends_on:
       keycloak-db:
         condition: service_healthy
+      ldap:
+        condition: service_started
     restart: unless-stopped
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./keycloak-realm.json:/keycloak/realm.json:ro
       - ./setup-keycloak.js:/setup-keycloak.js:ro
+
+  # Provisioning one-shot del realm whodas-realm (keycloak-realm.json) tramite setup-keycloak.js
+  keycloak-setup:
+    image: node:20-alpine
+    container_name: whodas-keycloak-setup
+    working_dir: /app
+    environment:
+      KEYCLOAK_URL: http://keycloak:8080
+      KC_ADMIN_USER: ${KC_ADMIN_USER:-admin}
+      KC_ADMIN_PASS: ${KC_ADMIN_PASS:-admin}
+      REALM_FILE: /app/keycloak-realm.json
+    command:
+      - sh
+      - -c
+      - until wget -q -O /dev/null http://keycloak:8080/realms/master; do echo "attesa keycloak..."; sleep 5; done; node setup-keycloak.js
+    volumes:
+      - ./keycloak-realm.json:/app/keycloak-realm.json:ro
+      - ./setup-keycloak.js:/app/setup-keycloak.js:ro
+    depends_on:
+      keycloak:
+        condition: service_started
+      ldap:
+        condition: service_started
+    restart: "no"
 
   # API Gateway
   gateway:
@@ -236,3 +280,5 @@ services:
 volumes:
   postgres_data:
   keycloak_db_data:
+  ldap_data:
+  ldap_config:
