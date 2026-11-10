@@ -211,6 +211,30 @@ services:
       - ./keycloak-realm.json:/keycloak/realm.json:ro
       - ./setup-keycloak.js:/setup-keycloak.js:ro
 
+  # Provisioning one-shot del realm whodas-realm (keycloak-realm.json) tramite setup-keycloak.js
+  keycloak-setup:
+    image: node:20-alpine
+    container_name: whodas-keycloak-setup
+    working_dir: /app
+    environment:
+      KEYCLOAK_URL: http://keycloak:8080
+      KC_ADMIN_USER: ${KC_ADMIN_USER:-admin}
+      KC_ADMIN_PASS: ${KC_ADMIN_PASS:-admin}
+      REALM_FILE: /app/keycloak-realm.json
+    command:
+      - sh
+      - -c
+      - until wget -q -O /dev/null http://keycloak:8080/realms/master; do echo "attesa keycloak..."; sleep 5; done; node setup-keycloak.js
+    volumes:
+      - ./keycloak-realm.json:/app/keycloak-realm.json:ro
+      - ./setup-keycloak.js:/app/setup-keycloak.js:ro
+    depends_on:
+      keycloak:
+        condition: service_started
+      ldap:
+        condition: service_started
+    restart: "no"
+
   # API Gateway
   gateway:
     build:
