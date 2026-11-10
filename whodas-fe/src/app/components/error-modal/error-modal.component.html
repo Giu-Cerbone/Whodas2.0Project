@@ -16,7 +16,7 @@
           <div><strong>Codice:</strong> {{ error.code || 'N/A' }}</div>
           <div><strong>Stato:</strong> {{ error.status || 'N/A' }}</div>
           <div><strong>Percorso:</strong> {{ error.path || 'N/A' }}</div>
-          <div><strong>Orario:</strong> {{ error.timestamp | date:'short' }}</div>
+          <div><strong>Orario:</strong> {{ error.timestamp | date:'dd/MM/yyyy HH:mm' }}</div>
         </div>
       </div>
       <div class="modal-footer">

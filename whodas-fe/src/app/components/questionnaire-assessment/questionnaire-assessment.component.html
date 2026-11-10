@@ -73,12 +73,12 @@
       <!-- Search & Filters -->
       <div class="row g-3 align-items-end mb-3">
         <div class="col-md-4">
-          <label class="form-label small fw-bold">Cognome</label>
-          <input type="text" class="form-control" placeholder="Cerca per cognome..." [(ngModel)]="searchLastName" (input)="onSearch()">
-        </div>
-        <div class="col-md-4">
           <label class="form-label small fw-bold">Nome</label>
           <input type="text" class="form-control" placeholder="Cerca per nome..." [(ngModel)]="searchFirstName" (input)="onSearch()">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold">Cognome</label>
+          <input type="text" class="form-control" placeholder="Cerca per cognome..." [(ngModel)]="searchLastName" (input)="onSearch()">
         </div>
         <div class="col-md-3">
           <label class="form-label small fw-bold">Risultati per pagina</label>
@@ -126,7 +126,7 @@
                   <td>{{ patient.firstName }}</td>
                   <td>{{ patient.lastName }}</td>
                   <td>{{ patient.fiscalCode || '-' }}</td>
-                  <td>{{ patient.birthDate || '-' }}</td>
+                  <td>{{ (patient.birthDate | date:'dd/MM/yyyy') || '-' }}</td>
                   <td class="text-center">
                     <button class="btn btn-sm btn-primary" type="button" (click)="onPatientSelect(patient)" aria-label="Seleziona paziente">
                       <i class="fas fa-arrow-right me-1"></i> Seleziona

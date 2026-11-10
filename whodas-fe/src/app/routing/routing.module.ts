@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
-import { AuthGuard } from '../guards/auth.guard';
+import { AuthGuard, LoginGuard } from '../guards/auth.guard';
 
 export const routes: Routes = [
-  { path: 'login', loadComponent: () => import('../components/header/login.component').then(c => c.HeaderComponent) },
+  { path: 'login', loadComponent: () => import('../components/header/login.component').then(c => c.HeaderComponent), canActivate: [LoginGuard] },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'dashboard', loadComponent: () => import('../components/dashboard/dashboard.component').then(c => c.DashboardComponent),canActivate: [AuthGuard] },
   { path: 'patients', loadComponent: () => import('../components/patient-list/patient-list.component').then(c => c.PatientListComponent),canActivate: [AuthGuard] },

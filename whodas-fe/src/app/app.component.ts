@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router, RouterModule } from '@angular/router';
 import { filter, Subscription, first } from 'rxjs';
 
 import { ErrorModalComponent } from './components/error-modal/error-modal.component';
@@ -21,6 +21,8 @@ export class AppComponent implements OnInit, OnDestroy {
   showNavbar = false;
   private userSub!: Subscription;
   private routerSub!: Subscription;
+  private popSub!: Subscription;
+  private lastUrl = '';
 
   constructor(
     private router: Router,
@@ -56,8 +58,27 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       }
       window.scrollTo(0, 0);
+      this.lastUrl = event.urlAfterRedirects;
+      history.pushState(null, '', location.href);
     });
+
+    // Indietro/avanti del browser: si resta sempre sulla pagina corrente
+    this.popSub = this.router.events.pipe(
+      filter((event): event is NavigationStart =>
+        event instanceof NavigationStart && event.navigationTrigger === 'popstate')
+    ).subscribe(() => {
+      if (this.lastUrl) {
+        this.router.navigateByUrl(this.lastUrl, { replaceUrl: true });
+      }
+    });
+
+    // Blocca il "indietro" del browser: ripristina la entry corrente
+    window.addEventListener('popstate', this.blockBack);
   }
+
+  private blockBack = (): void => {
+    history.pushState(null, '', location.href);
+  };
 
   private initNotifications(): void {
     this.userSub?.unsubscribe();
@@ -73,6 +94,8 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.userSub?.unsubscribe();
     this.routerSub?.unsubscribe();
+    this.popSub?.unsubscribe();
+    window.removeEventListener('popstate', this.blockBack);
     this.notificationService.disconnect();
   }
 
