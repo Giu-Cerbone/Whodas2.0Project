@@ -163,6 +163,24 @@ services:
       timeout: 5s
       retries: 10
 
+  # LDAP (OpenLDAP) - base DN dc=whodascompany,dc=local
+  ldap:
+    image: osixia/openldap:1.5.0
+    container_name: whodas-ldap
+    command: --copy-service
+    environment:
+      LDAP_ORGANISATION: Whodas Company
+      LDAP_DOMAIN: whodascompany.local
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:-admin}
+      LDAP_TLS: "false"
+    ports:
+      - "389:389"
+    volumes:
+      - ldap_data:/var/lib/ldap
+      - ldap_config:/etc/ldap/slapd.d
+      - ./ldap/bootstrap.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/bootstrap.ldif:ro
+    restart: unless-stopped
+
   keycloak:
     image: quay.io/keycloak/keycloak:23.0.7
     container_name: whodas-keycloak
@@ -184,6 +202,8 @@ services:
     depends_on:
       keycloak-db:
         condition: service_healthy
+      ldap:
+        condition: service_started
     restart: unless-stopped
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -236,3 +256,5 @@ services:
 volumes:
   postgres_data:
   keycloak_db_data:
+  ldap_data:
+  ldap_config:
