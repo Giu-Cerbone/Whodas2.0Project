@@ -109,11 +109,14 @@ export class AuthService {
     return btoa(binary);
   }
 
-  logout(): void {
-    localStorage.removeItem(this.tokenKey);
-    localStorage.removeItem(this.userKey);
-    localStorage.removeItem(this.usernameKey);
+  invalidateSession(): void {
+    this.clearAuthData();
+    sessionStorage.clear();
     this.currentUserSubject.next(null);
+  }
+
+  logout(): void {
+    this.invalidateSession();
     this.router.navigate(['/login']);
   }
 

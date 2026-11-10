@@ -27,7 +27,8 @@ export type NotificationFilter = 'all' | 'unread' | 'read' | 'deleted';
 })
 export class NotificationService {
   private baseUrl = `${environment.baseUrl}/${environment.apiVersion}/notifications`;
-  private eventSource: EventSource | null = null;
+  private abortController: AbortController | null = null;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
   private notificationsSubject = new BehaviorSubject<Notification[]>([]);
   private unreadCountSubject = new BehaviorSubject<number>(0);
@@ -37,44 +38,81 @@ export class NotificationService {
 
   constructor(private http: HttpClient, private authService: AuthService, private ngZone: NgZone) {}
 
+  // SSE via fetch: il token viaggia nell'header Authorization e non nell'URL
   connect(username: string): void {
-    if (this.eventSource) {
-      this.eventSource.close();
-    }
+    this.disconnect();
 
-    const token = this.authService.getToken();
-    if (!token) {
+    const credential = this.authService.getBasicCredential();
+    if (!credential) {
       return;
     }
 
-    const url = `${this.baseUrl}/stream?token=${encodeURIComponent(token)}`;
-    this.eventSource = new EventSource(url);
+    const controller = new AbortController();
+    this.abortController = controller;
 
-    this.eventSource.addEventListener('notification', (event: MessageEvent) => {
-      this.ngZone.run(() => {
-        const notification = JSON.parse(event.data) as Notification;
-        this.addNotification(notification);
+    fetch(`${this.baseUrl}/stream`, {
+      headers: { Authorization: `Basic ${credential}`, Accept: 'text/event-stream' },
+      signal: controller.signal
+    })
+      .then(async response => {
+        if (!response.ok || !response.body) {
+          throw new Error(`SSE status ${response.status}`);
+        }
+        const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+        let buffer = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) {
+            break;
+          }
+          buffer += value.replace(/\r\n/g, '\n');
+          let idx: number;
+          while ((idx = buffer.indexOf('\n\n')) >= 0) {
+            this.handleEvent(buffer.substring(0, idx));
+            buffer = buffer.substring(idx + 2);
+          }
+        }
+        throw new Error('SSE stream closed');
+      })
+      .catch(err => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        console.warn('SSE connection error, will retry:', err);
+        this.reconnectTimer = setTimeout(() => this.connect(username), 5000);
       });
-    });
+  }
 
-    this.eventSource.addEventListener('error', () => {
-      this.ngZone.run(() => {
-        console.warn('SSE connection error, will retry...');
-      });
+  private handleEvent(raw: string): void {
+    let eventName = 'message';
+    const data: string[] = [];
+    raw.split('\n').forEach(line => {
+      if (line.startsWith('event:')) {
+        eventName = line.substring(6).trim();
+      } else if (line.startsWith('data:')) {
+        data.push(line.substring(5).replace(/^ /, ''));
+      }
     });
-
-    this.eventSource.onerror = (error) => {
-      console.warn('SSE connection error:', error);
-      this.eventSource?.close();
-      this.eventSource = null;
-      setTimeout(() => this.connect(username), 5000);
-    };
+    if (eventName !== 'notification' || !data.length) {
+      return;
+    }
+    this.ngZone.run(() => {
+      try {
+        this.addNotification(JSON.parse(data.join('\n')) as Notification);
+      } catch (e) {
+        console.warn('Notifica SSE non valida', e);
+      }
+    });
   }
 
   disconnect(): void {
-    if (this.eventSource) {
-      this.eventSource.close();
-      this.eventSource = null;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.abortController) {
+      this.abortController.abort();
+      this.abortController = null;
     }
   }
 
