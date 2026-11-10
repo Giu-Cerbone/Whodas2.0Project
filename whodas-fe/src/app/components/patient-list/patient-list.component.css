@@ -8,19 +8,19 @@
 }
 
 .sortable-table th.sortable:hover {
-  background-color: #e9ecef !important;
+  background-color: #b6d4fe !important;
 }
 
 .sortable-table th.sortable.sorted {
-  background-color: #e7f1ff !important;
+  background-color: #9ec5fe !important;
   color: #0d6efd;
 }
 
 .sortable-table th.sortable i.fa-sort {
-  color: #adb5bd;
+  color: #6ea8fe;
   margin-left: 0.25rem;
   font-size: 0.75rem;
-  opacity: 0.5;
+  opacity: 0.8;
 }
 
 .sortable-table th.sortable.sorted i.fa-sort-up,

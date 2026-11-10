@@ -22,3 +22,17 @@ body {
 .footer {
   margin-top: auto;
 }
+
+.fa-sort {
+  color: #6ea8fe;
+}
+
+.table-light,
+.table > thead.table-light > tr > th,
+.table > thead.table-light > tr > td {
+  --bs-table-bg: #cfe2ff;
+  --bs-table-color: #052c65;
+  --bs-table-border-color: #9ec5fe;
+  background-color: #cfe2ff;
+  color: #052c65;
+}
