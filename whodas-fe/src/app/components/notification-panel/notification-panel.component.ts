@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { Notification, NotificationService } from '../../services/notification.service';
@@ -7,7 +8,7 @@ import { Notification, NotificationService } from '../../services/notification.s
 @Component({
   selector: 'app-notification-panel',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './notification-panel.component.html',
   styleUrls: ['./notification-panel.component.css']
 })

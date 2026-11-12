@@ -91,6 +91,7 @@ services:
       - DB_USERNAME=${DB_USERNAME:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - SERVER_PORT=7005
+      - NOTIFICATION_SERVICE_URL=http://notification-service:7007
     ports:
       - "7005:7005"
     depends_on:

@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { CeilValuePipe } from '../../pipes/ceil-value.pipe';
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 
@@ -17,7 +18,7 @@ import { ErrorModalService } from '../../services/error-modal.service';
 @Component({
   selector: 'app-document-history',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CeilValuePipe, CommonModule, RouterModule],
   templateUrl: './document-history.component.html',
   styleUrls: ['./document-history.component.css']
 })

@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { CeilValuePipe } from '../../pipes/ceil-value.pipe';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -18,7 +19,7 @@ interface SortState {
 @Component({
   selector: 'app-questionnaire-assessment',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CeilValuePipe, CommonModule, FormsModule, RouterModule],
   templateUrl: './questionnaire-assessment.component.html',
   styleUrls: ['./questionnaire-assessment.component.css']
 })
