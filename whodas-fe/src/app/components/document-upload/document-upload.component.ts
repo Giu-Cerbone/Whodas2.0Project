@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { CeilValuePipe } from '../../pipes/ceil-value.pipe';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -19,7 +20,7 @@ import { ErrorModalService } from '../../services/error-modal.service';
 @Component({
   selector: 'app-document-upload',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CeilValuePipe, CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './document-upload.component.html',
   styleUrls: ['./document-upload.component.css']
 })

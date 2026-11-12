@@ -154,7 +154,7 @@
                       <span class="badge ms-2" [class]="getStatusBadgeClass(result.assessment.status)">{{ result.assessment.status || '-' }}</span>
                     </div>
                     <div class="small text-muted">
-                      Disabilità: {{ result.assessment.overallPercentDisability !== null && result.assessment.overallPercentDisability !== undefined ? result.assessment.overallPercentDisability.toFixed(1) + '%' : '-' }}
+                      Disabilità: {{ result.assessment.overallPercentDisability !== null && result.assessment.overallPercentDisability !== undefined ? (result.assessment.overallPercentDisability | ceilValue) + '%' : '-' }}
                       &middot; risposte importate: {{ result.assessment.answersImported ?? 0 }}
                       @if (result.assessment.interpretation) {
                         &middot; interpretazione: {{ result.assessment.interpretation }}

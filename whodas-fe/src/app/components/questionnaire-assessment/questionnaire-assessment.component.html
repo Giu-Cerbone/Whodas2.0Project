@@ -222,7 +222,7 @@
                     <th scope="col">Stato</th>
                     <th scope="col">Versione</th>
                     <th scope="col">Punteggio Totale</th>
-                    <th scope="col">% Disabilità</th>
+                    <th scope="col">Disabilità %</th>
                     <th scope="col" class="text-center">Azioni</th>
                   </tr>
                 </thead>
@@ -237,7 +237,7 @@
                       </td>
                       <td>{{ assessment.version }}</td>
                       <td>{{ assessment.totalScore !== null && assessment.totalScore !== undefined ? assessment.totalScore : '-' }}</td>
-                      <td>{{ assessment.overallPercentDisability !== null && assessment.overallPercentDisability !== undefined ? assessment.overallPercentDisability.toFixed(1) + '%' : '-' }}</td>
+                      <td>{{ assessment.overallPercentDisability !== null && assessment.overallPercentDisability !== undefined ? (assessment.overallPercentDisability | ceilValue) + '%' : '-' }}</td>
                       <td class="text-center">
                         <div class="btn-group btn-group-sm" role="group">
                           <button class="btn btn-outline-primary" type="button" (click)="onViewPdf(assessment)" title="Visualizza e Stampa PDF">

@@ -70,7 +70,7 @@
                 <h6 class="mb-1">{{ cert.patientName || 'Paziente' }}</h6>
                 <small class="text-muted">{{ (cert.issueDate | date:'dd/MM/yyyy') || '-' }}</small>
               </div>
-              <small>Disabilità: {{ cert.overallPercentDisability ?? '-' }}%</small>
+              <small>Disabilità: {{ (cert.overallPercentDisability | ceilValue) ?? '-' }}%</small>
             </div>
             <div *ngIf="recentCertificates.length === 0" class="list-group-item text-center text-muted py-4">
               Nessun certificato emesso

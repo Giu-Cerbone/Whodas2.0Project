@@ -299,7 +299,7 @@ export class QuestionnaireRunnerService {
         averageScore: Math.round(averageScore * 100) / 100,
         simpleScore,
         complexScore: Math.round(complexScore * 100) / 100,
-        percentDisability: Math.round(percentDisability * 100) / 100
+        percentDisability: Math.ceil(Math.round(percentDisability * 1e6) / 1e6)
       };
     });
 
@@ -320,7 +320,7 @@ export class QuestionnaireRunnerService {
       domainScores,
       overallSimpleScore,
       overallComplexScore: Math.round(overallComplexScore * 100) / 100,
-      overallPercentDisability: Math.round(overallPercentDisability * 100) / 100
+      overallPercentDisability: Math.ceil(Math.round(overallPercentDisability * 1e6) / 1e6)
     };
   }
 

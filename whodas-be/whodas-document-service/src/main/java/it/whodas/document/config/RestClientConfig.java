@@ -1,7 +1,7 @@
 package it.whodas.document.config;
 
-import org.springframework.boot.web.client.ClientHttpRequestFactories;
-import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.ClientHttpRequestFactorySettings;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
@@ -32,12 +32,12 @@ public class RestClientConfig {
 
     private RestClient build(RestClient.Builder builder, String baseUrl, DocumentServiceProperties properties) {
         DocumentServiceProperties.Clients clients = properties.getClients();
-        ClientHttpRequestFactorySettings settings = ClientHttpRequestFactorySettings.DEFAULTS
+        ClientHttpRequestFactorySettings settings = ClientHttpRequestFactorySettings.defaults()
                 .withConnectTimeout(java.time.Duration.ofMillis(clients.getConnectTimeoutMs()))
                 .withReadTimeout(java.time.Duration.ofMillis(clients.getReadTimeoutMs()));
         return builder
                 .baseUrl(baseUrl)
-                .requestFactory(ClientHttpRequestFactories.get(settings))
+                .requestFactory(ClientHttpRequestFactoryBuilder.detect().build(settings))
                 .build();
     }
 }
