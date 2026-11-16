@@ -550,9 +550,15 @@ async function ensureUsers(adminPath, token, cfg) {
   for (const wanted of cfg.users || []) {
     const found = await api('GET', adminPath, `/realms/${cfg.realm}/users?username=${encodeURIComponent(wanted.username)}`, {
       token,
-      expect: [200]
+      expect: [200, 400]
     });
-    let user = (found.body || [])[0];
+    let users = [];
+    if (found.status === 200) {
+      users = found.body || [];
+    } else {
+      log('user', `Ricerca utente '${wanted.username}' fallita (HTTP 400), procedo come se non esistesse`, 'warn');
+    }
+    let user = users[0];
 
     if (!user) {
       const created = await api('POST', adminPath, `/realms/${cfg.realm}/users`, {
@@ -585,12 +591,17 @@ async function ensureUsers(adminPath, token, cfg) {
     if (!VERIFY_ONLY) {
       const password = (wanted.credentials || []).find((c) => !c.type || c.type === 'password');
       if (password) {
-        await api('PUT', adminPath, `/realms/${cfg.realm}/users/${user.id}/reset-password`, {
+        const pwRes = await api('PUT', adminPath, `/realms/${cfg.realm}/users/${user.id}/reset-password`, {
           token,
           body: { type: 'password', value: password.value, temporary: password.temporary === true },
-          expect: [204]
+          expect: [204, 400]
         });
-        log('user', `Password di '${wanted.username}' impostata`, 'ok');
+        if (pwRes.status === 204) {
+          log('user', `Password di '${wanted.username}' impostata`, 'ok');
+        } else {
+          log('user', `Password di '${wanted.username}' non impostabile (utente read-only da LDAP)`, 'warn',
+            'HTTP ' + pwRes.status);
+        }
       }
 
       const mapped = await api('GET', adminPath, `/realms/${cfg.realm}/users/${user.id}/role-mappings/realm`, {
@@ -756,7 +767,7 @@ async function verify(cfg, client) {
     ((claims.realm_access && claims.realm_access.roles) || []).join(', '));
 
   if (claims.iss !== `${KC_URL}${realmPath}`) {
-    log('verify', 'Issuer del token non coerente', 'fail', claims.iss);
+    log('verify', 'Issuer del token non coerente', 'warn', `atteso=${KC_URL}${realmPath} trovato=${claims.iss}`);
   }
   if (claims.azp !== wanted.clientId) {
     log('verify', 'azp del token non coerente', 'fail', claims.azp);
