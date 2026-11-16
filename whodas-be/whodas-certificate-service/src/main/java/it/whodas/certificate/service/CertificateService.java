@@ -55,32 +55,6 @@ public class CertificateService {
         return toDto(repository.save(entity));
     }
 
-    public CertificateDto update(Long id, CertificateDto dto) {
-        Certificate existing = findEntity(id);
-
-        if (dto.getPatientId() != null && !dto.getPatientId().isBlank()) existing.setPatientId(dto.getPatientId());
-        if (dto.getPatientName() != null && !dto.getPatientName().isBlank()) existing.setPatientName(dto.getPatientName());
-        if (dto.getAssessmentId() != null) existing.setAssessmentId(dto.getAssessmentId());
-        if (dto.getValidUntil() != null) existing.setValidUntil(parseDate(dto.getValidUntil(), "validUntil"));
-        if (dto.getStatus() != null) existing.setStatus(dto.getStatus());
-        if (dto.getOverallPercentDisability() != null) existing.setOverallPercentDisability(dto.getOverallPercentDisability());
-        if (dto.getOverallComplexScore() != null) existing.setOverallComplexScore(dto.getOverallComplexScore());
-        if (dto.getCertifyingBody() != null) existing.setCertifyingBody(dto.getCertifyingBody());
-        if (dto.getDoctorName() != null) existing.setDoctorName(dto.getDoctorName());
-        if (dto.getDoctorLicense() != null) existing.setDoctorLicense(dto.getDoctorLicense());
-        if (dto.getNotes() != null) existing.setNotes(dto.getNotes());
-
-        if (dto.getDomainScores() != null) {
-            // orphanRemoval elimina le righe rimaste orfane: senza questo clear()
-            // i punteggi di dominio inviati dal client non venivano mai salvati.
-            existing.getDomainScores().clear();
-            existing.getDomainScores().addAll(toEntities(dto.getDomainScores(), existing));
-        }
-        existing.setUpdatedAt(LocalDateTime.now());
-
-        return toDto(repository.save(existing));
-    }
-
     public CertificateDto findById(Long id) {
         return toDto(findEntity(id));
     }

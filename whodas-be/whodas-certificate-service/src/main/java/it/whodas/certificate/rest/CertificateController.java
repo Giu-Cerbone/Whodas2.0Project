@@ -73,14 +73,6 @@ public class CertificateController {
         return ResponseEntity.status(201).body(created);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<CertificateDto> updateCertificate(@PathVariable Long id, @Valid @RequestBody CertificateDto dto,
-            @RequestHeader(value = USERNAME_HEADER, required = false) String username) {
-        CertificateDto updated = service.update(id, dto);
-        notificationClient.sendDataLoadedNotification(username, "PUT /api/v1/certificates/{id}");
-        return ResponseEntity.ok(updated);
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCertificate(@PathVariable Long id,
             @RequestHeader(value = USERNAME_HEADER, required = false) String username) {
