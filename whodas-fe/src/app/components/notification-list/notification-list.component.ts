@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 
 import { Notification, NotificationFilter, NotificationService } from '../../services/notification.service';
 
@@ -22,10 +22,20 @@ export class NotificationListComponent implements OnInit {
     { key: 'all', label: 'Tutte', icon: 'fa-layer-group' }
   ];
 
-  constructor(private notificationService: NotificationService) {}
+  constructor(
+    private notificationService: NotificationService,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
     this.notificationService.loadNotifications().subscribe();
+    this.route.queryParamMap.subscribe(params => {
+      const filter = params.get('filter') as NotificationFilter | null;
+      if (filter && this.filters.some(f => f.key === filter)) {
+        this.activeFilter = filter;
+        this.selectedNotification = null;
+      }
+    });
   }
 
   selectFilter(filter: NotificationFilter): void {

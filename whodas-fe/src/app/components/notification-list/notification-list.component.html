@@ -12,10 +12,16 @@
       <ul class="nav nav-pills nav-sm">
         <li class="nav-item" *ngFor="let filter of filters">
           <button type="button" class="nav-link"
-                  [class.active]="activeFilter === filter.key"
+                  [ngClass]="{
+                    'active': activeFilter === filter.key,
+                    'tab-unread': filter.key === 'unread',
+                    'tab-read': filter.key === 'read',
+                    'tab-deleted': filter.key === 'deleted',
+                    'tab-all': filter.key === 'all'
+                  }"
                   (click)="selectFilter(filter.key)">
             <i [class]="filter.icon + ' me-1'"></i>{{ filter.label }}
-            <span *ngIf="activeFilter === filter.key && filter.key !== 'all'"
+            <span *ngIf="activeFilter === filter.key"
                   class="badge bg-primary ms-1">
               {{ filteredNotifications.length }}
             </span>
@@ -34,6 +40,7 @@
         <div *ngFor="let notification of filteredNotifications; trackBy: trackByIdx"
              class="list-group-item notification-row"
              [class.unread]="notification.dataLettura === null && notification.dataElimina === null"
+             [class.read]="notification.dataLettura !== null && notification.dataElimina === null"
              [class.deleted]="notification.dataElimina !== null"
              (click)="openNotification(notification)">
           <div class="d-flex align-items-center">
@@ -69,9 +76,10 @@
   </div>
 
   <!-- Modal dettaglio notifica -->
-  <div class="modal fade show d-block" tabindex="-1" *ngIf="selectedNotification">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content">
+  <div class="modal-backdrop fade show" *ngIf="selectedNotification" (click)="closeDetail()"></div>
+  <div class="modal fade show d-block" tabindex="-1" *ngIf="selectedNotification" role="dialog" aria-modal="true" (click)="closeDetail()">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document" (click)="$event.stopPropagation()">
+      <div class="modal-content bg-white">
         <div class="modal-header">
           <h5 class="modal-title">
             <i *ngIf="selectedNotification.typeMessage === 'Warning'" class="fas fa-exclamation-triangle text-warning me-2"></i>
@@ -125,6 +133,5 @@
         </div>
       </div>
     </div>
-    <div class="modal-backdrop fade show" (click)="closeDetail()"></div>
   </div>
 </div>
