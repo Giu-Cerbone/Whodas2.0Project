@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { AuthService } from './auth.service';
 
 export interface CheckResponse {
   exists: boolean;
@@ -33,7 +34,7 @@ export interface RegistrationResponse {
 export class RegistrationService {
   private baseUrl = `${environment.baseUrl}/${environment.apiVersion}/registration`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private authService: AuthService) {}
 
   checkFiscalCode(cf: string): Observable<CheckResponse> {
     return this.http.get<CheckResponse>(`${this.baseUrl}/check/cf`, { params: { cf } });
@@ -44,6 +45,13 @@ export class RegistrationService {
   }
 
   register(req: RegistrationRequest): Observable<RegistrationResponse> {
-    return this.http.post<RegistrationResponse>(this.baseUrl, req);
+    return this.http.post<RegistrationResponse>(this.baseUrl, req).pipe(
+      tap(response => {
+        if (response.success && response.username) {
+          // Auto-login dopo la nuova registrazione
+          this.authService.login(response.username, req.password).subscribe();
+        }
+      })
+    );
   }
 }
