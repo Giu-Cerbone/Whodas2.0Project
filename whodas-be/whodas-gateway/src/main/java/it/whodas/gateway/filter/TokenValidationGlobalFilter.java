@@ -27,6 +27,7 @@ public class TokenValidationGlobalFilter implements GlobalFilter, Ordered {
             "/api/v1/auth/client-token",
             "/api/v1/auth/validate",
             "/api/v1/registration",
+            "/api/v1/registration/**",
             "/actuator"
     );
 
@@ -41,7 +42,7 @@ public class TokenValidationGlobalFilter implements GlobalFilter, Ordered {
         String path = exchange.getRequest().getPath().value();
 
         for (String excluded : EXCLUDED_PATHS) {
-            if (path.equals(excluded) || path.startsWith(excluded + "/")) {
+            if (path.equals(excluded) || path.startsWith(excluded + "/") || path.startsWith(excluded)) {
                 return chain.filter(exchange);
             }
         }
