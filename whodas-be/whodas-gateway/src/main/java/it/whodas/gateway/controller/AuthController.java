@@ -95,8 +95,12 @@ public class AuthController {
 
     @PostMapping("/validate")
     public Mono<ResponseEntity<Map<String, Object>>> validateToken(
-            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestParam(value = "token", required = false) String tokenParam) {
         String token = BasicCredentials.extractToken(authorization);
+        if (token == null && tokenParam != null && !tokenParam.isBlank()) {
+            token = tokenParam;
+        }
         if (token == null) {
             return Mono.just(ResponseEntity.status(401).body(errorBody("Token mancante")));
         }
