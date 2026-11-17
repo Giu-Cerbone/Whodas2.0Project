@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 
 import { AlertModalService } from '../../services/alert-modal.service';
 import { RegistrationService } from '../../services/registration.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-registration',
@@ -40,6 +41,7 @@ export class RegistrationComponent implements OnDestroy {
   constructor(
     private registrationService: RegistrationService,
     private alertModalService: AlertModalService,
+    private authService: AuthService,
     private router: Router
   ) {}
 
@@ -168,7 +170,15 @@ export class RegistrationComponent implements OnDestroy {
     this.registrationService.register(req).subscribe({
       next: (res) => {
         this.loading = false;
-        this.router.navigate(['/login'], { queryParams: { registered: 'true' }, replaceUrl: true });
+        // Auto-login dopo la nuova registrazione
+        this.authService.login(this.username.trim(), this.password).subscribe({
+          next: () => {
+            this.router.navigate(['/dashboard'], { replaceUrl: true });
+          },
+          error: () => {
+            this.router.navigate(['/login'], { queryParams: { registered: 'true' }, replaceUrl: true });
+          }
+        });
       },
       error: (err) => {
         this.loading = false;
