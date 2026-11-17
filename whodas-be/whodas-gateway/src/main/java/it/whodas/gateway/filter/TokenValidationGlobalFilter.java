@@ -26,6 +26,7 @@ public class TokenValidationGlobalFilter implements GlobalFilter, Ordered {
             "/api/v1/auth/refresh",
             "/api/v1/auth/client-token",
             "/api/v1/auth/validate",
+            "/api/v1/registration",
             "/actuator"
     );
 

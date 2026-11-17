@@ -20,6 +20,7 @@
         <module>whodas-certificate-service</module>
         <module>whodas-document-service</module>
         <module>whodas-notification-service</module>
+        <module>whodas-user-service</module>
         <module>whodas-gateway</module>
     </modules>
 
@@ -44,13 +45,13 @@
 
     <dependencyManagement>
         <dependencies>
-            <dependency>
+            <!-- <dependency>
                 <groupId>it.whodas</groupId>
                 <artifactId>whodas-platform</artifactId>
                 <version>1.0.0</version>
                 <type>pom</type>
                 <scope>import</scope>
-            </dependency>
+            </dependency> -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>

@@ -3,6 +3,7 @@
     <h2>WHODAS 2.0</h2>
     <p class="subtitle">Accesso al sistema</p>
 
+    <div class="alert alert-success" *ngIf="registered">Registrazione completata con successo! Ora puoi accedere con le tue credenziali.</div>
     <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
 
     <form (ngSubmit)="onLogin()" #loginForm="ngForm">
@@ -37,5 +38,9 @@
         <span *ngIf="!loading">Accedi</span>
       </button>
     </form>
+
+    <button type="button" class="btn btn-outline-secondary w-100 mt-2" (click)="goRegister()">
+      Nuova registrazione
+    </button>
   </div>
 </div>

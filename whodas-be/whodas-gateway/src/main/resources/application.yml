@@ -70,6 +70,11 @@ spring:
           uri: ${NOTIFICATION_SERVICE_URL:http://localhost:7007}
           predicates:
             - Path=/api/v1/notifications,/api/v1/notifications/**
+        # User Service
+        - id: whodas-user-service
+          uri: ${USER_SERVICE_URL:http://localhost:7008}
+          predicates:
+            - Path=/api/v1/registration,/api/v1/registration/**
 
 management:
   endpoints:

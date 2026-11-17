@@ -148,7 +148,38 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-# Keycloak SSO
+  # User Service (registrazione utenze)
+  user-service:
+    build:
+      context: whodas-user-service
+      dockerfile: Dockerfile
+    container_name: whodas-user-service
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME:-whodas}
+      - DB_USERNAME=${DB_USERNAME:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres}
+      - SERVER_PORT=7008
+      - KEYCLOAK_BASE_URL=http://keycloak:8080
+      - KEYCLOAK_REALM=whodas-realm
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KEYCLOAK_LDAP_PROVIDER_ID=a81a47e5-121c-4d8b-b480-3b6e1029f267
+      - LDAP_URL=ldap://ldap:389
+      - LDAP_ADMIN_PASSWORD=admin
+    ports:
+      - "7008:7008"
+    depends_on:
+      db:
+        condition: service_healthy
+      ldap:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    restart: unless-stopped
+
+ # Keycloak SSO
   keycloak-db:
     image: postgres:16-alpine
     container_name: whodas-keycloak-db
@@ -256,6 +287,7 @@ services:
       - CERTIFICATE_SERVICE_URL=http://certificate-service:7005
       - DOCUMENT_SERVICE_URL=http://document-service:7006
       - NOTIFICATION_SERVICE_URL=http://notification-service:7007
+      - USER_SERVICE_URL=http://user-service:7008
       - SPRING_CONFIG_ADDITIONAL_LOCATION=file:/config/
     volumes:
       - ./whodas-gateway/src/main/resources/application.yml:/config/application.yml:ro
