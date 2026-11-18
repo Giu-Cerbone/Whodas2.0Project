@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +18,7 @@ import it.whodas.userservice.domain.RegisteredUser;
 import it.whodas.userservice.dto.CheckResponse;
 import it.whodas.userservice.dto.RegistrationRequest;
 import it.whodas.userservice.dto.RegistrationResponse;
+import it.whodas.userservice.dto.UserListItem;
 import it.whodas.userservice.repository.RegisteredUserRepository;
 
 @Service
@@ -87,6 +89,17 @@ public class RegistrationService {
             ldapClient.deleteUser(username);
             throw ex;
         }
+    }
+
+    public List<UserListItem> getAllUsers() {
+        return repository.findAll().stream()
+                .map(u -> new UserListItem(u.getId(), u.getUsername(), u.getFirstName(), u.getLastName(),
+                        u.getEmail(), u.getFiscalCode(), u.getStatus(), u.getRegisteredAt()))
+                .toList();
+    }
+
+    public void syncLdap() {
+        keycloakAdminClient.triggerLdapFullSync();
     }
 
     public CheckResponse checkFiscalCode(String fiscalCode) {

@@ -17,5 +17,6 @@ export const routes: Routes = [
   { path: 'documents/history', loadComponent: () => import('../components/document-history/document-history.component').then(c => c.DocumentHistoryComponent),canActivate: [AuthGuard] },
   { path: 'certificates', loadComponent: () => import('../components/certificate-management/certificate-management.component').then(c => c.CertificateManagementComponent), canActivate: [AuthGuard] },
   { path: 'notifications', loadComponent: () => import('../components/notification-list/notification-list.component').then(c => c.NotificationListComponent),canActivate: [AuthGuard] },
+  { path: 'users', loadComponent: () => import('../components/user-management/user-management.component').then(c => c.UserManagementComponent), canActivate: [AuthGuard] },
   { path: '**', redirectTo: 'dashboard' }
 ];
