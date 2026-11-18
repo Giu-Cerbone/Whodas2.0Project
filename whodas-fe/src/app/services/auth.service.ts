@@ -24,7 +24,7 @@ export class AuthService {
 
   currentUser$: Observable<AuthUser | null> = this.currentUserSubject.asObservable();
   currentUserName$: Observable<string> = this.currentUser$.pipe(
-    map(user => user?.name || '')
+    map(user => user?.firstName || '')
   );
 
   constructor(private http: HttpClient, private router: Router) {
@@ -140,8 +140,8 @@ export class AuthService {
     const firstName = user.firstName ?? user.given_name ?? null;
     const lastName = user.lastName ?? user.family_name ?? null;
     const username = user.username ?? user.preferred_username ?? fallbackUsername;
-    // Nome visualizzato: esclusivamente firstName + lastName (obbligatori)
-    const displayName = `${firstName ?? ''} ${lastName ?? ''}`.trim();
+    // Nome visualizzato: esclusivamente firstName
+    const displayName = firstName ?? '';
     return {
       username,
       name: displayName,
@@ -163,8 +163,8 @@ export class AuthService {
     if (!username) {
       return null;
     }
-    // Nome visualizzato: esclusivamente given_name + family_name (obbligatori)
-    const displayName = `${claims['given_name'] ?? ''} ${claims['family_name'] ?? ''}`.trim();
+    // Nome visualizzato: esclusivamente given_name
+    const displayName = claims['given_name'] ?? '';
     return {
       username,
       name: displayName,
