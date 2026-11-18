@@ -19,7 +19,20 @@
               "zone.js"
             ],
             "tsConfig": "tsconfig.json",
-            "assets": [],
+            "assets": [
+              "src/favicon.ico",
+              "src/assets",
+              {
+                "glob": "**/*",
+                "input": "node_modules/@fortawesome/fontawesome-free/webfonts/",
+                "output": "webfonts/"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/bootstrap-icons/font/fonts/",
+                "output": "fonts/"
+              }
+            ],
             "styles": [
               "src/styles.css",
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
