@@ -707,6 +707,56 @@ async function ensureLdapProvider(adminPath, token, cfg) {
   return current;
 }
 
+async function ensureLdapMappers(adminPath, token, cfg, provider) {
+  head('LDAP attribute mappers');
+  if (!provider) return;
+
+  const desired = [
+    { name: 'username', ldapAttribute: 'uid', modelAttribute: 'username' },
+    { name: 'first name', ldapAttribute: 'givenName', modelAttribute: 'firstName' },
+    { name: 'last name', ldapAttribute: 'sn', modelAttribute: 'lastName' },
+    { name: 'email', ldapAttribute: 'mail', modelAttribute: 'email' }
+  ];
+
+  const existing = await api('GET', adminPath, `/realms/${cfg.realm}/components?parent=${provider.id}`, {
+    token,
+    expect: [200]
+  });
+  const mappers = existing.body || [];
+
+  for (const wanted of desired) {
+    const current = mappers.find((c) => {
+      const model = c.config && c.config['user.model.attribute'];
+      return c.providerId === 'user-attribute-ldap-mapper' && Array.isArray(model) && model[0] === wanted.modelAttribute;
+    });
+
+    if (current) {
+      const merged = Object.assign({}, current, {
+        config: Object.assign({}, current.config, { 'ldap.attribute': [wanted.ldapAttribute] })
+      });
+      await api('PUT', adminPath, `/realms/${cfg.realm}/components/${current.id}`, { token, body: merged, expect: [204] });
+      log('ldap-mapper', `Mapper '${wanted.modelAttribute}' -> LDAP '${wanted.ldapAttribute}'`, 'ok', 'aggiornato');
+      continue;
+    }
+
+    const body = {
+      name: wanted.name,
+      providerId: 'user-attribute-ldap-mapper',
+      providerType: 'org.keycloak.storage.UserStorageProviderMapper',
+      parentId: provider.id,
+      config: {
+        'ldap.attribute': [wanted.ldapAttribute],
+        'user.model.attribute': [wanted.modelAttribute],
+        'read.only': ['true'],
+        'always.read.value.from.ldap': ['false'],
+        'is.mandatory.in.ldap': ['false']
+      }
+    };
+    await api('POST', adminPath, `/realms/${cfg.realm}/components`, { token, body, expect: [201] });
+    log('ldap-mapper', `Mapper '${wanted.modelAttribute}' -> LDAP '${wanted.ldapAttribute}'`, 'ok', 'creato');
+  }
+}
+
 async function ensureLdapSync(adminPath, token, cfg, provider) {
   if (!provider) return;
   const sync = await api('POST', adminPath, `/realms/${cfg.realm}/user-storage/${provider.id}/sync?direction=fetch&action=triggerFullSync`, {
@@ -875,6 +925,7 @@ async function main() {
   const client = await ensureClient(adminPath, token, cfg);
   const ldapProvider = await ensureLdapProvider(adminPath, token, cfg);
   if (!VERIFY_ONLY) {
+    await ensureLdapMappers(adminPath, token, cfg, ldapProvider);
     await ensureLdapSync(adminPath, token, cfg, ldapProvider);
     await ensureUsers(adminPath, token, cfg);
   }
