@@ -28,6 +28,7 @@ public class KeycloakAdminClient {
     private final KeycloakAdminProperties properties;
     private final RestClient restClient;
     private volatile String adminToken;
+    private volatile String ldapProviderId;
 
     public KeycloakAdminClient(KeycloakAdminProperties properties) {
         this.properties = properties;
@@ -45,33 +46,118 @@ public class KeycloakAdminClient {
      */
     public void triggerLdapFullSync() {
         withAdminToken(token -> {
-            String url = properties.adminBaseUrl()
-                    + "/user-storage/" + properties.getLdapProviderId() + "/sync";
+            String providerId = resolveLdapProviderId(token);
             try {
-                restClient.post()
+                postLdapFullSync(token, providerId);
+            } catch (HttpClientErrorException.NotFound e) {
+                log.warn("Provider LDAP '{}' non trovato in Keycloak, rileggo i componenti e riprovo",
+                        providerId);
+                this.ldapProviderId = null;
+                String refreshedId = resolveLdapProviderId(token);
+                if (refreshedId.equals(providerId)) {
+                    throw new RuntimeException("Keycloak: LDAP full sync fallito (HTTP 404)", e);
+                }
+                try {
+                    postLdapFullSync(token, refreshedId);
+                } catch (HttpClientErrorException.NotFound retryFailure) {
+                    throw new RuntimeException("Keycloak: LDAP full sync fallito (HTTP 404)", retryFailure);
+                }
+            }
+            return null;
+        });
+    }
+
+    private void postLdapFullSync(String token, String providerId) {
+        String url = properties.adminBaseUrl() + "/user-storage/" + providerId + "/sync";
+        try {
+            restClient.post()
+                    .uri(builder -> UriComponentsBuilder.fromUriString(url)
+                            .queryParam("direction", "fetch")
+                            .queryParam("action", "triggerFullSync")
+                            .build()
+                            .encode()
+                            .toUri())
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                    .retrieve()
+                    .toBodilessEntity();
+            log.info("Full sync LDAP completato (provider '{}')", providerId);
+        } catch (HttpClientErrorException.Unauthorized e) {
+            throw e;
+        } catch (HttpClientErrorException.NotFound e) {
+            throw e;
+        } catch (HttpClientErrorException.Conflict e) {
+            log.warn("Full sync LDAP gia' in corso (HTTP 409), procedo senza errore: {}",
+                    e.getResponseBodyAsString());
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            log.error("Full sync LDAP fallito: HTTP {} - {}", e.getStatusCode(),
+                    e.getResponseBodyAsString(), e);
+            throw new RuntimeException("Keycloak: LDAP full sync fallito (HTTP "
+                    + e.getStatusCode().value() + ")", e);
+        }
+    }
+
+    /**
+     * Risolve l'id del component LDAP del realm leggendolo dall'Admin API
+     * ({@code GET {baseUrl}/components?type=org.keycloak.storage.UserStorageProvider}).
+     * L'id generato da Keycloak cambia ogni volta che il realm viene
+     * reimportato, quindi non puo' essere considerato statico: il valore
+     * configurato resta solo come fallback.
+     */
+    private String resolveLdapProviderId(String token) {
+        String cached = ldapProviderId;
+        if (cached != null) {
+            return cached;
+        }
+        synchronized (this) {
+            if (ldapProviderId != null) {
+                return ldapProviderId;
+            }
+            String url = properties.adminBaseUrl() + "/components";
+            List<Map<String, Object>> components;
+            try {
+                components = restClient.get()
                         .uri(builder -> UriComponentsBuilder.fromUriString(url)
-                                .queryParam("direction", "fetch")
-                                .queryParam("action", "triggerFullSync")
+                                .queryParam("type", "org.keycloak.storage.UserStorageProvider")
                                 .build()
                                 .encode()
                                 .toUri())
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .retrieve()
-                        .toBodilessEntity();
-                log.info("Full sync LDAP completato (provider '{}')", properties.getLdapProviderId());
+                        .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
+                        });
             } catch (HttpClientErrorException.Unauthorized e) {
                 throw e;
-            } catch (HttpClientErrorException.Conflict e) {
-                log.warn("Full sync LDAP gia' in corso (HTTP 409), procedo senza errore: {}",
-                        e.getResponseBodyAsString());
             } catch (HttpClientErrorException | HttpServerErrorException e) {
-                log.error("Full sync LDAP fallito: HTTP {} - {}", e.getStatusCode(),
+                log.error("Lettura component LDAP da Keycloak fallita: HTTP {} - {}", e.getStatusCode(),
                         e.getResponseBodyAsString(), e);
-                throw new RuntimeException("Keycloak: LDAP full sync fallito (HTTP "
+                throw new RuntimeException("Keycloak: lettura component LDAP fallita (HTTP "
                         + e.getStatusCode().value() + ")", e);
             }
-            return null;
-        });
+            String resolved = null;
+            if (components != null) {
+                for (Map<String, Object> component : components) {
+                    if (component.get("id") == null) {
+                        continue;
+                    }
+                    if (resolved == null) {
+                        resolved = component.get("id").toString();
+                    }
+                    if ("ldap".equals(String.valueOf(component.get("providerId")))) {
+                        resolved = component.get("id").toString();
+                        break;
+                    }
+                }
+            }
+            if (resolved == null) {
+                resolved = properties.getLdapProviderId();
+                log.warn("Nessun UserStorageProvider LDAP nel realm '{}', uso l'id configurato '{}'",
+                        properties.getRealm(), resolved);
+            } else {
+                log.info("Provider LDAP del realm '{}' risolto: {}", properties.getRealm(), resolved);
+            }
+            ldapProviderId = resolved;
+            return resolved;
+        }
     }
 
     /**
