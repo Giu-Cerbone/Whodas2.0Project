@@ -19,6 +19,15 @@ spring:
     show-sql: true
 
 logging:
+  file:
+    name: ${LOG_PATH:../logs}/${spring.application.name}.log
+  logback:
+    rollingpolicy:
+      max-file-size: 20MB
+      max-history: 14
+      total-size-cap: 300MB
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
   level:
     it.whodas.certificate: DEBUG
     org.hibernate.SQL: DEBUG

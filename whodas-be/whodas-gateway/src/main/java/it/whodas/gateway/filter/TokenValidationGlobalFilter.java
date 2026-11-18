@@ -28,7 +28,13 @@ public class TokenValidationGlobalFilter implements GlobalFilter, Ordered {
             "/api/v1/auth/validate",
             "/api/v1/registration",
             "/api/v1/registration/**",
-            "/actuator"
+            "/actuator",
+            "/v3/api-docs",
+            "/v3/api-docs/**",
+            "/swagger-ui",
+            "/swagger-ui/**",
+            "/swagger-ui.html",
+            "/webjars"
     );
 
     private final KeycloakClient keycloakClient;
