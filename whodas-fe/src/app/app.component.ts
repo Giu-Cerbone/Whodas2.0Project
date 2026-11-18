@@ -38,7 +38,7 @@ export class AppComponent implements OnInit, OnDestroy {
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       first()
     ).subscribe((event: NavigationEnd) => {
-      this.showNavbar = !event.url.includes('/login');
+      this.showNavbar = !event.url.includes('/login') && !event.url.includes('/register');
       if (this.showNavbar) {
         this.initNotifications();
       }
@@ -48,7 +48,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.routerSub = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd)
     ).subscribe((event: NavigationEnd) => {
-      const newShowNavbar = !event.url.includes('/login');
+      const newShowNavbar = !event.url.includes('/login') && !event.url.includes('/register');
       if (newShowNavbar !== this.showNavbar) {
         this.showNavbar = newShowNavbar;
         if (this.showNavbar) {
