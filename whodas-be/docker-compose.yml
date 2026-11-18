@@ -78,8 +78,11 @@ services:
       - DB_USERNAME=${DB_USERNAME:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - SERVER_PORT=7002
+      - LOG_PATH=/app/logs
     ports:
       - "7002:7002"
+    volumes:
+      - ./logs:/app/logs
     depends_on:
       db:
         condition: service_healthy
@@ -98,8 +101,11 @@ services:
       - DB_USERNAME=${DB_USERNAME:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - SERVER_PORT=7003
+      - LOG_PATH=/app/logs
     ports:
       - "7003:7003"
+    volumes:
+      - ./logs:/app/logs
     depends_on:
       db:
         condition: service_healthy
@@ -118,8 +124,11 @@ services:
       - DB_USERNAME=${DB_USERNAME:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - SERVER_PORT=7004
+      - LOG_PATH=/app/logs
     ports:
       - "7004:7004"
+    volumes:
+      - ./logs:/app/logs
     depends_on:
       db:
         condition: service_healthy
@@ -139,8 +148,11 @@ services:
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - SERVER_PORT=7005
       - NOTIFICATION_SERVICE_URL=http://notification-service:7007
+      - LOG_PATH=/app/logs
     ports:
       - "7005:7005"
+    volumes:
+      - ./logs:/app/logs
     depends_on:
       db:
         condition: service_healthy
@@ -162,8 +174,11 @@ services:
       - PATIENT_SERVICE_URL=http://patient-service:7002
       - QUESTIONNAIRE_SERVICE_URL=http://questionnaire-service:7003
       - ASSESSMENT_SERVICE_URL=http://assessment-service:7004
+      - LOG_PATH=/app/logs
     ports:
       - "7006:7006"
+    volumes:
+      - ./logs:/app/logs
     depends_on:
       db:
         condition: service_healthy
@@ -188,8 +203,11 @@ services:
       - DB_USERNAME=${DB_USERNAME:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - SERVER_PORT=7007
+      - LOG_PATH=/app/logs
     ports:
       - "7007:7007"
+    volumes:
+      - ./logs:/app/logs
     depends_on:
       db:
         condition: service_healthy
@@ -221,8 +239,11 @@ services:
       - MAIL_PASSWORD=GiuCerbone_1234$
       - APP_EMAIL_ENABLED=true
       - APP_FRONTEND_URL=http://localhost
+      - LOG_PATH=/app/logs
     ports:
       - "7008:7008"
+    volumes:
+      - ./logs:/app/logs
     depends_on:
       db:
         condition: service_healthy
@@ -342,8 +363,10 @@ services:
       - NOTIFICATION_SERVICE_URL=http://notification-service:7007
       - USER_SERVICE_URL=http://user-service:7008
       - SPRING_CONFIG_ADDITIONAL_LOCATION=file:/config/
+      - LOG_PATH=/app/logs
     volumes:
       - ./whodas-gateway/src/main/resources/application.yml:/config/application.yml:ro
+      - ./logs:/app/logs
     ports:
       - "7001:7001"
     depends_on:
