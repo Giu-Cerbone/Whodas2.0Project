@@ -236,7 +236,7 @@
                         </span>
                       </td>
                       <td>{{ assessment.version }}</td>
-                      <td>{{ assessment.totalScore !== null && assessment.totalScore !== undefined ? assessment.totalScore : '-' }}</td>
+                      <td>{{ assessment.totalScore !== null && assessment.totalScore !== undefined ? (assessment.totalScore | ceilValue) : '-' }}</td>
                       <td>{{ assessment.overallPercentDisability !== null && assessment.overallPercentDisability !== undefined ? (assessment.overallPercentDisability | ceilValue) + '%' : '-' }}</td>
                       <td class="text-center">
                         <div class="btn-group btn-group-sm" role="group">

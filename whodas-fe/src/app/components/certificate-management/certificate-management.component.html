@@ -161,7 +161,7 @@
               <div class="col-md-3"><div class="detail-label">Data emissione</div>{{ (selected.issueDate | date:'dd/MM/yyyy') || '-' }}</div>
               <div class="col-md-3"><div class="detail-label">Valido fino al</div>{{ (selected.validUntil | date:'dd/MM/yyyy') || '-' }}</div>
               <div class="col-md-3"><div class="detail-label">Disabilità %</div>{{ (selected.overallPercentDisability | ceilValue) ?? '-' }}</div>
-              <div class="col-md-3"><div class="detail-label">Punteggio complesso</div>{{ selected.overallComplexScore ?? '-' }}</div>
+              <div class="col-md-3"><div class="detail-label">Punteggio complesso</div>{{ (selected.overallComplexScore | ceilValue) ?? '-' }}</div>
               <div class="col-md-4"><div class="detail-label">Ente certificatore</div>{{ selected.certifyingBody || '-' }}</div>
               <div class="col-md-4"><div class="detail-label">Medico</div>{{ selected.doctorName || '-' }}</div>
               <div class="col-md-4"><div class="detail-label">N. albo medico</div>{{ selected.doctorLicense || '-' }}</div>
@@ -188,10 +188,10 @@
                       <tr>
                         <td>{{ d.domainLabelIt || d.domainLabel || d.domain }}</td>
                         <td class="text-end">{{ d.itemCount ?? '-' }}</td>
-                        <td class="text-end">{{ d.rawScore ?? '-' }}</td>
-                        <td class="text-end">{{ d.averageScore ?? '-' }}</td>
-                        <td class="text-end">{{ d.simpleScore ?? '-' }}</td>
-                        <td class="text-end">{{ d.complexScore ?? '-' }}</td>
+                        <td class="text-end">{{ (d.rawScore | ceilValue) ?? '-' }}</td>
+                        <td class="text-end">{{ (d.averageScore | ceilValue) ?? '-' }}</td>
+                        <td class="text-end">{{ (d.simpleScore | ceilValue) ?? '-' }}</td>
+                        <td class="text-end">{{ (d.complexScore | ceilValue) ?? '-' }}</td>
                         <td class="text-end">{{ (d.percentDisability | ceilValue) ?? '-' }}</td>
                       </tr>
                     }
