@@ -12,6 +12,7 @@ import javax.naming.directory.BasicAttribute;
 import javax.naming.directory.BasicAttributes;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.InitialDirContext;
+import javax.naming.directory.ModificationItem;
 import javax.naming.directory.SearchControls;
 import javax.naming.directory.SearchResult;
 
@@ -139,6 +140,33 @@ public class LdapClient {
             log.info("Entry LDAP rimossa per username '{}'", username);
         } catch (Exception | NoClassDefFoundError e) {
             log.warn("Rollback LDAP per username '{}' non completato: {}", username, e.toString());
+        } finally {
+            closeQuietly(ctx);
+        }
+    }
+
+    /**
+     * Aggiorna la password dell'utente LDAP.
+     *
+     * @param username nome utente
+     * @param newPassword nuova password in chiaro
+     * @throws WhodasException se l'utente non esiste
+     */
+    public void updatePassword(String username, String newPassword) {
+        DirContext ctx = createContext();
+        try {
+            if (!usernameExistsSilently(ctx, username)) {
+                throw new WhodasException("Utente LDAP non trovato", "USER_NOT_FOUND");
+            }
+            String userDn = props.userDn(username);
+            ModificationItem[] mods = new ModificationItem[] {
+                    new ModificationItem(DirContext.REPLACE_ATTRIBUTE, new BasicAttribute("userPassword", newPassword))
+            };
+            ctx.modifyAttributes(userDn, mods);
+            log.info("Password LDAP aggiornata per username '{}'", username);
+        } catch (NamingException e) {
+            log.error("Aggiornamento password LDAP per username '{}' fallito", username, e);
+            throw new RuntimeException("LDAP: aggiornamento password per '" + username + "' fallito", e);
         } finally {
             closeQuietly(ctx);
         }
