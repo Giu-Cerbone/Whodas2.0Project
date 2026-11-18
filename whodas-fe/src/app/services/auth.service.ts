@@ -24,7 +24,7 @@ export class AuthService {
 
   currentUser$: Observable<AuthUser | null> = this.currentUserSubject.asObservable();
   currentUserName$: Observable<string> = this.currentUser$.pipe(
-    map(user => user?.name || user?.username || '')
+    map(user => user?.name || '')
   );
 
   constructor(private http: HttpClient, private router: Router) {
@@ -140,8 +140,8 @@ export class AuthService {
     const firstName = user.firstName ?? user.given_name ?? null;
     const lastName = user.lastName ?? user.family_name ?? null;
     const username = user.username ?? user.preferred_username ?? fallbackUsername;
-    // Usa il campo 'name' (displayName) se presente, altrimenti concatena
-    const displayName = user.name ?? [firstName, lastName].filter(Boolean).join(' ') ?? username;
+    // Nome visualizzato: esclusivamente firstName + lastName (obbligatori)
+    const displayName = `${firstName ?? ''} ${lastName ?? ''}`.trim();
     return {
       username,
       name: displayName,
@@ -163,8 +163,8 @@ export class AuthService {
     if (!username) {
       return null;
     }
-    // Usa il claim 'name' (displayName da Keycloak) se presente, altrimenti concatena given_name + family_name
-    const displayName = claims['name'] ?? [firstName, lastName].filter(Boolean).join(' ') ?? username;
+    // Nome visualizzato: esclusivamente given_name + family_name (obbligatori)
+    const displayName = `${claims['given_name'] ?? ''} ${claims['family_name'] ?? ''}`.trim();
     return {
       username,
       name: displayName,
