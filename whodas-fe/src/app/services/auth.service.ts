@@ -140,9 +140,11 @@ export class AuthService {
     const firstName = user.firstName ?? user.given_name ?? null;
     const lastName = user.lastName ?? user.family_name ?? null;
     const username = user.username ?? user.preferred_username ?? fallbackUsername;
+    // Usa il campo 'name' (displayName) se presente, altrimenti concatena
+    const displayName = user.name ?? [firstName, lastName].filter(Boolean).join(' ') ?? username;
     return {
       username,
-      name: user.name || [firstName, lastName].filter(Boolean).join(' ') || username,
+      name: displayName,
       firstName,
       lastName,
       email: user.email ?? null,
@@ -161,9 +163,11 @@ export class AuthService {
     if (!username) {
       return null;
     }
+    // Usa il claim 'name' (displayName da Keycloak) se presente, altrimenti concatena given_name + family_name
+    const displayName = claims['name'] ?? [firstName, lastName].filter(Boolean).join(' ') ?? username;
     return {
       username,
-      name: claims['name'] || [firstName, lastName].filter(Boolean).join(' ') || username,
+      name: displayName,
       firstName,
       lastName,
       email: claims['email'] ?? null,

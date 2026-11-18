@@ -1,0 +1,216 @@
+<div class="registration-container">
+  <div class="registration-card">
+    <h2>WHODAS 2.0</h2>
+    <p class="subtitle">Registrazione nuova utenza</p>
+
+    <form (ngSubmit)="onSubmit(regForm)" #regForm="ngForm" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="username">Nome utente</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            [(ngModel)]="username"
+            required
+            minlength="3"
+            class="form-control"
+            [ngClass]="{'is-invalid': !!fieldErrors['username']}"
+            placeholder="Inserisci nome utente"
+            autocomplete="username"
+          >
+          <div class="field-error" *ngIf="fieldErrors['username']">{{ fieldErrors['username'] }}</div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email di contatto</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+            email
+            class="form-control"
+            [ngClass]="{'is-invalid': !!fieldErrors['email'] || emailBlocked}"
+            placeholder="Inserisci email"
+            (blur)="onEmailBlur()"
+            autocomplete="email"
+          >
+          <div class="field-error" *ngIf="fieldErrors['email']">{{ fieldErrors['email'] }}</div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            [(ngModel)]="password"
+            required
+            minlength="6"
+            class="form-control"
+            [ngClass]="{'is-invalid': !!fieldErrors['password']}"
+            placeholder="Inserisci password"
+            autocomplete="new-password"
+          >
+          <div class="field-error" *ngIf="fieldErrors['password']">{{ fieldErrors['password'] }}</div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Conferma password</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            required
+            class="form-control"
+            [ngClass]="{'is-invalid': !!fieldErrors['confirmPassword']}"
+            placeholder="Conferma password"
+            autocomplete="new-password"
+          >
+          <div class="field-error" *ngIf="fieldErrors['confirmPassword']">{{ fieldErrors['confirmPassword'] }}</div>
+        </div>
+
+        <div class="form-group">
+          <label for="firstName">Nome</label>
+          <input
+            type="text"
+            id="firstName"
+            name="firstName"
+            [(ngModel)]="firstName"
+            required
+            class="form-control"
+            [ngClass]="{'is-invalid': !!fieldErrors['firstName']}"
+            placeholder="Inserisci nome"
+            autocomplete="given-name"
+          >
+          <div class="field-error" *ngIf="fieldErrors['firstName']">{{ fieldErrors['firstName'] }}</div>
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Cognome</label>
+          <input
+            type="text"
+            id="lastName"
+            name="lastName"
+            [(ngModel)]="lastName"
+            required
+            class="form-control"
+            [ngClass]="{'is-invalid': !!fieldErrors['lastName']}"
+            placeholder="Inserisci cognome"
+            autocomplete="family-name"
+          >
+          <div class="field-error" *ngIf="fieldErrors['lastName']">{{ fieldErrors['lastName'] }}</div>
+        </div>
+
+        <div class="form-group">
+          <label for="birthDate">Data di nascita</label>
+          <input
+            type="date"
+            id="birthDate"
+            name="birthDate"
+            [(ngModel)]="birthDate"
+            class="form-control"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="fiscalCode">Codice fiscale</label>
+          <input
+            type="text"
+            id="fiscalCode"
+            name="fiscalCode"
+            [(ngModel)]="fiscalCode"
+            required
+            maxlength="16"
+            class="form-control"
+            [ngClass]="{'is-invalid': !!fieldErrors['fiscalCode'] || cfBlocked}"
+            placeholder="16 caratteri alfanumerici"
+            (input)="onFiscalCodeInput()"
+            (blur)="onCfBlur()"
+            autocomplete="off"
+          >
+          <div class="field-error" *ngIf="fieldErrors['fiscalCode']">{{ fieldErrors['fiscalCode'] }}</div>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="address">Indirizzo di residenza</label>
+          <input
+            type="text"
+            id="address"
+            name="address"
+            [(ngModel)]="address"
+            class="form-control"
+            placeholder="Inserisci indirizzo"
+            autocomplete="street-address"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="postalCode">CAP</label>
+          <input
+            type="text"
+            id="postalCode"
+            name="postalCode"
+            [(ngModel)]="postalCode"
+            maxlength="5"
+            class="form-control"
+            [ngClass]="{'is-invalid': !!fieldErrors['postalCode']}"
+            placeholder="5 cifre"
+            autocomplete="postal-code"
+          >
+          <div class="field-error" *ngIf="fieldErrors['postalCode']">{{ fieldErrors['postalCode'] }}</div>
+        </div>
+
+        <div class="form-group">
+          <label for="comune">Comune</label>
+          <input
+            type="text"
+            id="comune"
+            name="comune"
+            [(ngModel)]="comune"
+            class="form-control"
+            placeholder="Inserisci comune"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="city">Città</label>
+          <input
+            type="text"
+            id="city"
+            name="city"
+            [(ngModel)]="city"
+            class="form-control"
+            placeholder="Inserisci città"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Telefono/Cellulare</label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            [(ngModel)]="phone"
+            class="form-control"
+            placeholder="Inserisci telefono"
+            autocomplete="tel"
+          >
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="btn btn-primary" [disabled]="loading">
+          <span *ngIf="loading" class="spinner"></span>
+          <span *ngIf="!loading">Registrati</span>
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="goLogin()">
+          Torna al login
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

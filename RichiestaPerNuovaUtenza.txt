@@ -1,0 +1,44 @@
+Dobbiamo fare una modifica al progetto whodas. In Particolare la modifica  convolgera la parte di Front End , la Parte di Back End e eventualamente il Data Base, la parte LDAP e la parte keyclock.
+La modifica comprende lo scenrio in cui si voglia registrarsi come nuovo utente all'accesso al progetto.
+
+Step 1 (Front End 'whodas-fe')  Usa qui un Agent Apposito
+
+Dalla pagina di login :
+
+1) Avere la possibilita' di poter avere una nuova registrazione. Quindi si deve prevedere un altro pulsante che permette di chiedere di effettuare una nuova registrazione. Questo pulsante dovra' chiamare un nuovo component che si dovra' creare sotto il Front End.
+2) Il componente di nuova registrazione deve prevedere che, vengano richieste le informaizoni di UserName, Password, Nome,Cognome,Data Di Nascita, CodiceFiscale, Indirizzo di Residenza , Cap, Comune, Citta , Numero di Telefono o Cellurale, Email di contatto.
+3) All'atto della compilazione di queste informazioni, quando si edita l'email o il codice fiscale e si esce in modalita onBlur dal campo editato , si deve subito controllare lato Back end se queste informazioni gia esistono e di conseguenza avvisare tramite una message di Alert ricevendo la message dal Back End e pubblicato con un modal panel in modalita' di Alert Warning.
+
+
+Step 2 (back End 'whodas-be') Usa qui un Agent Apposito
+
+Deve essere creato un servizio apposito che apposite End Point API Point web service Rest , che permettano di poter effettuare le seguenti operazioni:
+
+1) Creazione di una nuova utenza ricevendo le informazioni dal Front End editate
+2) Controllo di eventuale gia' esistenza del Codice Fiscale, editato dal front end e ricevuto per controllare la sua esistenza o no, in caso di esistenza rispondere con una message 'Codice Fiscale gia' esistente'.
+3) Controllo di una email gia' associata e rispondere in caso di gia' associazione con la message 'Email gia' associata ad una utenza' passata al Front End.
+4) In caso tutto e' corretto , il Back end dovra' porvvedere a dover scrivere tale informazioni nell'apposita tabella con la sua apposita Entity
+
+
+Step 3( Data Base ) Usa qui un Agent Apposito
+
+1) Si deve provvedere a creare una tabella apposita che permetta la registrazione di questa utenze create per accedere al progetto, queste utenze poter avere anche uno loro status del tipo se 'ATTIVO','SCADUTO','CANCELLATO'. Inoltre dovra' contenere anche la data di registrazione e eventualmetne la data di modifica se avviene una modifica.
+2) La tebella creata e di conseguenza il suo record, dovra' contenere anche una colonna apposita che metta il relazione il record con una informazione univoca dell'utenza creata sotto LDAP e configurata con keyClock.
+3) Aggiornare anche gli script DDL sotto 'DDLDB'
+
+
+Step 4 (Key Cloak) Usa qui un Agent Apposito
+
+ 1) Drovra' poter avere la possibiltia' tramite l'esito della chimata del Back end di poter creare anche l'utenza con i valori di UserName e Password simeile alla utenza gia' esistente (whodas_user) legata al realms whodas-realms e al whodas20-client. 
+ 2) Dovra' essere un utenza legata alla struttura LDAP gia' configurata all'intenro di KEyCLoak.
+ 
+Step 5( lato LDAP) Usa qui un Agent Apposito
+
+1) L'utenza ricevuta dovra' essere creata come nuova sotto 'ou=users,dc=whodascompany,dc=local', e dovra' poter avere UserName,Password,Email simile alla utenza 'whodas_user' gia' esistenze, tutto cio' per poter fare in modo che quando ci si logga dal Front End con questa nuova utenza possa esserci un controllo di esistenza tramite KeyCloak, di esistenza su LDAP ,
+   per poi staccare il token di accesso.
+2) Questa utenza unna volta creata dovra' fare in modo di ritorare al back end la sua uid univoca per poter essere poi asscoaita sia a livello di keycloack che sia alivello di Data Base della tabella creata    
+
+
+Usa qui un Agent Apposito
+
+Il tutto deve poi essere aggiornato anche il file docker-compose.yml sia del Back End che del Fron End. Inoltra dovranno essre aggiornati tutti incontanier necessari che ho sotto Docker Desktop.

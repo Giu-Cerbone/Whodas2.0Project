@@ -26,6 +26,8 @@ public class TokenValidationGlobalFilter implements GlobalFilter, Ordered {
             "/api/v1/auth/refresh",
             "/api/v1/auth/client-token",
             "/api/v1/auth/validate",
+            "/api/v1/registration",
+            "/api/v1/registration/**",
             "/actuator"
     );
 
@@ -40,7 +42,7 @@ public class TokenValidationGlobalFilter implements GlobalFilter, Ordered {
         String path = exchange.getRequest().getPath().value();
 
         for (String excluded : EXCLUDED_PATHS) {
-            if (path.equals(excluded) || path.startsWith(excluded + "/")) {
+            if (path.equals(excluded) || path.startsWith(excluded + "/") || path.startsWith(excluded)) {
                 return chain.filter(exchange);
             }
         }
@@ -75,14 +77,25 @@ public class TokenValidationGlobalFilter implements GlobalFilter, Ordered {
      */
     private String extractToken(ServerWebExchange exchange) {
         HttpHeaders headers = exchange.getRequest().getHeaders();
-        String token = BasicCredentials.extractToken(headers.getFirst(HttpHeaders.AUTHORIZATION));
-        if (token == null) {
-            String tokenParam = exchange.getRequest().getQueryParams().getFirst("token");
-            if (tokenParam != null && !tokenParam.isBlank()) {
-                token = tokenParam;
+        String authHeader = headers.getFirst(HttpHeaders.AUTHORIZATION);
+        if (authHeader != null && !authHeader.isBlank()) {
+            String token = BasicCredentials.extractToken(authHeader);
+            if (token != null) {
+                return token;
+            }
+            // Accetta anche token Bearer puro (per compatibilità con SSE)
+            if (authHeader.regionMatches(true, 0, "Bearer ", 0, 7)) {
+                String bearerToken = authHeader.substring(7).trim();
+                if (!bearerToken.isBlank()) {
+                    return bearerToken;
+                }
             }
         }
-        return token;
+        String tokenParam = exchange.getRequest().getQueryParams().getFirst("token");
+        if (tokenParam != null && !tokenParam.isBlank()) {
+            return tokenParam;
+        }
+        return null;
     }
 
     private Mono<Void> unauthorized(ServerHttpResponse response) {

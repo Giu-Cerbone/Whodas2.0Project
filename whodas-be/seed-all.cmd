@@ -11,6 +11,7 @@ rem Esegue, nell'ordine:
 rem    001..006  creazione tabelle e indici (idempotenti)
 rem    009       tipo di compilazione del questionario
 rem    010       tabelle del document service (import documenti)
+rem    013       tabella registered_users (registrazione nuova utenza)
 rem    008       allineamento dello schema (vincoli CHECK, NOT NULL)
 rem    007       generazione dei dati di test
 rem
@@ -66,7 +67,7 @@ echo   Driver  : %PG_JAR%
 echo.
 
 set "STEP=0"
-set "TOTAL=10"
+set "TOTAL=11"
 
 rem --- 1. schema ------------------------------------------------------------
 for %%N in (001_patients 002_questionnaire_items 003_assessments 004_item_responses 005_certificates 006_certificate_domain_scores) do (
@@ -85,12 +86,17 @@ set /a STEP+=1
 call :run "!SQL_DIR!\010_document_imports.sql"
 if errorlevel 1 exit /b 1
 
-rem --- 4. allineamento schema ----------------------------------------------
+rem --- 4. registrazione nuova utenza ----------------------------------------
+set /a STEP+=1
+call :run "!SQL_DIR!\013_registered_users.sql"
+if errorlevel 1 exit /b 1
+
+rem --- 5. allineamento schema ----------------------------------------------
 set /a STEP+=1
 call :run "!SQL_DIR!\008_align_schema.sql"
 if errorlevel 1 exit /b 1
 
-rem --- 5. dati di test ------------------------------------------------------
+rem --- 6. dati di test ------------------------------------------------------
 set /a STEP+=1
 call :run "!SQL_DIR!\007_seed_test_data.sql"
 if errorlevel 1 exit /b 1

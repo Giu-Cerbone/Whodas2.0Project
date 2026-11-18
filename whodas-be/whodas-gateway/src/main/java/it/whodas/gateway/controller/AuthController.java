@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import it.whodas.gateway.auth.BasicCredentials;
 import it.whodas.gateway.client.KeycloakClient;
 import it.whodas.gateway.client.TokenResponse;
+import it.whodas.gateway.client.TokenValidationResult;
 import it.whodas.gateway.dto.LoginRequest;
 import it.whodas.gateway.dto.RefreshRequest;
 import org.slf4j.Logger;
@@ -14,6 +15,7 @@ import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -31,13 +33,13 @@ public class AuthController {
         this.objectMapper = objectMapper;
     }
 
-    @PostMapping("/login")
+@PostMapping("/login")
     public Mono<ResponseEntity<Map<String, Object>>> login(ServerHttpRequest request) {
         return request.getBody()
                 .map(dataBuffer -> {
                     byte[] bytes = new byte[dataBuffer.readableByteCount()];
                     dataBuffer.read(bytes);
-                    return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+                    return new String(bytes, StandardCharsets.UTF_8);
                 })
                 .defaultIfEmpty("")
                 .next()
@@ -93,29 +95,68 @@ public class AuthController {
                 .defaultIfEmpty(ResponseEntity.status(401).body(errorBody("Client credentials non validi")));
     }
 
-    @PostMapping("/validate")
-    public Mono<ResponseEntity<Map<String, Object>>> validateToken(
-            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+    @PostMapping(value = "/validate")
+    public Mono<ResponseEntity<Map<String, Object>>> validateToken(ServerHttpRequest request) {
+        String authorization = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
         String token = BasicCredentials.extractToken(authorization);
+        
+        // If no token in Authorization header, try to parse from form-urlencoded body
         if (token == null) {
-            return Mono.just(ResponseEntity.status(401).body(errorBody("Token mancante")));
+            return request.getBody()
+                    .map(dataBuffer -> {
+                        byte[] bytes = new byte[dataBuffer.readableByteCount()];
+                        dataBuffer.read(bytes);
+                        return new String(bytes, StandardCharsets.UTF_8);
+                    })
+                    .defaultIfEmpty("")
+                    .next()
+                    .flatMap(body -> {
+                        String extractedToken = extractTokenFromForm(body);
+                        if (extractedToken == null) {
+                            return Mono.just(ResponseEntity.status(401).body(errorBody("Token mancante")));
+                        }
+                        return keycloakClient.introspectToken(extractedToken)
+                                .map(result -> buildValidationResponse(result))
+                                .defaultIfEmpty(ResponseEntity.status(401).body(errorBody("Token non valido")));
+                    });
         }
-
+        
+        // Token found in Authorization header
         return keycloakClient.introspectToken(token)
-                .map(result -> {
-                    Map<String, Object> response = new HashMap<>();
-                    if (!result.active()) {
-                        response.put("valid", false);
-                        response.put("message", "Token non valido o scaduto");
-                        return ResponseEntity.status(401).body(response);
-                    }
-                    response.put("valid", true);
-                    response.put("message", "Token valido");
-                    response.put("username", result.username());
-                    response.put("sub", result.sub());
-                    response.put("exp", result.exp());
-                    return ResponseEntity.ok(response);
-                });
+                .map(result -> buildValidationResponse(result))
+                .defaultIfEmpty(ResponseEntity.status(401).body(errorBody("Token non valido")));
+    }
+
+    private String extractTokenFromForm(String body) {
+        if (body == null || body.isBlank()) {
+            return null;
+        }
+        // Parse simple form-urlencoded: token=value
+        // Do NOT URL-decode the token - it contains base64 characters that
+        // should remain intact. The browser/Invoke-RestMethod already handles
+        // URL encoding, so the raw value from the body is the correct token.
+        for (String pair : body.split("&")) {
+            String[] parts = pair.split("=", 2);
+            if (parts.length == 2 && "token".equals(parts[0])) {
+                return parts[1];
+            }
+        }
+        return null;
+    }
+
+    private ResponseEntity<Map<String, Object>> buildValidationResponse(TokenValidationResult result) {
+        Map<String, Object> response = new HashMap<>();
+        if (!result.active()) {
+            response.put("valid", false);
+            response.put("message", "Token non valido o scaduto");
+            return ResponseEntity.status(401).body(response);
+        }
+        response.put("valid", true);
+        response.put("message", "Token valido");
+        response.put("username", result.username());
+        response.put("sub", result.sub());
+        response.put("exp", result.exp());
+        return ResponseEntity.ok(response);
     }
 
     private ResponseEntity<Map<String, Object>> error(String message) {

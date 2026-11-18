@@ -35,6 +35,7 @@ start "WHODAS Assessment Service" /D "%PROJECT_DIR%whodas-assessment-service" "%
 start "WHODAS Certificate Service" /D "%PROJECT_DIR%whodas-certificate-service" "%JAVA_BIN%" -jar "%PROJECT_DIR%whodas-certificate-service\target\whodas-certificate-service-1.0.0.jar" --server.port=7005
 start "WHODAS Document Service" /D "%PROJECT_DIR%whodas-document-service" "%JAVA_BIN%" -jar "%PROJECT_DIR%whodas-document-service\target\whodas-document-service-1.0.0.jar" --server.port=7006
 start "WHODAS Notification Service" /D "%PROJECT_DIR%whodas-notification-service" /B "%JAVA_BIN%" -jar "%PROJECT_DIR%whodas-notification-service\target\whodas-notification-service-1.0.0.jar" --server.port=7007
+start "WHODAS User Service" /D "%PROJECT_DIR%whodas-user-service" "%JAVA_BIN%" -jar "%PROJECT_DIR%whodas-user-service\target\whodas-user-service-1.0.0.jar" --server.port=7008
 timeout /t 5 /nobreak >nul
 start "WHODAS Gateway" /D "%PROJECT_DIR%whodas-gateway" "%JAVA_BIN%" -jar "%PROJECT_DIR%whodas-gateway\target\whodas-gateway-1.0.0.jar" --server.port=7001
 
@@ -45,4 +46,5 @@ echo Assessment: http://localhost:7004
 echo Certificate: http://localhost:7005
 echo Document: http://localhost:7006
 echo Notification: http://localhost:7007
+echo User: http://localhost:7008
 echo Gateway: http://localhost:7001

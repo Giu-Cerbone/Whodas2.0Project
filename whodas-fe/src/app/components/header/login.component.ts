@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -11,13 +11,22 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit {
   username = '';
   password = '';
   error = '';
   loading = false;
+  registered = false;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private authService: AuthService, private router: Router, private route: ActivatedRoute) {}
+
+  ngOnInit(): void {
+    this.registered = this.route.snapshot.queryParams['registered'] === 'true';
+  }
+
+  goRegister(): void {
+    this.router.navigate(['/register']);
+  }
 
   onLogin(): void {
     this.error = '';
