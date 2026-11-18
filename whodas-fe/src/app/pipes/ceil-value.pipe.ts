@@ -7,6 +7,6 @@ export class CeilValuePipe implements PipeTransform {
       return null;
     }
     const n = Number(value);
-    return Number.isFinite(n) ? Math.ceil(Math.round(n * 1e6) / 1e6) : null;
+    return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
   }
 }
