@@ -1,13 +1,11 @@
 package it.whodas.userservice.service;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import it.whodas.common.exception.WhodasException;
@@ -31,12 +29,14 @@ public class RegistrationService {
     private final RegisteredUserRepository repository;
     private final LdapClient ldapClient;
     private final KeycloakAdminClient keycloakAdminClient;
+    private final PasswordEncoder passwordEncoder;
 
     public RegistrationService(RegisteredUserRepository repository, LdapClient ldapClient,
-                               KeycloakAdminClient keycloakAdminClient) {
+                               KeycloakAdminClient keycloakAdminClient, PasswordEncoder passwordEncoder) {
         this.repository = repository;
         this.ldapClient = ldapClient;
         this.keycloakAdminClient = keycloakAdminClient;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public RegistrationResponse register(RegistrationRequest request) {
@@ -65,7 +65,7 @@ public class RegistrationService {
 
             RegisteredUser entity = RegisteredUser.builder()
                     .username(username)
-                    .passwordHash(sha256Hex(request.getPassword()))
+                    .passwordHash(passwordEncoder.encode(request.getPassword()))
                     .firstName(request.getFirstName())
                     .lastName(request.getLastName())
                     .birthDate(request.getBirthDate())
@@ -114,20 +114,5 @@ public class RegistrationService {
             return CheckResponse.duplicate("Email gia' associata ad una utenza");
         }
         return CheckResponse.available();
-    }
-
-    private String sha256Hex(String password) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hex = new StringBuilder(hash.length * 2);
-            for (byte b : hash) {
-                hex.append(Character.forDigit((b >> 4) & 0xF, 16));
-                hex.append(Character.forDigit(b & 0xF, 16));
-            }
-            return hex.toString();
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("Algoritmo SHA-256 non disponibile", ex);
-        }
     }
 }

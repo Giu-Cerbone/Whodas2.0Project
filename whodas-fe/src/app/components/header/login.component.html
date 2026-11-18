@@ -39,8 +39,11 @@
       </button>
     </form>
 
-    <button type="button" class="btn btn-outline-secondary w-100 mt-2" (click)="goRegister()">
-      Nuova registrazione
-    </button>
+    <div class="d-flex justify-content-between mt-3">
+      <a class="btn btn-link p-0" routerLink="/forgot-password">Password dimenticata?</a>
+      <button type="button" class="btn btn-outline-secondary" (click)="goRegister()">
+        Nuova registrazione
+      </button>
+    </div>
   </div>
 </div>
