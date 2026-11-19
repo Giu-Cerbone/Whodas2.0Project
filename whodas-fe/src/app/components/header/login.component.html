@@ -45,5 +45,13 @@
         Nuova registrazione
       </button>
     </div>
+    
+    <div class="text-center mt-3">
+      <button type="button" class="btn btn-link" (click)="openGuideline()">
+        <i class="fas fa-book me-1"></i> Manuale Utente
+      </button>
+    </div>
   </div>
 </div>
+
+<app-guideline-modal [isOpen]="showGuideline" (closed)="onGuidelineClose()"></app-guideline-modal>

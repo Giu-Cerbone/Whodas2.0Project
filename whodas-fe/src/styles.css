@@ -36,3 +36,12 @@ body {
   background-color: #cfe2ff;
   color: #052c65;
 }
+
+/* Global focus style: very pale blue background on focus */
+input:focus,
+select:focus,
+textarea:focus,
+.form-control:focus,
+.form-select:focus {
+  background-color: #eef4fb !important;
+}

@@ -39,6 +39,11 @@
             <i class="fas fa-users-cog me-1"></i> Utenti
           </a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" (click)="openGuideline(); $event.preventDefault()">
+            <i class="fas fa-book me-1"></i> Manuale
+          </a>
+        </li>
       </ul>
       <div class="d-flex align-items-center">
         <span class="text-white me-3 small text-nowrap flex-shrink-0 user-badge">
@@ -65,3 +70,5 @@
 
 <app-error-modal></app-error-modal>
 <app-alert-modal></app-alert-modal>
+
+<app-guideline-modal [isOpen]="showGuideline" (closed)="onGuidelineClose()"></app-guideline-modal>
