@@ -1,0 +1,1 @@
+Per operare in autonomia puoi utilizzare il comando 'ssh -i SSH_Oracle_Cloud/ssh-key-2026-11-13.key opc@80.225.95.62'
