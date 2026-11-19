@@ -8,8 +8,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 12px;
+  background: url('../../../images/Whodas20_1024.jpg') center/cover no-repeat;
+  padding: 20px;
   position: relative;
   overflow: hidden;
 }
@@ -20,8 +20,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 500px;
-  height: 500px;
+  width: 400px;
+  height: 400px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='bold' font-size='12' fill='rgba(255,255,255,0.06)'%3EWHODAS 2.0%3C/text%3E%3Ctext x='50%25' y='42%25' dominant-baseline='middle' text-anchor='middle' font-family='FontAwesome' font-size='35' fill='rgba(255,255,255,0.08)'%3E%26%23xf0f1%3B%3C/text%3E%3C/svg%3E");
   background-size: contain;
   background-repeat: no-repeat;
@@ -34,10 +34,10 @@
   background: white;
   border-radius: 12px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
-  padding: 28px;
+  padding: 16px;
   width: 100%;
   max-width: 800px;
-  max-height: 90vh;
+  max-height: 80vh;
   overflow-y: auto;
   position: relative;
   z-index: 1;
@@ -46,7 +46,7 @@
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 8px;
 }
 
 .form-group {
@@ -60,20 +60,22 @@
 .form-separator {
   grid-column: span 2;
   border: none;
-  border-top: 2px solid #ccc;
-  margin: 12px 0 20px;
+  border-top: 6px solid #3d4fa0;
+  margin: 8px 0 12px;
 }
 
 .button-group {
   grid-column: span 2;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 6px;
+  gap: 6px;
+  margin-top: 2px;
 }
 
 .button-group .btn {
   width: 100%;
+  padding: 10px;
+  font-size: 14px;
 }
 
 @media (max-width: 768px) {
@@ -91,32 +93,38 @@
 .registration-card h2 {
   text-align: center;
   color: #333;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   font-weight: 600;
+  font-size: 22px;
 }
 
 .subtitle {
   text-align: center;
   color: #666;
-  margin-bottom: 18px;
-  font-size: 13px;
+  margin-bottom: 12px;
+  font-size: 12px;
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
   color: #333;
   font-weight: 500;
-  font-size: 13px;
+  font-size: 12px;
+}
+
+.required {
+  color: #dc3545;
+  margin-left: 2px;
 }
 
 .form-control {
   width: 100%;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border: 1px solid #ddd;
   border-radius: 8px;
-  font-size: 15px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
   box-sizing: border-box;
 }
 
@@ -127,18 +135,20 @@
 }
 
 .form-control.is-invalid {
-  border-color: #dc3545;
+  border: 2px solid #ff1a1a;
+  background-color: #fff0f0;
 }
 
 .form-control.is-invalid:focus {
-  border-color: #dc3545;
-  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15);
+  border-color: #667eea;
+  background-color: #eef4fb;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
 }
 
 .field-error {
-  font-size: 11px;
+  font-size: 10px;
   color: #c00;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .btn {
