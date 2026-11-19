@@ -6,6 +6,7 @@ import { filter, Subscription, first } from 'rxjs';
 import { AlertModalComponent } from './components/alert-modal/alert-modal.component';
 import { ErrorModalComponent } from './components/error-modal/error-modal.component';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
+import { GuidelineModalComponent } from './components/guideline-modal/guideline-modal.component';
 import { ErrorModalService } from './services/error-modal.service';
 import { AuthService } from './services/auth.service';
 import { NotificationService } from './services/notification.service';
@@ -13,13 +14,14 @@ import { NotificationService } from './services/notification.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterModule, ErrorModalComponent, AlertModalComponent, NotificationPanelComponent],
+  imports: [CommonModule, RouterModule, ErrorModalComponent, AlertModalComponent, NotificationPanelComponent, GuidelineModalComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'whodas-fe';
   showNavbar = false;
+  showGuideline = false;
   private userSub!: Subscription;
   private routerSub!: Subscription;
   private popSub!: Subscription;
@@ -104,5 +106,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.notificationService.disconnect();
     this.authService.logout();
     this.router.navigate(['/login']);
+  }
+
+  openGuideline(): void {
+    this.showGuideline = true;
+  }
+
+  onGuidelineClose(): void {
+    this.showGuideline = false;
   }
 }
