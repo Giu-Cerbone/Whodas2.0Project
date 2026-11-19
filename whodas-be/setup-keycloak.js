@@ -713,7 +713,7 @@ async function ensureLdapMappers(adminPath, token, cfg, provider) {
 
   const desired = [
     { name: 'username', ldapAttribute: 'uid', modelAttribute: 'username' },
-    { name: 'first name', ldapAttribute: 'givenName', modelAttribute: 'firstName' },
+    { name: 'first name', ldapAttribute: 'cn', modelAttribute: 'firstName' },
     { name: 'last name', ldapAttribute: 'sn', modelAttribute: 'lastName' },
     { name: 'email', ldapAttribute: 'mail', modelAttribute: 'email' }
   ];
