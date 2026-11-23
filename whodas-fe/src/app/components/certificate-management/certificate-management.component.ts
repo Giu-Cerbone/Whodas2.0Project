@@ -48,6 +48,24 @@ export class CertificateManagementComponent implements OnInit {
   submitted = false;
   isSaving = false;
 
+  // Ricerca paziente nel modal
+  patientSearchFirstName = '';
+  patientSearchLastName = '';
+  patientSearchFiscalCode = '';
+  patientSearchResults: any[] = [];
+  patientResultPage = 1;
+  readonly patientPageSize = 5;
+  get paginatedPatientResults(): any[] {
+    const start = (this.patientResultPage - 1) * this.patientPageSize;
+    return this.patientSearchResults.slice(start, start + this.patientPageSize);
+  }
+  get totalPatientResultPages(): number {
+    return Math.max(1, Math.ceil(this.patientSearchResults.length / this.patientPageSize));
+  }
+  patientPrevPage(): void { if (this.patientResultPage > 1) this.patientResultPage--; }
+  patientNextPage(): void { if (this.patientResultPage < this.totalPatientResultPages) this.patientResultPage++; }
+  isSearchingPatients = false;
+
   constructor(
     private certificateService: CertificateService,
     private errorModalService: ErrorModalService,
@@ -295,6 +313,41 @@ export class CertificateManagementComponent implements OnInit {
     };
     this.submitted = false;
     this.formVisible = true;
+  }
+
+  searchPatients(): void {
+    this.isSearchingPatients = true;
+    this.patientService.getAll().subscribe({
+      next: (patients) => {
+        const fn = this.patientSearchFirstName.trim().toLowerCase();
+        const ln = this.patientSearchLastName.trim().toLowerCase();
+        const fc = this.patientSearchFiscalCode.trim().toLowerCase();
+        this.patientResultPage = 1;
+        this.patientSearchResults = (patients ?? []).filter(p =>
+          (!fn || (p.firstName || '').toLowerCase().includes(fn)) &&
+          (!ln || (p.lastName || '').toLowerCase().includes(ln)) &&
+          (!fc || (p.fiscalCode || '').toLowerCase().includes(fc))
+        );
+        this.isSearchingPatients = false;
+      },
+      error: () => { this.patientSearchResults = []; this.isSearchingPatients = false; }
+    });
+  }
+
+  selectPatient(patient: any): void {
+    this.form.patientId = String(patient.id);
+    this.form.patientName = `${patient.firstName || ''} ${patient.lastName || ''}`.trim();
+    // carica valutazioni del paziente e prende l'ultima
+    this.assessmentService.findByPatientId(String(patient.id)).subscribe({
+      next: (assessments) => {
+        if (assessments && assessments.length) {
+          const last = assessments[assessments.length - 1];
+          this.form.assessmentId = last.id;
+          this.onAssessmentBlur();
+        }
+      },
+      error: () => {}
+    });
   }
 
   cancelForm(): void {
