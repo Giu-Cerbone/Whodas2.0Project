@@ -10,21 +10,24 @@
   <div class="card shadow-sm mb-4">
     <div class="card-body">
       <div class="row g-3 align-items-end">
-        <div class="col-md-4">
+        <div class="col-md-2">
           <label class="form-label small fw-bold">Nome</label>
           <input type="text" class="form-control" placeholder="Cerca per nome..." [(ngModel)]="searchFirstName" (input)="onSearch()">
         </div>
-        <div class="col-md-4">
+        <div class="col-md-2">
           <label class="form-label small fw-bold">Cognome</label>
           <input type="text" class="form-control" placeholder="Cerca per cognome..." [(ngModel)]="searchLastName" (input)="onSearch()">
         </div>
-        <div class="col-md-3">
-          <label class="form-label small fw-bold">Risultati per pagina</label>
+         <div class="col-md-3">
+           <label class="form-label small fw-bold">Codice Fiscale</label>
+           <input type="text" class="form-control" placeholder="Cerca per codice fiscale..." [(ngModel)]="searchFiscalCode" (input)="onSearch()">
+         </div>
+         <div class="col-md-3">
           <select class="form-select" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
             <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
           </select>
         </div>
-        <div class="col-md-1">
+        <div class="col-md-2">
           <button class="btn btn-outline-secondary w-100" type="button" (click)="clearFilters()" title="Pulisci filtri">
             <i class="fas fa-eraser"></i>
           </button>

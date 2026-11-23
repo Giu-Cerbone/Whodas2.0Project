@@ -24,6 +24,7 @@ export class PatientListComponent implements OnInit {
   patients: Patient[] = [];
   searchLastName = '';
   searchFirstName = '';
+  searchFiscalCode = '';
   
   // Sorting
   sortState: SortState = { column: '', direction: '' };
@@ -69,7 +70,9 @@ export class PatientListComponent implements OnInit {
         patient.lastName?.toLowerCase().includes(this.searchLastName.toLowerCase());
       const matchesFirstName = !this.searchFirstName ||
         patient.firstName?.toLowerCase().includes(this.searchFirstName.toLowerCase());
-      return matchesLastName && matchesFirstName;
+      const matchesFiscalCode = !this.searchFiscalCode ||
+        patient.fiscalCode?.toLowerCase().includes(this.searchFiscalCode.toLowerCase());
+      return matchesLastName && matchesFirstName && matchesFiscalCode;
     });
 
     // Apply sorting
@@ -196,6 +199,7 @@ export class PatientListComponent implements OnInit {
   clearFilters(): void {
     this.searchLastName = '';
     this.searchFirstName = '';
+    this.searchFiscalCode = '';
     this.currentPage = 1;
   }
 
