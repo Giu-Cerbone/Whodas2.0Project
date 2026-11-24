@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { CeilValuePipe } from '../../pipes/ceil-value.pipe';
 import { Certificate, CertificateService } from '../../services/certificate.service';
 import { ErrorModalService } from '../../services/error-modal.service';
+import { AlertModalService } from '../../services/alert-modal.service';
 import { PatientService } from '../../services/patient.service';
 import { Assessment, AssessmentService } from '../../services/assessment.service';
 
@@ -69,6 +70,7 @@ export class CertificateManagementComponent implements OnInit {
   constructor(
     private certificateService: CertificateService,
     private errorModalService: ErrorModalService,
+    private alertModalService: AlertModalService,
     private patientService: PatientService,
     private assessmentService: AssessmentService
   ) {}
@@ -278,8 +280,10 @@ export class CertificateManagementComponent implements OnInit {
               }
             }
           },
-          error: () => this.errorModalService.showError('Impossibile caricare i dati della valutazione')
+          error: () => this.alertModalService.showWarning('Valutazione non trovata')
         });
+      } else {
+        this.alertModalService.showWarning('Valutazione non trovata');
       }
     } else {
       this.form.patientId = '';
@@ -295,8 +299,10 @@ export class CertificateManagementComponent implements OnInit {
       if (!isNaN(patientIdNum)) {
         this.patientService.findById(patientIdNum).subscribe({
           next: (patient) => this.form.patientName = `${patient.firstName || ''} ${patient.lastName || ''}`.trim(),
-          error: () => this.errorModalService.showError('Paziente non trovato')
+          error: () => this.alertModalService.showWarning('Paziente non trovato')
         });
+      } else {
+        this.alertModalService.showWarning('Paziente non trovato');
       }
     } else {
       this.form.patientName = '';
