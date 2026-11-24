@@ -38,14 +38,14 @@ services:
       - POSTFIX_INET_PROTOCOLS=ipv4
       - SMTP_ONLY=1
       - POSTFIX_MYNETWORKS=172.0.0.0/8,10.0.0.0/8,192.168.0.0/16
-      - POSTFIX_RELAY_HOST=[smtp-mail.outlook.com]
+      - POSTFIX_RELAY_HOST=[smtp-relay.brevo.com]
       - POSTFIX_RELAY_PORT=587
       - POSTFIX_SMTP_TLS_SECURITY_LEVEL=encrypt
       - POSTFIX_SMTP_SASL_AUTH_ENABLE=yes
       - POSTFIX_SMTP_SASL_PASSWORD_MAPS=hash:/etc/postfix/sasl_passwd
       - POSTFIX_SMTP_SASL_SECURITY_OPTIONS=noanonymous
       - POSTFIX_SMTP_TLS_CA_FILE=/etc/ssl/certs/ca-certificates.crt
-      - SASL_PASSWD=[smtp-mail.outlook.com]:587 giuseppe_cerbone@hotmail.com:GiuCerbone_1234$
+      - SASL_PASSWD=[smtp-relay.brevo.com]:587 c4fd3b001@smtp-brevo.com:xsmtpsib-416f7a7a2346c5fd3b727b94cc25ce15aa05659394436f8671f16b03595e5743-R3newF2aIEyOfbgm
     ports:
       - "25:25"
       - "587:587"

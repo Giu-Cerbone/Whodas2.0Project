@@ -16,3 +16,9 @@ Password
 admin
 Level / Scope
 sub (subtree) per esplorare tutto, o one per solo il primo livello
+
+
+
+
+
+https://app.brevo.com/settings/keys/smtp
