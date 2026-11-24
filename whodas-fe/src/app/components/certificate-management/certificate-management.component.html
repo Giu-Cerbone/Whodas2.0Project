@@ -144,7 +144,7 @@
                 </div>
                 <div class="col-md-3">
                   <label class="form-label small fw-bold">Valutazione *</label>
-                  <input type="text" inputmode="numeric" pattern="[0-9]*" class="form-control no-spinner" name="assessmentId" [(ngModel)]="form.assessmentId" (blur)="onAssessmentBlur()" (keydown)="onlyNumbers($event)"
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" class="form-control fw-bold no-spinner" name="assessmentId" [(ngModel)]="form.assessmentId" (blur)="onAssessmentBlur()" (keydown)="onlyNumbers($event)"
                          [class.is-invalid]="submitted && !form.assessmentId">
                 </div>
 <div class="col-md-3">
