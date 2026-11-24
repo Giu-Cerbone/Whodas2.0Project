@@ -2,6 +2,9 @@ Per operare in autonomia puoi utilizzare il comando 'ssh -i SSH_Oracle_Cloud/ssh
 
 https://github.com/Giu-Cerbone/Whodas20_Cloud_Oracle/tree/Whodas20-V2.0.0
 
+https://github.com/Giu-Cerbone/Whodas20_Cloud_Oracle/tree/Whodas20-V2.0.0_Email
+
+
 Campo JXplorer
 Valore
 Host
