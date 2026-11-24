@@ -49,10 +49,13 @@ services:
     ports:
       - "25:25"
       - "587:587"
+    entrypoint: ["sh", "/entrypoint-relay.sh"]
     volumes:
       - mailserver_data:/var/mail
       - mailserver_logs:/var/log/mail
       - mailserver_config:/etc/dms
+      - ./entrypoint-relay.sh:/entrypoint-relay.sh:ro
+      - ./sasl_passwd:/etc/postfix/sasl_passwd:ro
     cap_add:
       - NET_ADMIN
       - SYS_RESOURCE
