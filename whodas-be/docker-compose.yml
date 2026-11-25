@@ -56,7 +56,7 @@ services:
       - mailserver_logs:/var/log/mail
       - mailserver_config:/etc/dms
       - ./entrypoint-relay.sh:/entrypoint-relay.sh:ro
-      - ./sasl_passwd:/etc/postfix/sasl_passwd:ro
+      - ./sasl_passwd:/etc/postfix/sasl_passwd
     cap_add:
       - NET_ADMIN
       - SYS_RESOURCE
