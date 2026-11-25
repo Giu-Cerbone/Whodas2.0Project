@@ -1,6 +1,7 @@
 package it.whodas.userservice.client;
 
 import java.util.Hashtable;
+import java.util.Optional;
 
 import javax.naming.Context;
 import javax.naming.NamingEnumeration;
@@ -65,6 +66,9 @@ public class LdapClient {
     }
 
     public record LdapUserSpec(String username, String password, String firstName, String lastName, String email) {
+    }
+
+    public record LdapUserAttributes(String firstName, String lastName) {
     }
 
     /**
@@ -206,9 +210,83 @@ public class LdapClient {
     public boolean userExists(String username) {
         DirContext ctx = createContext();
         try {
-            return usernameExistsSilently(ctx, username);
+            return existsWithFilter(ctx, "(uid=" + escapeFilterValue(username) + ")");
         } finally {
             closeQuietly(ctx);
+        }
+    }
+
+    /**
+     * Ritorna true se esiste la entry LDAP con attributo {@code mail=<email>}.
+     */
+    public boolean userExistsByEmail(String email) {
+        DirContext ctx = createContext();
+        try {
+            return existsWithFilter(ctx, "(mail=" + escapeFilterValue(email) + ")");
+        } finally {
+            closeQuietly(ctx);
+        }
+    }
+
+    private boolean existsWithFilter(DirContext ctx, String filter) {
+        try {
+            SearchControls controls = subtreeControls(new String[] { "uid" });
+            NamingEnumeration<SearchResult> results =
+                    ctx.search(props.getUsersDn(), filter, controls);
+            try {
+                return results.hasMore();
+            } finally {
+                results.close();
+            }
+        } catch (Exception | NoClassDefFoundError e) {
+            return false;
+        }
+    }
+
+    /**
+     * Recupera nome e cognome dell'utente LDAP cercato per {@code uid}.
+     */
+    public Optional<LdapUserAttributes> getUserAttributes(String username) {
+        DirContext ctx = createContext();
+        try {
+            return searchAttributes(ctx, "(uid=" + escapeFilterValue(username) + ")");
+        } finally {
+            closeQuietly(ctx);
+        }
+    }
+
+    /**
+     * Recupera nome e cognome dell'utente LDAP cercato per {@code mail}.
+     */
+    public Optional<LdapUserAttributes> getUserAttributesByEmail(String email) {
+        DirContext ctx = createContext();
+        try {
+            return searchAttributes(ctx, "(mail=" + escapeFilterValue(email) + ")");
+        } finally {
+            closeQuietly(ctx);
+        }
+    }
+
+    private Optional<LdapUserAttributes> searchAttributes(DirContext ctx, String filter) {
+        try {
+            SearchControls controls = subtreeControls(new String[] { "uid", "givenName", "sn", "mail" });
+            NamingEnumeration<SearchResult> results =
+                    ctx.search(props.getUsersDn(), filter, controls);
+            try {
+                if (!results.hasMore()) {
+                    return Optional.empty();
+                }
+                Attributes attrs = results.next().getAttributes();
+                Attribute givenName = attrs.get("givenName");
+                Attribute sn = attrs.get("sn");
+                String firstName = givenName != null ? (String) givenName.get() : null;
+                String lastName = sn != null ? (String) sn.get() : null;
+                return Optional.of(new LdapUserAttributes(firstName, lastName));
+            } finally {
+                results.close();
+            }
+        } catch (Exception | NoClassDefFoundError e) {
+            return Optional.empty();
         }
     }
 

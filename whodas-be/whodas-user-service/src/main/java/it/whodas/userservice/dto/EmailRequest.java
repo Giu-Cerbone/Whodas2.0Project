@@ -1,6 +1,5 @@
 package it.whodas.userservice.dto;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
@@ -8,6 +7,5 @@ import lombok.Data;
 public class EmailRequest {
 
     @NotBlank
-    @Email
-    private String email;
+    private String usernameOrEmail;
 }

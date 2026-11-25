@@ -34,6 +34,12 @@ export interface ResetPasswordResponse {
   message: string;
 }
 
+export interface TemporaryPasswordResponse {
+  success: boolean;
+  message: string;
+  temporaryPassword?: string;
+}
+
 export interface UserProfile {
   username: string;
   firstName: string;
@@ -48,6 +54,7 @@ export interface UserProfile {
   email: string;
   status: string;
   registeredAt: string;
+  passwordTemporary: boolean;
 }
 
 export interface ChangePasswordRequest {
@@ -76,7 +83,7 @@ export class UserService {
     return this.http.post<ForgotPasswordResponse>(`${this.baseUrl}/forgot-password`, request);
   }
 
-  sendResetEmail(request: ForgotPasswordRequest): Observable<ForgotPasswordResponse> {
+  sendResetEmail(request: { usernameOrEmail: string }): Observable<ForgotPasswordResponse> {
     return this.http.post<ForgotPasswordResponse>(`${this.baseUrl}/send-reset-email`, request);
   }
 
@@ -90,5 +97,9 @@ export class UserService {
 
   changePassword(request: ChangePasswordRequest): Observable<ResetPasswordResponse> {
     return this.http.post<ResetPasswordResponse>(`${this.baseUrl}/change-password`, request);
+  }
+
+  generateTemporaryPassword(token: string): Observable<TemporaryPasswordResponse> {
+    return this.http.post<TemporaryPasswordResponse>(`${this.baseUrl}/generate-temporary-password`, null, { params: { token } });
   }
 }

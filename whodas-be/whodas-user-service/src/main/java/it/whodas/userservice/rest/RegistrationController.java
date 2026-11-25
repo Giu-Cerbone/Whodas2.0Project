@@ -1,6 +1,7 @@
 package it.whodas.userservice.rest;
 
 import java.util.List;
+import java.util.Optional;
 
 import jakarta.validation.Valid;
 
@@ -17,6 +18,7 @@ import it.whodas.userservice.dto.RegistrationResponse;
 import it.whodas.userservice.dto.ResetPasswordRequest;
 import it.whodas.userservice.dto.ResetPasswordResponse;
 import it.whodas.userservice.dto.UserListItem;
+import it.whodas.userservice.dto.TemporaryPasswordResponse;
 import it.whodas.userservice.dto.UserProfileResponse;
 import it.whodas.userservice.service.PasswordResetService;
 import it.whodas.userservice.service.RegistrationService;
@@ -65,19 +67,32 @@ public class RegistrationController {
 
     @PostMapping("/send-reset-email")
     public ResponseEntity<ForgotPasswordResponse> sendResetEmail(@Valid @RequestBody EmailRequest request) {
+        Optional<RegistrationService.ResetRecipient> recipient = service.resolveResetRecipient(request.getUsernameOrEmail());
+        if (recipient.isEmpty()) {
+            return ResponseEntity.ok(ForgotPasswordResponse.builder()
+                    .success(false)
+                    .message("Username/email non risultano registrati. Verifica i dati inseriti.")
+                    .build());
+        }
+        RegistrationService.ResetRecipient r = recipient.get();
         try {
-            templateEmailService.sendResetPasswordEmail(request.getEmail());
+            templateEmailService.sendResetPasswordEmail(r.email(), r.firstName(), r.lastName());
             return ResponseEntity.ok(ForgotPasswordResponse.builder()
                     .success(true)
-                    .message("Email di reset password inviata a " + request.getEmail())
+                    .message("Email di reset password inviata a " + r.email())
                     .build());
         } catch (Exception e) {
             String detail = e.getMessage() != null ? e.getMessage() : "Errore sconosciuto";
             return ResponseEntity.ok(ForgotPasswordResponse.builder()
                     .success(false)
-                    .message("Errore durante l'invio dell'email a " + request.getEmail() + ": " + detail)
+                    .message("Errore durante l'invio dell'email a " + r.email() + ": " + detail)
                     .build());
         }
+    }
+
+    @PostMapping("/generate-temporary-password")
+    public ResponseEntity<TemporaryPasswordResponse> generateTemporaryPassword(@RequestParam("token") String token) {
+        return ResponseEntity.ok(passwordResetService.generateTemporaryPassword(token));
     }
 
     @GetMapping("/me")

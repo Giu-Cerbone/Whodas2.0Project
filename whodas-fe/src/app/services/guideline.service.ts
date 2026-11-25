@@ -609,7 +609,7 @@ export class GuidelineService {
           
           <h3>Contatto Supporto</h3>
           <ul>
-            <li>Email: <code>support@whodas.local</code></li>
+            <li>Email: <code>whodas_info@yahoo.com</code></li>
             <li>Includi: username, browser, ora, screenshot errore, passi per riprodurre</li>
             <li>Log applicazione: <code>/logs</code> (solo admin)</li>
           </ul>

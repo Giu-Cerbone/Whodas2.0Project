@@ -11,9 +11,10 @@
     <placeholders>
         <placeholder key="RESET_LINK" description="Link per il reset password" required="true"/>
         <placeholder key="EXPIRY_HOURS" description="Ore di validità del link" required="true"/>
-        <placeholder key="USER_NAME" description="Nome utente (opzionale)" required="false" default="Utente"/>
+        <placeholder key="USER_FIRST_NAME" description="Nome utente" required="false" default=""/>
+        <placeholder key="USER_LAST_NAME" description="Cognome utente" required="false" default=""/>
         <placeholder key="APP_NAME" description="Nome applicazione" required="false" default="WHODAS 2.0"/>
-        <placeholder key="SUPPORT_EMAIL" description="Email supporto" required="false" default="support@whodas.local"/>
+        <placeholder key="SUPPORT_EMAIL" description="Email supporto" required="false" default="whodas_info@yahoo.com"/>
         <placeholder key="YEAR" description="Anno corrente" required="false" default="2026"/>
     </placeholders>
 
@@ -103,7 +104,7 @@
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                                 <tr>
                                     <td style="padding-bottom: 24px;">
-                                        <p style="margin: 0 0 8px 0; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 500; color: #1f2937;">Gentile ${USER_NAME},</p>
+                                        <p style="margin: 0 0 8px 0; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 500; color: #1f2937;">Gentile : &nbsp;<strong>${USER_FIRST_NAME}&nbsp;${USER_LAST_NAME}</strong>,</p>
                                         <p style="margin: 0; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 400; color: #4b5563; line-height: 1.6;">Hai richiesto il reset della password per il tuo account <strong style="color: #1f2937;">${APP_NAME}</strong>.</p>
                                     </td>
                                 </tr>
@@ -219,6 +220,11 @@
                                     </td>
                                 </tr>
                                 <tr>
+                                    <td align="center" style="padding-bottom: 12px;">
+                                        <p style="margin: 0; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 400; color: #6b7280;">Ideatore e Sviluppo : Giuseppe Cerbone - Contatta via email:&nbsp; <a href="mailto:giuseppe_cerbone@hotmail.com?subject=Richiesta%20Informazioni%20Whodas%202.0"><strong>giuseppe_cerbone@hotmail.com</strong></a></p>
+                                    </td>
+                                </tr>
+                                <tr>
                                     <td align="center" style="padding-bottom: 20px;">
                                         <p style="margin: 0; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 400; color: #9ca3af;">© ${YEAR} ${APP_NAME}. Tutti i diritti riservati.</p>
                                     </td>
@@ -266,7 +272,7 @@
     <text-body><![CDATA[
 ${APP_NAME} - Reset Password
 
-Gentile ${USER_NAME},
+Gentile ${USER_FIRST_NAME} ${USER_LAST_NAME},
 
 Hai richiesto il reset della password per il tuo account ${APP_NAME}.
 

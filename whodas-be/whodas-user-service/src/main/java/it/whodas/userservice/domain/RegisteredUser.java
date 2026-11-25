@@ -77,4 +77,7 @@ public class RegisteredUser {
 
     @Column(name = "modified_at")
     private LocalDateTime modifiedAt;
+
+    @Column(name = "password_temporary", nullable = false)
+    private Boolean passwordTemporary = false;
 }

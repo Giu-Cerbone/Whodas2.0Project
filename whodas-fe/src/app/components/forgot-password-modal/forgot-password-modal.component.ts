@@ -25,7 +25,7 @@ export class ForgotPasswordModalComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.emailForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]]
+      email: ['', Validators.required]
     });
   }
 
@@ -57,7 +57,7 @@ export class ForgotPasswordModalComponent implements OnInit, OnChanges {
   confirmSend(): void {
     this.showConfirm = false;
     this.loading = true;
-    this.userService.sendResetEmail({ email: this.f['email'].value }).subscribe({
+    this.userService.sendResetEmail({ usernameOrEmail: this.f['email'].value }).subscribe({
       next: (res) => {
         this.loading = false;
         this.resultSuccess = res.success;

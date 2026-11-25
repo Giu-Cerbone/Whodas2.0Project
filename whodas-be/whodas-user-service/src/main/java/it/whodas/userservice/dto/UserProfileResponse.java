@@ -29,4 +29,5 @@ public class UserProfileResponse {
     private String email;
     private String status;
     private LocalDateTime registeredAt;
+    private Boolean passwordTemporary = false;
 }

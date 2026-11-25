@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import it.whodas.common.exception.WhodasException;
 import it.whodas.userservice.client.KeycloakAdminClient;
 import it.whodas.userservice.client.LdapClient;
+import it.whodas.userservice.client.LdapClient.LdapUserAttributes;
 import it.whodas.userservice.client.LdapClient.LdapUserSpec;
 import it.whodas.userservice.domain.RegisteredUser;
 import it.whodas.userservice.dto.ChangePasswordRequest;
@@ -121,6 +122,51 @@ public class RegistrationService {
     }
 
     /**
+     * Risolve l'indirizzo email di destinatario per una richiesta di reset password
+     * partendo da un username o da un'email inseriti dall'utente.
+     *
+     * <p>L'utenza deve risultare presente su LDAP (o nel DB locale) prima di
+     * procedere con l'invio dell'email.
+     *
+     * @return l'email di destinatario se l'utente esiste e ha un'email associata,
+     *         {@link Optional#empty()} altrimenti
+     */
+    public Optional<ResetRecipient> resolveResetRecipient(String usernameOrEmail) {
+        String value = (usernameOrEmail == null) ? "" : usernameOrEmail.trim();
+        if (value.isEmpty()) {
+            return Optional.empty();
+        }
+
+        if (value.contains("@")) {
+            // L'utente ha inserito un'email.
+            if (repository.existsByEmail(value)) {
+                return repository.findByEmail(value)
+                        .map(u -> new ResetRecipient(u.getEmail(),
+                                u.getFirstName(), u.getLastName()));
+            }
+            // Fallback: l'utente esiste solo su LDAP con quell'email.
+            return ldapClient.getUserAttributesByEmail(value)
+                    .map(attr -> new ResetRecipient(value,
+                            attr.firstName() != null ? attr.firstName() : "",
+                            attr.lastName() != null ? attr.lastName() : ""));
+        }
+
+        // L'utente ha inserito uno username.
+        if (repository.existsByUsername(value)) {
+            return repository.findByUsername(value)
+                    .map(u -> new ResetRecipient(u.getEmail(),
+                            u.getFirstName(), u.getLastName()));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Destinatario di una richiesta di reset password.
+     */
+    public record ResetRecipient(String email, String firstName, String lastName) {
+    }
+
+    /**
      * Profilo completo dell'utente (tutti i campi anagrafici, senza password).
      */
     public UserProfileResponse getProfile(String username) {
@@ -140,6 +186,7 @@ public class RegistrationService {
                 .email(user.getEmail())
                 .status(user.getStatus())
                 .registeredAt(user.getRegisteredAt())
+                .passwordTemporary(user.getPasswordTemporary())
                 .build();
     }
 

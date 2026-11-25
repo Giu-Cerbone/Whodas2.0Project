@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { UserService } from '../../services/user.service';
 import { GuidelineModalComponent } from '../guideline-modal/guideline-modal.component';
 import { ForgotPasswordModalComponent } from '../forgot-password-modal/forgot-password-modal.component';
 
@@ -23,11 +24,19 @@ export class HeaderComponent implements OnInit {
   showForgotPassword = false;
   showErrorModal = false;
   errorMessage = '';
+  showChangePassword = false;
+  changePasswordLoading = false;
+  newPassword = '';
+  confirmNewPassword = '';
+  changePasswordError = '';
 
   constructor(private authService: AuthService, private router: Router, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
     this.registered = this.route.snapshot.queryParams['registered'] === 'true';
+    if (this.route.snapshot.queryParams['temp'] === 'true') {
+      this.showChangePassword = true;
+    }
   }
 
   goRegister(): void {
