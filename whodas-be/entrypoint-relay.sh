@@ -1,5 +1,6 @@
 #!/bin/sh
 # Configurazione permanente del relay Brevo per docker-mailserver
+cp /tmp/sasl_passwd /etc/postfix/sasl_passwd
 postconf -e "relayhost = [smtp-relay.brevo.com]:587"
 postconf -e "smtp_sasl_auth_enable = yes"
 postconf -e "smtp_sasl_password_maps = hash:/etc/postfix/sasl_passwd"
