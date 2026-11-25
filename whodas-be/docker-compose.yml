@@ -37,6 +37,7 @@ services:
       - OVERRIDE_HOSTNAME=mail.whodas.local
       - POSTFIX_INET_PROTOCOLS=ipv4
       - SMTP_ONLY=1
+      - PERMIT_DOCKER=network
       - POSTFIX_MYNETWORKS=172.0.0.0/8,10.0.0.0/8,192.168.0.0/16
       - POSTFIX_RELAY_HOST=[smtp-relay.brevo.com]
       - POSTFIX_RELAY_PORT=587

@@ -40,7 +40,7 @@
     </form>
 
     <div class="d-flex justify-content-between mt-3">
-      <a class="btn btn-link p-0" routerLink="/forgot-password">Password dimenticata?</a>
+      <button type="button" class="btn btn-link p-0" (click)="openForgotPassword()">Password dimenticata?</button>
       <button type="button" class="btn btn-outline-secondary" (click)="goRegister()">
         Nuova registrazione
       </button>
@@ -55,6 +55,8 @@
 </div>
 
 <app-guideline-modal [isOpen]="showGuideline" (closed)="onGuidelineClose()"></app-guideline-modal>
+
+<app-forgot-password-modal [isOpen]="showForgotPassword" (closed)="onForgotPasswordClose()"></app-forgot-password-modal>
 
 <div class="modal-backdrop fade show" *ngIf="showErrorModal" (click)="closeErrorModal()"></div>
 <div class="modal d-block login-error-modal" *ngIf="showErrorModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="loginErrorLabel">

@@ -76,6 +76,10 @@ export class UserService {
     return this.http.post<ForgotPasswordResponse>(`${this.baseUrl}/forgot-password`, request);
   }
 
+  sendResetEmail(request: ForgotPasswordRequest): Observable<ForgotPasswordResponse> {
+    return this.http.post<ForgotPasswordResponse>(`${this.baseUrl}/send-reset-email`, request);
+  }
+
   resetPassword(request: ResetPasswordRequest): Observable<ResetPasswordResponse> {
     return this.http.post<ResetPasswordResponse>(`${this.baseUrl}/reset-password`, request);
   }

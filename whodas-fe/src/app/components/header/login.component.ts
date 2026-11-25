@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { GuidelineModalComponent } from '../guideline-modal/guideline-modal.component';
+import { ForgotPasswordModalComponent } from '../forgot-password-modal/forgot-password-modal.component';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, FormsModule, GuidelineModalComponent],
+  imports: [CommonModule, FormsModule, GuidelineModalComponent, ForgotPasswordModalComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
@@ -19,6 +20,7 @@ export class HeaderComponent implements OnInit {
   loading = false;
   registered = false;
   showGuideline = false;
+  showForgotPassword = false;
   showErrorModal = false;
   errorMessage = '';
 
@@ -38,6 +40,14 @@ export class HeaderComponent implements OnInit {
 
   onGuidelineClose(): void {
     this.showGuideline = false;
+  }
+
+  openForgotPassword(): void {
+    this.showForgotPassword = true;
+  }
+
+  onForgotPasswordClose(): void {
+    this.showForgotPassword = false;
   }
 
   onLogin(): void {
