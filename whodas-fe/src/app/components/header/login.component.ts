@@ -19,6 +19,8 @@ export class HeaderComponent implements OnInit {
   loading = false;
   registered = false;
   showGuideline = false;
+  showErrorModal = false;
+  errorMessage = '';
 
   constructor(private authService: AuthService, private router: Router, private route: ActivatedRoute) {}
 
@@ -49,8 +51,23 @@ export class HeaderComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.error = err.error?.message || 'Credenziali non valide';
+        const isCredentialsError =
+          err.status === 401 ||
+          err.error?.error === 'invalid_grant' ||
+          (typeof err.error?.error_description === 'string' &&
+            err.error.error_description.toLowerCase().includes('invalid user credentials'));
+        if (isCredentialsError) {
+          this.error = '';
+          this.errorMessage = 'Username o password non corretti. Verifica le credenziali e riprova.';
+          this.showErrorModal = true;
+        } else {
+          this.error = err.error?.message || 'Errore durante l\'accesso';
+        }
       }
     });
+  }
+
+  closeErrorModal(): void {
+    this.showErrorModal = false;
   }
 }

@@ -79,3 +79,14 @@ footer.login-page {
   margin-left: 0;
   margin-top: 0;
 }
+
+/* ---------- Badge utente cliccabile ---------- */
+.user-badge {
+  cursor: pointer;
+  user-select: none;
+}
+
+.user-badge:hover {
+  color: #fff !important;
+  text-decoration: underline;
+}

@@ -34,6 +34,28 @@ export interface ResetPasswordResponse {
   message: string;
 }
 
+export interface UserProfile {
+  username: string;
+  firstName: string;
+  lastName: string;
+  birthDate: string | null;
+  fiscalCode: string;
+  address: string | null;
+  postalCode: string | null;
+  comune: string | null;
+  city: string | null;
+  phone: string | null;
+  email: string;
+  status: string;
+  registeredAt: string;
+}
+
+export interface ChangePasswordRequest {
+  username: string;
+  currentPassword: string;
+  newPassword: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -56,5 +78,13 @@ export class UserService {
 
   resetPassword(request: ResetPasswordRequest): Observable<ResetPasswordResponse> {
     return this.http.post<ResetPasswordResponse>(`${this.baseUrl}/reset-password`, request);
+  }
+
+  getProfile(username: string): Observable<UserProfile> {
+    return this.http.get<UserProfile>(`${this.baseUrl}/me`, { params: { username } });
+  }
+
+  changePassword(request: ChangePasswordRequest): Observable<ResetPasswordResponse> {
+    return this.http.post<ResetPasswordResponse>(`${this.baseUrl}/change-password`, request);
   }
 }

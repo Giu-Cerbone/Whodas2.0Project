@@ -1,5 +1,5 @@
 <div class="notification-wrapper">
-  <button type="button" class="btn btn-outline-light btn-sm position-relative" (click)="togglePanel()">
+  <button type="button" class="btn btn-outline-light btn-sm position-relative" (click)="togglePanel()" title="Vedi Notifiche">
     <i class="fas fa-bell me-1"></i>
     <span *ngIf="unreadCount > 0" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
       {{ unreadCount > 99 ? '99+' : unreadCount }}

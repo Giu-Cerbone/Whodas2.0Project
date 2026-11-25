@@ -172,6 +172,46 @@ public class LdapClient {
         }
     }
 
+    /**
+     * Verifica la password attuale dell'utente eseguendo un bind LDAP come
+     * {@code uid=<username>,...} con la password fornita.
+     *
+     * @return true se il bind ha successo (password corretta), false altrimenti
+     */
+    public boolean verifyPassword(String username, String password) {
+        Hashtable<String, String> env = new Hashtable<>();
+        env.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.ldap.LdapCtxFactory");
+        env.put(Context.PROVIDER_URL, props.getUrl());
+        env.put(Context.SECURITY_AUTHENTICATION, "simple");
+        env.put(Context.SECURITY_PRINCIPAL, props.userDn(username));
+        env.put(Context.SECURITY_CREDENTIALS, password);
+        env.put("java.naming.timeout", String.valueOf(LDAP_TIMEOUT_MILLIS));
+        DirContext ctx = null;
+        try {
+            ctx = new InitialDirContext(env);
+            return true;
+        } catch (NamingException | NoClassDefFoundError e) {
+            log.debug("Verifica password LDAP fallita per username '{}': {}", username, e.toString());
+            return false;
+        } finally {
+            if (ctx != null) {
+                closeQuietly(ctx);
+            }
+        }
+    }
+
+    /**
+     * Ritorna true se esiste la entry LDAP {@code uid=<username>}.
+     */
+    public boolean userExists(String username) {
+        DirContext ctx = createContext();
+        try {
+            return usernameExistsSilently(ctx, username);
+        } finally {
+            closeQuietly(ctx);
+        }
+    }
+
     private DirContext createContext() {
         Hashtable<String, String> env = new Hashtable<>();
         env.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.ldap.LdapCtxFactory");

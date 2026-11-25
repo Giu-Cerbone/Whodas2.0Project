@@ -7,6 +7,7 @@ import { AlertModalComponent } from './components/alert-modal/alert-modal.compon
 import { ErrorModalComponent } from './components/error-modal/error-modal.component';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
 import { GuidelineModalComponent } from './components/guideline-modal/guideline-modal.component';
+import { UserProfileModalComponent } from './components/user-profile-modal/user-profile-modal.component';
 import { ErrorModalService } from './services/error-modal.service';
 import { AuthService } from './services/auth.service';
 import { NotificationService } from './services/notification.service';
@@ -14,7 +15,7 @@ import { NotificationService } from './services/notification.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterModule, ErrorModalComponent, AlertModalComponent, NotificationPanelComponent, GuidelineModalComponent],
+  imports: [CommonModule, RouterModule, ErrorModalComponent, AlertModalComponent, NotificationPanelComponent, GuidelineModalComponent, UserProfileModalComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
@@ -22,6 +23,7 @@ export class AppComponent implements OnInit, OnDestroy {
   title = 'whodas-fe';
   showNavbar = false;
   showGuideline = false;
+  showUserProfile = false;
   private userSub!: Subscription;
   private routerSub!: Subscription;
   private popSub!: Subscription;
@@ -119,5 +121,13 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onGuidelineClose(): void {
     this.showGuideline = false;
+  }
+
+  openUserProfile(): void {
+    this.showUserProfile = true;
+  }
+
+  onUserProfileClose(): void {
+    this.showUserProfile = false;
   }
 }

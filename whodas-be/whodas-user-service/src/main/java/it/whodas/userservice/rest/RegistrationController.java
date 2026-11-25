@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import it.whodas.userservice.dto.CheckResponse;
+import it.whodas.userservice.dto.ChangePasswordRequest;
 import it.whodas.userservice.dto.ForgotPasswordRequest;
 import it.whodas.userservice.dto.ForgotPasswordResponse;
 import it.whodas.userservice.dto.RegistrationRequest;
@@ -15,6 +16,7 @@ import it.whodas.userservice.dto.RegistrationResponse;
 import it.whodas.userservice.dto.ResetPasswordRequest;
 import it.whodas.userservice.dto.ResetPasswordResponse;
 import it.whodas.userservice.dto.UserListItem;
+import it.whodas.userservice.dto.UserProfileResponse;
 import it.whodas.userservice.service.PasswordResetService;
 import it.whodas.userservice.service.RegistrationService;
 
@@ -49,6 +51,16 @@ public class RegistrationController {
     @PostMapping("/reset-password")
     public ResponseEntity<ResetPasswordResponse> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         return ResponseEntity.ok(passwordResetService.resetPassword(request));
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<ResetPasswordResponse> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        return ResponseEntity.ok(service.changePassword(request));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileResponse> me(@RequestParam("username") String username) {
+        return ResponseEntity.ok(service.getProfile(username));
     }
 
     @GetMapping("/check/cf")

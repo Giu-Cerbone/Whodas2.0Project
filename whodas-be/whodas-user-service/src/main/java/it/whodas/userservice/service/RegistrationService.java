@@ -2,6 +2,7 @@ package it.whodas.userservice.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,10 +14,13 @@ import it.whodas.userservice.client.KeycloakAdminClient;
 import it.whodas.userservice.client.LdapClient;
 import it.whodas.userservice.client.LdapClient.LdapUserSpec;
 import it.whodas.userservice.domain.RegisteredUser;
+import it.whodas.userservice.dto.ChangePasswordRequest;
 import it.whodas.userservice.dto.CheckResponse;
 import it.whodas.userservice.dto.RegistrationRequest;
 import it.whodas.userservice.dto.RegistrationResponse;
+import it.whodas.userservice.dto.ResetPasswordResponse;
 import it.whodas.userservice.dto.UserListItem;
+import it.whodas.userservice.dto.UserProfileResponse;
 import it.whodas.userservice.repository.RegisteredUserRepository;
 
 @Service
@@ -114,5 +118,116 @@ public class RegistrationService {
             return CheckResponse.duplicate("Email gia' associata ad una utenza");
         }
         return CheckResponse.available();
+    }
+
+    /**
+     * Profilo completo dell'utente (tutti i campi anagrafici, senza password).
+     */
+    public UserProfileResponse getProfile(String username) {
+        RegisteredUser user = repository.findByUsername(username)
+                .orElseThrow(() -> new WhodasException("Utente non trovato", "USER_NOT_FOUND"));
+        return UserProfileResponse.builder()
+                .username(user.getUsername())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .birthDate(user.getBirthDate())
+                .fiscalCode(user.getFiscalCode())
+                .address(user.getAddress())
+                .postalCode(user.getPostalCode())
+                .comune(user.getComune())
+                .city(user.getCity())
+                .phone(user.getPhone())
+                .email(user.getEmail())
+                .status(user.getStatus())
+                .registeredAt(user.getRegisteredAt())
+                .build();
+    }
+
+    /**
+     * Cambio password dell'utente loggato: verifica la password attuale via bind
+     * LDAP, valida la nuova password secondo lo standard di sicurezza e la
+     * aggiorna in LDAP (e nel DB locale se presente).
+     */
+    public ResetPasswordResponse changePassword(ChangePasswordRequest request) {
+        String username = request.getUsername();
+
+        // 1. Verifica la password attuale tramite Keycloak (fonte di autenticazione
+        //    reale: copre sia gli utenti LDAP sia gli utenti seed del realm).
+        if (!keycloakAdminClient.verifyUserPassword(username, request.getCurrentPassword())) {
+            return ResetPasswordResponse.builder()
+                    .success(false)
+                    .message("Password attuale non corretta")
+                    .build();
+        }
+
+        String newPassword = request.getNewPassword();
+        if (newPassword.equals(request.getCurrentPassword())) {
+            return ResetPasswordResponse.builder()
+                    .success(false)
+                    .message("La nuova password deve essere diversa dalla password attuale")
+                    .build();
+        }
+        if (!isPasswordStrong(newPassword)) {
+            return ResetPasswordResponse.builder()
+                    .success(false)
+                    .message("La nuova password non rispetta i requisiti di sicurezza "
+                            + "(minimo 10 caratteri, numeri, maiuscole, minuscole e caratteri speciali)")
+                    .build();
+        }
+
+        // 2. Aggiorna la password.
+        //    - Utente LDAP (registrato): aggiornamento diretto in LDAP (il provider
+        //      LDAP di Keycloak e' in sola lettura, quindi l'Admin API Keycloak
+        //      restituirebbe HTTP 400).
+        //    - Utente nativo Keycloak (seed del realm): aggiornamento via Admin API.
+        if (ldapClient.userExists(username)) {
+            ldapClient.updatePassword(username, newPassword);
+        } else {
+            String keycloakUserId = keycloakAdminClient.findUserIdByUserName(username);
+            if (keycloakUserId == null) {
+                return ResetPasswordResponse.builder()
+                        .success(false)
+                        .message("Utente non trovato")
+                        .build();
+            }
+            keycloakAdminClient.updatePassword(keycloakUserId, newPassword);
+        }
+
+        // 3. Allinea il DB locale se l'utente e' presente.
+        Optional<RegisteredUser> userOpt = repository.findByUsername(username);
+        if (userOpt.isPresent()) {
+            RegisteredUser user = userOpt.get();
+            user.setPasswordHash(passwordEncoder.encode(newPassword));
+            user.setModifiedAt(LocalDateTime.now());
+            repository.save(user);
+        }
+
+        log.info("Password cambiata per utente '{}'", username);
+        return ResetPasswordResponse.builder()
+                .success(true)
+                .message("Password aggiornata con successo")
+                .build();
+    }
+
+    private boolean isPasswordStrong(String password) {
+        if (password == null || password.length() < 10) {
+            return false;
+        }
+        boolean digit = false;
+        boolean lower = false;
+        boolean upper = false;
+        boolean special = false;
+        for (char c : password.toCharArray()) {
+            if (Character.isDigit(c)) {
+                digit = true;
+            } else if (Character.isLowerCase(c)) {
+                lower = true;
+            } else if (Character.isUpperCase(c)) {
+                upper = true;
+            } else {
+                special = true;
+            }
+        }
+        return digit && lower && upper && special;
     }
 }
