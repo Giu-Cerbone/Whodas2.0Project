@@ -21,6 +21,7 @@ import it.whodas.userservice.dto.UserListItem;
 import it.whodas.userservice.dto.TemporaryPasswordResponse;
 import it.whodas.userservice.dto.UserProfileResponse;
 import it.whodas.userservice.service.PasswordResetService;
+import it.whodas.userservice.client.LdapClient;
 import it.whodas.userservice.service.RegistrationService;
 import it.whodas.userservice.service.TemplateEmailService;
 
@@ -32,11 +33,14 @@ public class RegistrationController {
     private final PasswordResetService passwordResetService;
     private final TemplateEmailService templateEmailService;
 
+    private final LdapClient ldapClient;
+
     public RegistrationController(RegistrationService service, PasswordResetService passwordResetService,
-            TemplateEmailService templateEmailService) {
+            TemplateEmailService templateEmailService, LdapClient ldapClient) {
         this.service = service;
         this.passwordResetService = passwordResetService;
         this.templateEmailService = templateEmailService;
+        this.ldapClient = ldapClient;
     }
 
     @GetMapping
@@ -67,6 +71,14 @@ public class RegistrationController {
 
     @PostMapping("/send-reset-email")
     public ResponseEntity<ForgotPasswordResponse> sendResetEmail(@Valid @RequestBody EmailRequest request) {
+        String value = request.getUsernameOrEmail() == null ? "" : request.getUsernameOrEmail().trim().toLowerCase();
+        if (value.equals("whodas_user") || value.equals("whodas_user@example.com") || value.equals("whodas_user@prava.lin")) {
+            return ResponseEntity.ok(ForgotPasswordResponse.builder()
+                    .success(false)
+                    .message("Per l'utenza di sistema o utenza speciale non è possibile reimpostare la password.")
+                    .build());
+        }
+
         Optional<RegistrationService.ResetRecipient> recipient = service.resolveResetRecipient(request.getUsernameOrEmail());
         if (recipient.isEmpty()) {
             return ResponseEntity.ok(ForgotPasswordResponse.builder()

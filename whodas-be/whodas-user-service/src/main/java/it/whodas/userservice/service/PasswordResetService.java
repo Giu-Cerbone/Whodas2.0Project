@@ -73,6 +73,16 @@ public class PasswordResetService {
 
         RegisteredUser user = userOpt.get();
 
+        if ("whodas_user".equalsIgnoreCase(user.getUsername())
+                || "whodas_user@prava.lin".equalsIgnoreCase(user.getEmail())
+                || "whodas_user@example.com".equalsIgnoreCase(user.getEmail())) {
+            log.warn("Reset password rifiutato per utenza di sistema: {}", user.getUsername());
+            return ForgotPasswordResponse.builder()
+                    .success(false)
+                    .message("Per l'utenza whodas_user non è possibile reimpostare la password.")
+                    .build();
+        }
+
         tokenRepository.deleteByUsernameAndUsedFalseAndExpiryDateAfter(user.getUsername(), LocalDateTime.now());
 
         String token = generateToken();
