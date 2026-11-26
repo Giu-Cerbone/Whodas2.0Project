@@ -142,28 +142,35 @@ public class RegistrationService {
             if (repository.existsByEmail(value)) {
                 return repository.findByEmail(value)
                         .map(u -> new ResetRecipient(u.getEmail(),
-                                u.getFirstName(), u.getLastName()));
+                                u.getFirstName(), u.getLastName(), u.getUsername()));
             }
             // Fallback: l'utente esiste solo su LDAP con quell'email.
             return ldapClient.getUserAttributesByEmail(value)
                     .map(attr -> new ResetRecipient(value,
                             attr.firstName() != null ? attr.firstName() : "",
-                            attr.lastName() != null ? attr.lastName() : ""));
+                            attr.lastName() != null ? attr.lastName() : "",
+                            attr.uid() != null ? attr.uid() : value));
         }
 
         // L'utente ha inserito uno username.
         if (repository.existsByUsername(value)) {
             return repository.findByUsername(value)
                     .map(u -> new ResetRecipient(u.getEmail(),
-                            u.getFirstName(), u.getLastName()));
+                            u.getFirstName(), u.getLastName(), u.getUsername()));
         }
-        return Optional.empty();
+        // Fallback: l'utente esiste su LDAP con quello username.
+        return ldapClient.getUserAttributes(value)
+                .map(attr -> new ResetRecipient(
+                        value.contains("@") ? value : (attr.uid() != null ? attr.uid() + "@whodas.local" : value),
+                        attr.firstName() != null ? attr.firstName() : "",
+                        attr.lastName() != null ? attr.lastName() : "",
+                        attr.uid() != null ? attr.uid() : value));
     }
 
     /**
      * Destinatario di una richiesta di reset password.
      */
-    public record ResetRecipient(String email, String firstName, String lastName) {
+    public record ResetRecipient(String email, String firstName, String lastName, String username) {
     }
 
     /**
@@ -245,6 +252,7 @@ public class RegistrationService {
         if (userOpt.isPresent()) {
             RegisteredUser user = userOpt.get();
             user.setPasswordHash(passwordEncoder.encode(newPassword));
+            user.setPasswordTemporary(false);
             user.setModifiedAt(LocalDateTime.now());
             repository.save(user);
         }

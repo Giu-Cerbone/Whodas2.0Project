@@ -13,6 +13,7 @@ import { UserService } from '../../services/user.service';
 })
 export class ResetPasswordComponent implements OnInit {
   token = '';
+  username = '';
   loading = false;
   showConfirm = false;
   showResult = false;
@@ -28,33 +29,35 @@ export class ResetPasswordComponent implements OnInit {
       this.resultSuccess = false;
       this.resultMessage = 'Token di reset non valido.';
       this.showResult = true;
+    } else {
+      this.userService.resolveResetUsername(this.token).subscribe({
+        next: (u) => { this.username = u || ''; },
+        error: () => { this.username = ''; }
+      });
+      this.loading = true;
+      this.userService.generateTemporaryPassword(this.token).subscribe({
+        next: (res) => {
+          this.loading = false;
+          if (res.success && res.temporaryPassword) {
+            this.tempPassword = res.temporaryPassword;
+          } else {
+            this.resultSuccess = false;
+            this.resultMessage = res.message || 'Errore durante la generazione della password temporanea.';
+            this.showResult = true;
+          }
+        },
+        error: (err) => {
+          this.loading = false;
+          this.resultSuccess = false;
+          this.resultMessage = err.error?.message || 'Errore durante la generazione della password temporanea.';
+          this.showResult = true;
+        }
+      });
     }
   }
 
   onConfirm(): void {
-    this.showConfirm = false;
-    this.loading = true;
-    this.userService.generateTemporaryPassword(this.token).subscribe({
-      next: (res) => {
-        this.loading = false;
-        if (res.success && res.temporaryPassword) {
-          this.tempPassword = res.temporaryPassword;
-          this.resultSuccess = true;
-          this.resultMessage = 'Password temporanea generata. Copiala prima di chiudere.';
-          this.showResult = true;
-        } else {
-          this.resultSuccess = false;
-          this.resultMessage = res.message || 'Errore durante la generazione della password temporanea.';
-          this.showResult = true;
-        }
-      },
-      error: (err) => {
-        this.loading = false;
-        this.resultSuccess = false;
-        this.resultMessage = err.error?.message || 'Errore durante la generazione della password temporanea.';
-        this.showResult = true;
-      }
-    });
+    this.router.navigate(['/login'], { queryParams: { temp: 'true' } });
   }
 
   cancelConfirm(): void {

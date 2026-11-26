@@ -6,11 +6,12 @@ import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
 import { GuidelineModalComponent } from '../guideline-modal/guideline-modal.component';
 import { ForgotPasswordModalComponent } from '../forgot-password-modal/forgot-password-modal.component';
+import { UserProfileModalComponent } from '../user-profile-modal/user-profile-modal.component';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, FormsModule, GuidelineModalComponent, ForgotPasswordModalComponent],
+  imports: [CommonModule, FormsModule, GuidelineModalComponent, ForgotPasswordModalComponent, UserProfileModalComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
@@ -24,19 +25,16 @@ export class HeaderComponent implements OnInit {
   showForgotPassword = false;
   showErrorModal = false;
   errorMessage = '';
-  showChangePassword = false;
+  showUserProfile = false;
   changePasswordLoading = false;
   newPassword = '';
   confirmNewPassword = '';
   changePasswordError = '';
 
-  constructor(private authService: AuthService, private router: Router, private route: ActivatedRoute) {}
+  constructor(public authService: AuthService, public userService: UserService, private router: Router, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
     this.registered = this.route.snapshot.queryParams['registered'] === 'true';
-    if (this.route.snapshot.queryParams['temp'] === 'true') {
-      this.showChangePassword = true;
-    }
   }
 
   goRegister(): void {
@@ -66,7 +64,17 @@ export class HeaderComponent implements OnInit {
     this.authService.login(this.username, this.password).subscribe({
       next: () => {
         this.loading = false;
-        this.router.navigate(['/dashboard'], { replaceUrl: true });
+        const username = this.username;
+        this.userService.getProfile(username).subscribe({
+          next: (p) => {
+            if (p.passwordTemporary) {
+              this.showUserProfile = true;
+            } else {
+              this.router.navigate(['/dashboard'], { replaceUrl: true });
+            }
+          },
+          error: () => this.router.navigate(['/dashboard'], { replaceUrl: true })
+        });
       },
       error: (err) => {
         this.loading = false;

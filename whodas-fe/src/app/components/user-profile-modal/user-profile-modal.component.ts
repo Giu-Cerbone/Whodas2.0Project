@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthService, AuthUser } from '../../services/auth.service';
 import { UserProfile, UserService } from '../../services/user.service';
 
@@ -32,7 +33,8 @@ export class UserProfileModalComponent implements OnInit, OnChanges {
   constructor(
     private fb: FormBuilder,
     private userService: UserService,
-    private authService: AuthService
+    private authService: AuthService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -171,6 +173,8 @@ export class UserProfileModalComponent implements OnInit, OnChanges {
         if (res.success) {
           this.changeExpanded = false;
           this.changeForm.reset();
+          this.close();
+          this.router.navigate(['/login'], { replaceUrl: true });
         }
         this.showResultModal = true;
       },

@@ -68,7 +68,7 @@ public class LdapClient {
     public record LdapUserSpec(String username, String password, String firstName, String lastName, String email) {
     }
 
-    public record LdapUserAttributes(String firstName, String lastName) {
+    public record LdapUserAttributes(String uid, String firstName, String lastName) {
     }
 
     /**
@@ -277,11 +277,13 @@ public class LdapClient {
                     return Optional.empty();
                 }
                 Attributes attrs = results.next().getAttributes();
+                Attribute uidAttr = attrs.get("uid");
                 Attribute givenName = attrs.get("givenName");
                 Attribute sn = attrs.get("sn");
+                String uid = uidAttr != null ? (String) uidAttr.get() : null;
                 String firstName = givenName != null ? (String) givenName.get() : null;
                 String lastName = sn != null ? (String) sn.get() : null;
-                return Optional.of(new LdapUserAttributes(firstName, lastName));
+                return Optional.of(new LdapUserAttributes(uid, firstName, lastName));
             } finally {
                 results.close();
             }
