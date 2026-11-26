@@ -35,3 +35,6 @@ https://app.brevo.com/settings/keys/smtp
 
 Email Contatto:
 whodas_info@yahoo.com/whodas_$_12345_$_whodas
+
+
+whodas_info@tiscali.it/Whodas_1234_$_Whodas
