@@ -13,6 +13,7 @@
         <placeholder key="EXPIRY_HOURS" description="Ore di validità del link" required="true"/>
         <placeholder key="USER_FIRST_NAME" description="Nome utente" required="false" default=""/>
         <placeholder key="USER_LAST_NAME" description="Cognome utente" required="false" default=""/>
+        <placeholder key="ACCOUNT_NAME" description="Nome account / Username" required="false" default=""/>
         <placeholder key="APP_NAME" description="Nome applicazione" required="false" default="WHODAS 2.0"/>
         <placeholder key="SUPPORT_EMAIL" description="Email supporto" required="false" default="whodas_info@yahoo.com"/>
         <placeholder key="YEAR" description="Anno corrente" required="false" default="2026"/>
@@ -67,7 +68,7 @@
 <body style="margin: 0; padding: 0; background-color: #f4f6fb;">
     <!-- Preheader text -->
     <div style="display: none; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #f4f6fb; opacity: 0;">
-        Hai richiesto il reset della password per ${APP_NAME}. Clicca per impostare una nuova password.
+        Hai richiesto il reset della password per il tuo account ${ACCOUNT_NAME}. Clicca per impostare una nuova password temporanea.
     </div>
     
     <!-- Wrapper -->
@@ -105,14 +106,14 @@
                                 <tr>
                                     <td style="padding-bottom: 24px;">
                                         <p style="margin: 0 0 8px 0; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 500; color: #1f2937;">Gentile : &nbsp;<strong>${USER_FIRST_NAME}&nbsp;${USER_LAST_NAME}</strong>,</p>
-                                        <p style="margin: 0; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 400; color: #4b5563; line-height: 1.6;">Hai richiesto il reset della password per il tuo account <strong style="color: #1f2937;">${APP_NAME}</strong>.</p>
+                                        <p style="margin: 0; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 400; color: #4b5563; line-height: 1.6;">Hai richiesto il reset della password per il tuo account <strong style="color: #1f2937;">${ACCOUNT_NAME}</strong>.</p>
                                     </td>
                                 </tr>
                                 
                                 <!-- Description -->
                                 <tr>
                                     <td style="padding-bottom: 32px;">
-                                        <p style="margin: 0; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 400; color: #4b5563; line-height: 1.6;">Clicca sul pulsante qui sotto per impostare una nuova password sicura:</p>
+                                        <p style="margin: 0; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 400; color: #4b5563; line-height: 1.6;">Clicca sul pulsante qui sotto per impostare una nuova password temporanea sicura:</p>
                                     </td>
                                 </tr>
                                 
@@ -122,7 +123,7 @@
                                         <!--[if mso]>
                                         <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${RESET_LINK}" style="height:52px;v-text-anchor:middle;width:280px;" arcsize="12%" stroke="f" fillcolor="#3d4fa0">
                                             <w:anchorlock/>
-                                            <center style="color:#ffffff;font-family:'Inter',sans-serif;font-size:16px;font-weight:600;">Imposta Nuova Password</center>
+                                            <center style="color:#ffffff;font-family:'Inter',sans-serif;font-size:16px;font-weight:600;">Imposta Password Temporanea (Reset)</center>
                                         </v:roundrect>
                                         <![endif]-->
                                         <![if !mso]><!-->
@@ -130,7 +131,7 @@
                                             <tr>
                                                 <td align="center" style="border-radius: 10px; background: linear-gradient(135deg, #3d4fa0 0%, #2d3d8a 100%); box-shadow: 0 4px 14px rgba(61, 79, 160, 0.35);">
                                                     <a href="${RESET_LINK}" target="_blank" class="button" style="display: inline-block; padding: 16px 32px; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 10px; letter-spacing: 0.2px; transition: all 0.2s ease;">
-                                                        Imposta Nuova Password
+                                                        Imposta Password Temporanea (Reset)
                                                     </a>
                                                 </td>
                                             </tr>
@@ -274,9 +275,9 @@ ${APP_NAME} - Reset Password
 
 Gentile ${USER_FIRST_NAME} ${USER_LAST_NAME},
 
-Hai richiesto il reset della password per il tuo account ${APP_NAME}.
+Hai richiesto il reset della password per il tuo account :&npsp;${ACCOUNT_NAME}.
 
-Per impostare una nuova password, clicca sul link seguente:
+Per impostare una nuova password temporanea, clicca sul link seguente:
 ${RESET_LINK}
 
 Il link scadrà tra ${EXPIRY_HOURS} ore per motivi di sicurezza.

@@ -99,7 +99,7 @@ export class UserService {
     return this.http.post<ResetPasswordResponse>(`${this.baseUrl}/change-password`, request);
   }
 
-  generateTemporaryPassword(token: string): Observable<TemporaryPasswordResponse> {
-    return this.http.post<TemporaryPasswordResponse>(`${this.baseUrl}/generate-temporary-password`, null, { params: { token } });
+  resolveResetUsername(token: string): Observable<string> {
+    return this.http.get(`${this.baseUrl}/reset-username`, { params: { token }, responseType: 'text' });
   }
 }

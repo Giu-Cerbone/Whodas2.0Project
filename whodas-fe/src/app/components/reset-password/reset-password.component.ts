@@ -13,6 +13,7 @@ import { UserService } from '../../services/user.service';
 })
 export class ResetPasswordComponent implements OnInit {
   token = '';
+  username = '';
   loading = false;
   showConfirm = false;
   showResult = false;
@@ -28,6 +29,11 @@ export class ResetPasswordComponent implements OnInit {
       this.resultSuccess = false;
       this.resultMessage = 'Token di reset non valido.';
       this.showResult = true;
+    } else {
+      this.userService.resolveResetUsername(this.token).subscribe({
+        next: (u) => { this.username = u || ''; },
+        error: () => { this.username = ''; }
+      });
     }
   }
 

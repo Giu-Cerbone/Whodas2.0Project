@@ -88,7 +88,8 @@ public class RegistrationController {
         }
         RegistrationService.ResetRecipient r = recipient.get();
         try {
-            templateEmailService.sendResetPasswordEmail(r.email(), r.firstName(), r.lastName());
+            String token = passwordResetService.createResetTokenForUsername(r.username());
+            templateEmailService.sendResetPasswordEmail(r.email(), r.firstName(), r.lastName(), r.username(), token);
             return ResponseEntity.ok(ForgotPasswordResponse.builder()
                     .success(true)
                     .message("Email di reset password inviata a " + r.email())
@@ -100,6 +101,11 @@ public class RegistrationController {
                     .message("Errore durante l'invio dell'email a " + r.email() + ": " + detail)
                     .build());
         }
+    }
+
+    @GetMapping("/reset-username")
+    public ResponseEntity<String> resolveResetUsername(@RequestParam("token") String token) {
+        return ResponseEntity.ok(passwordResetService.resolveUsernameByToken(token));
     }
 
     @PostMapping("/generate-temporary-password")

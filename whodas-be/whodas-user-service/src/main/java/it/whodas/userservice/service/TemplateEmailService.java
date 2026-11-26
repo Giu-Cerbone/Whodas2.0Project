@@ -41,21 +41,22 @@ public class TemplateEmailService {
         this.mailServerEmailService = mailServerEmailService;
     }
 
-    public void sendResetPasswordEmail(String to, String firstName, String lastName) {
+    public void sendResetPasswordEmail(String to, String firstName, String lastName, String username, String token) {
         String[] template = loadTemplate();
         String subject = "Richiesta di Reset Password WHODAS 2.0";
-        String html = substitute(template[1], firstName, lastName);
-        String text = substitute(template[2], firstName, lastName);
+        String html = substitute(template[1], firstName, lastName, username, token);
+        String text = substitute(template[2], firstName, lastName, username, token);
         mailServerEmailService.send(fromEmail, to, subject, html, text);
-        log.info("Email reset password (template) inviata a {} {}", to, firstName);
+        log.info("Email reset password (template) inviata a {} per account {}", to, username);
     }
 
-    private String substitute(String content, String firstName, String lastName) {
-        String resetLink = frontendUrl + "/reset-password";
+    private String substitute(String content, String firstName, String lastName, String username, String token) {
+        String resetLink = frontendUrl + "/reset-password?token=" + (token != null ? token : "");
         String fullName = ((firstName != null ? firstName : "") + " " + (lastName != null ? lastName : "")).trim();
         if (fullName.isBlank()) {
             fullName = "Utente";
         }
+        String accountName = (username != null && !username.isBlank()) ? username : fullName;
         Matcher m = PLACEHOLDER.matcher(content);
         StringBuffer sb = new StringBuffer();
         while (m.find()) {
@@ -68,6 +69,7 @@ public class TemplateEmailService {
                 case "USER_LAST_NAME" -> value = lastName != null ? lastName : "";
                 case "USER_NAME" -> value = fullName;
                 case "APP_NAME" -> value = "WHODAS 2.0";
+                case "ACCOUNT_NAME" -> value = accountName;
                 case "SUPPORT_EMAIL" -> value = "whodas_info@yahoo.com";
                 case "YEAR" -> value = "2026";
                 default -> value = m.group(0);
