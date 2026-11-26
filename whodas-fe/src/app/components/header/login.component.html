@@ -58,6 +58,8 @@
 
 <app-user-profile-modal [isOpen]="showUserProfile" [user]="authService.getCurrentUser()" (closed)="showUserProfile = false"></app-user-profile-modal>
 
+<app-forgot-password-modal [isOpen]="showForgotPassword" (closed)="onForgotPasswordClose()"></app-forgot-password-modal>
+
 <div class="modal-backdrop fade show" *ngIf="showErrorModal" (click)="closeErrorModal()"></div>
 <div class="modal d-block login-error-modal" *ngIf="showErrorModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="loginErrorLabel">
   <div class="modal-dialog modal-dialog-centered">
