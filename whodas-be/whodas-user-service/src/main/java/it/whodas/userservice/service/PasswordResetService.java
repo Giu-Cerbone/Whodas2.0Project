@@ -278,4 +278,29 @@ public class PasswordResetService {
         secureRandom.nextBytes(randomBytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
     }
+
+    public String resolveUsernameByToken(String token) {
+        return tokenRepository.findByToken(token)
+            .filter(t -> !t.getUsed() && t.getExpiryDate().isAfter(LocalDateTime.now()))
+            .flatMap(t -> userRepository.findByUsername(t.getUsername()))
+            .map(u -> u.getUsername())
+            .orElse("");
+    }
+
+    @Transactional
+    public String createResetTokenForUsername(String username) {
+        tokenRepository.deleteByUsernameAndUsedFalseAndExpiryDateAfter(username, LocalDateTime.now());
+        String token = generateToken();
+        LocalDateTime expiryDate = LocalDateTime.now().plusHours(TOKEN_EXPIRY_HOURS);
+        PasswordResetToken resetToken = PasswordResetToken.builder()
+                .token(token)
+                .username(username)
+                .email("")
+                .expiryDate(expiryDate)
+                .used(false)
+                .createdAt(LocalDateTime.now())
+                .build();
+        tokenRepository.save(resetToken);
+        return token;
+    }
 }
