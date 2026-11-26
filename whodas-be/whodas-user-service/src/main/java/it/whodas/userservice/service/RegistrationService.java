@@ -252,6 +252,7 @@ public class RegistrationService {
         if (userOpt.isPresent()) {
             RegisteredUser user = userOpt.get();
             user.setPasswordHash(passwordEncoder.encode(newPassword));
+            user.setPasswordTemporary(false);
             user.setModifiedAt(LocalDateTime.now());
             repository.save(user);
         }
