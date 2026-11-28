@@ -74,19 +74,19 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
     private errorModalService: ErrorModalService
   ) {}
 
-  ngOnInit(): void {
+ngOnInit(): void {
     this.loadVersionFromCompileType();
     this.domains = this.questionnaireService.getDomains();
     this.scaleLabels = this.questionnaireService.getScaleLabels();
     
-    // Recupera il tipo di compilazione dallo stato di navigazione
-    const navState = history.state;
-    if (navState && navState.compileTypeId) {
-      this.compileTypeId = navState.compileTypeId;
-      this.setVersionFromCompileType(navState.compileTypeId);
+    // Recupera il tipo di compilazione dallo stato di navigazione (funziona anche con lazy-loading)
+    const navState = this.router.getCurrentNavigation()?.extras.state || history.state;
+    if (navState && navState['compileTypeId']) {
+      this.compileTypeId = navState['compileTypeId'];
+      this.setVersionFromCompileType(navState['compileTypeId']);
     }
     
-this.subscriptions.add(
+    this.subscriptions.add(
       this.route.paramMap.subscribe(params => {
         const id = params.get('patientId');
         if (id) {
@@ -94,12 +94,12 @@ this.subscriptions.add(
           this.loadPatient(this.patientId);
           
           // Determina versionId PRIMA di inizializzare
-          const navState = history.state;
+          const navState = this.router.getCurrentNavigation()?.extras.state || history.state;
           let versionId = '36-interviewer';
           let compileTypeId = 1;
           
-          if (navState && navState.compileTypeId) {
-            compileTypeId = navState.compileTypeId;
+          if (navState && navState['compileTypeId']) {
+            compileTypeId = navState['compileTypeId'];
             versionId = this.getVersionIdFromCompileType(compileTypeId);
             console.log('[QuestionnaireRunner] Received compileTypeId:', compileTypeId, '-> versionId:', versionId);
           } else {
