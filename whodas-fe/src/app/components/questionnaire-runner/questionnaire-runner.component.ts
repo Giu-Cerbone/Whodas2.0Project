@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs';
 import { ErrorModalService } from '../../services/error-modal.service';
 import { Patient, PatientService } from '../../services/patient.service';
 import { AssessmentService, Assessment } from '../../services/assessment.service';
-import { QuestionnaireRunnerService, QuestionnaireItem, QuestionnaireDomain, QuestionnaireState, DomainScore } from '../../services/questionnaire-runner.service';
+import { QuestionnaireRunnerService, QuestionnaireItem, QuestionnaireDomain, QuestionnaireState, DomainScore, QuestionnaireVersion } from '../../services/questionnaire-runner.service';
 
 @Component({
   selector: 'app-questionnaire-runner',
@@ -19,6 +19,7 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   patient: Patient | null = null;
   patientId: number | null = null;
   compileTypeId: number | null = null;
+  currentVersion: QuestionnaireVersion | null = null;
   
   domains: QuestionnaireDomain[] = [];
   currentItem: QuestionnaireItem | null = null;
@@ -34,6 +35,25 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   showResults = false;
   assessmentResult: any = null;
   domainScores: DomainScore[] = [];
+  
+  // Metadata collection modal
+  showMetadataModal = false;
+  metadataStep = 1; // 1 = proxy info, 2 = interviewer info
+  proxyRespondent = {
+    firstName: '',
+    lastName: '',
+    fiscalCode: '',
+    relationship: '',
+    legalDecree: ''
+  };
+  interviewerInfo = {
+    firstName: '',
+    lastName: '',
+    qualification: '',
+    familyMembersPresent: ''
+  };
+  metadataSubmitted = false;
+  isSavingMetadata = false;
   
   private subscriptions = new Subscription();
   private scaleLabels = [
@@ -54,6 +74,7 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.loadVersionFromCompileType();
     this.domains = this.questionnaireService.getDomains();
     this.scaleLabels = this.questionnaireService.getScaleLabels();
     
@@ -61,9 +82,10 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
     const navState = history.state;
     if (navState && navState.compileTypeId) {
       this.compileTypeId = navState.compileTypeId;
+      this.setVersionFromCompileType(navState.compileTypeId);
     }
     
-this.subscriptions.add(
+    this.subscriptions.add(
       this.route.paramMap.subscribe(params => {
         const id = params.get('patientId');
         if (id) {
@@ -74,6 +96,34 @@ this.subscriptions.add(
         }
       })
     );
+  }
+
+  private loadVersionFromCompileType(): void {
+    // Load available versions
+    const versions = this.questionnaireService.getVersions();
+    // Default to 36-item interviewer if no version set
+    if (!this.questionnaireService.getCurrentVersion()) {
+      this.questionnaireService.setVersion('36-interviewer');
+    }
+  }
+
+  private setVersionFromCompileType(compileTypeId: number): void {
+    // Map compileTypeId from backend to our version IDs
+    // This mapping should match what the backend returns for TypeCompileQuest
+    const versionMap: Record<number, string> = {
+      1: '36-interviewer',       // 36 item intervistatore (old)
+      2: '36-self',              // 36 item autosomministrata
+      3: '36-proxy',             // 36 item proxy
+      4: '12-interviewer',       // 12 item intervistatore
+      5: '12-self',              // 12 item autosomministrata
+      6: '12-proxy',             // 12 item proxy
+      7: '12+24-interviewer',    // 12+24 item intervistatore
+    };
+    
+    const versionId = versionMap[compileTypeId] || '36-interviewer';
+    this.questionnaireService.setVersion(versionId);
+    this.currentVersion = this.questionnaireService.getCurrentVersion();
+    this.domains = this.questionnaireService.getDomains();
   }
 
   ngOnDestroy(): void {
@@ -164,46 +214,132 @@ this.subscriptions.add(
       return;
     }
 
-    this.isSubmitting = true;
+    this.assessmentResult = this.questionnaireService.calculateScores(this.worksOrStudies);
+    this.domainScores = this.assessmentResult.domainScores;
     
-    try {
-      this.assessmentResult = this.questionnaireService.calculateScores(this.worksOrStudies);
-      this.domainScores = this.assessmentResult.domainScores;
-      
-      // Save to backend
-      const assessment: Partial<Assessment> = {
-        patientId: this.patientId!.toString(),
-        version: 'WHODAS-2.0-36',
-        status: 'completed',
-        mode: 'interviewer',
-        responses: this.assessmentResult.responses,
-        compileTypeId: this.compileTypeId ?? undefined
-      };
-
-      this.assessmentService.create(assessment as Assessment).subscribe({
-        next: (saved) => {
-          this.isSubmitting = false;
-          this.showResults = true;
-          this.errorModalService.showError('Valutazione salvata con successo', 'SUCCESS', 200);
-        },
-        error: (err) => {
-          this.isSubmitting = false;
-          this.showResults = true; // Show results anyway
-          this.errorModalService.showError('Valutazione completata ma errore nel salvataggio: ' + err.message);
-        }
-      });
-    } catch (e) {
-      this.isSubmitting = false;
-      this.errorModalService.showError('Errore nel calcolo punteggi: ' + (e as Error).message);
+    const currentVersion = this.questionnaireService.getCurrentVersion();
+    const mode = currentVersion?.mode || 'interviewer';
+    
+    // Show metadata modal for proxy or interviewer modes
+    if (mode === 'proxy' || mode === 'interviewer') {
+      this.resetMetadataForms();
+      this.metadataStep = mode === 'proxy' ? 1 : 2;
+      this.showMetadataModal = true;
+    } else {
+      // Self-administered: save directly
+      this.saveAssessment(mode);
     }
   }
 
+  resetMetadataForms(): void {
+    this.proxyRespondent = { firstName: '', lastName: '', fiscalCode: '', relationship: '', legalDecree: '' };
+    this.interviewerInfo = { firstName: '', lastName: '', qualification: '', familyMembersPresent: '' };
+    this.metadataSubmitted = false;
+  }
+
+  getMetadataModalTitle(): string {
+    const mode = this.questionnaireService.getCurrentVersion()?.mode || 'interviewer';
+    if (mode === 'proxy') return 'Dati del Compilatore (Proxy)';
+    if (mode === 'interviewer') return 'Dati dell\'Intervistatore';
+    return 'Informazioni Aggiuntive';
+  }
+
+  getMetadataModalMessage(): string {
+    const mode = this.questionnaireService.getCurrentVersion()?.mode || 'interviewer';
+    if (mode === 'proxy') {
+      return 'Il questionario viene compilato da un familiare/caregiver per conto del richiedente. Inserire i dati del compilatore.';
+    }
+    if (mode === 'interviewer') {
+      return 'Il questionario viene somministrato da un intervistatore. Inserire i dati di chi ha condotto l\'intervista.';
+    }
+    return '';
+  }
+
+  isProxyMode(): boolean {
+    return this.questionnaireService.getCurrentVersion()?.mode === 'proxy';
+  }
+
+  isInterviewerMode(): boolean {
+    return this.questionnaireService.getCurrentVersion()?.mode === 'interviewer';
+  }
+
+  getRelationshipOptions(): string[] {
+    return ['Coniuge/Partner', 'Figlio/Figlia', 'Genitore', 'Fratello/Sorella', 'Tutore', 'Amministratore di Sostegno', 'Altro parente', 'Caregiver convivente', 'Assistente professionale', 'Altro'];
+  }
+
+  getQualificationOptions(): string[] {
+    return ['Medico (Commissione INPS)', 'Operatore Patronato', 'Medico di Medicina Generale', 'Medico Specialista', 'Psicologo', 'Assistente Sociale', 'Operatore Sanitario', 'Altro'];
+  }
+
+  onMetadataNext(): void {
+    if (this.isProxyMode()) {
+      if (!this.proxyRespondent.firstName || !this.proxyRespondent.lastName || !this.proxyRespondent.fiscalCode || !this.proxyRespondent.relationship) {
+        this.errorModalService.showError('Compilare tutti i campi obbligatori del compilatore proxy');
+        return;
+      }
+    } else if (this.isInterviewerMode()) {
+      if (!this.interviewerInfo.firstName || !this.interviewerInfo.lastName || !this.interviewerInfo.qualification) {
+        this.errorModalService.showError('Compilare tutti i campi obbligatori dell\'intervistatore');
+        return;
+      }
+    }
+    this.metadataSubmitted = true;
+    this.saveAssessment(this.questionnaireService.getCurrentVersion()?.mode || 'interviewer');
+  }
+
+  onMetadataBack(): void {
+    this.metadataSubmitted = false;
+  }
+
+  cancelMetadataModal(): void {
+    this.showMetadataModal = false;
+    this.metadataSubmitted = false;
+  }
+
+  saveAssessment(mode: string): void {
+    this.isSavingMetadata = true;
+    
+    const assessment: Partial<Assessment> = {
+      patientId: this.patientId!.toString(),
+      version: this.assessmentResult.version,
+      status: 'completed',
+      mode,
+      responses: this.assessmentResult.responses,
+      compileTypeId: this.compileTypeId ?? undefined
+    };
+
+    // Add metadata based on mode
+    if (mode === 'proxy') {
+      assessment.proxyRespondent = { ...this.proxyRespondent };
+    } else if (mode === 'interviewer') {
+      assessment.interviewerInfo = { ...this.interviewerInfo };
+      // Also keep legacy interviewer field for backward compatibility
+      assessment.interviewer = `${this.interviewerInfo.firstName} ${this.interviewerInfo.lastName} (${this.interviewerInfo.qualification})`;
+    }
+
+    this.assessmentService.create(assessment as Assessment).subscribe({
+      next: (saved) => {
+        this.isSavingMetadata = false;
+        this.showMetadataModal = false;
+        this.showResults = true;
+        this.errorModalService.showError('Valutazione salvata con successo', 'SUCCESS', 200);
+      },
+      error: (err) => {
+        this.isSavingMetadata = false;
+        this.showMetadataModal = false;
+        this.showResults = true; // Show results anyway
+        this.errorModalService.showError('Valutazione completata ma errore nel salvataggio: ' + err.message);
+      }
+    });
+  }
+
   onSaveDraft(): void {
+    const currentVersion = this.questionnaireService.getCurrentVersion();
     const draft: Partial<Assessment> = {
       patientId: this.patientId!.toString(),
-      version: 'WHODAS-2.0-36',
+      version: currentVersion?.id || 'WHODAS-2.0-36',
       status: 'draft',
-      mode: 'interviewer',
+      mode: currentVersion?.mode || 'interviewer',
       responses: Array.from(this.responses.entries())
         .filter(([k]) => k !== 'worksOrStudies')
         .map(([itemCode, score]) => ({ itemCode, score })),
@@ -226,6 +362,10 @@ this.subscriptions.add(
     this.assessmentResult = null;
     this.domainScores = [];
     this.questionnaireService.initializeQuestionnaire(this.patientId!);
+    // Re-apply version
+    if (this.compileTypeId) {
+      this.setVersionFromCompileType(this.compileTypeId);
+    }
   }
 
   onBackToPatients(): void {
@@ -272,5 +412,13 @@ this.subscriptions.add(
     if (percent < 50) return 'Disabilità moderata';
     if (percent < 75) return 'Disabilità grave';
     return 'Disabilità estrema';
+  }
+
+  getQuestionnaireTitle(): string {
+    const version = this.questionnaireService.getCurrentVersion();
+    if (version) {
+      return `WHODAS 2.0 - ${version.name}`;
+    }
+    return 'WHODAS 2.0 - Questionario';
   }
 }

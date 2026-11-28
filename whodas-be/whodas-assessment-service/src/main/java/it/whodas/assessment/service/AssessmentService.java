@@ -60,6 +60,20 @@ public class AssessmentService {
         entity.setNotes(dto.getNotes());
         entity.setCompileTypeId(dto.getCompileTypeId());
         entity.setRegisteredUserUid(registeredUserUid);
+        
+        // Proxy metadata
+        entity.setProxyFirstName(dto.getProxyFirstName());
+        entity.setProxyLastName(dto.getProxyLastName());
+        entity.setProxyFiscalCode(dto.getProxyFiscalCode());
+        entity.setProxyRelationship(dto.getProxyRelationship());
+        entity.setProxyLegalDecree(dto.getProxyLegalDecree());
+        
+        // Interviewer metadata
+        entity.setInterviewerFirstName(dto.getInterviewerFirstName());
+        entity.setInterviewerLastName(dto.getInterviewerLastName());
+        entity.setInterviewerQualification(dto.getInterviewerQualification());
+        entity.setInterviewerFamilyMembers(dto.getInterviewerFamilyMembers());
+        
         entity.setResponses(toEntities(dto.getResponses(), entity));
         LocalDateTime now = LocalDateTime.now();
         entity.setCreatedAt(now);
@@ -79,6 +93,19 @@ public class AssessmentService {
         if (dto.getInterviewer() != null) existing.setInterviewer(dto.getInterviewer());
         if (dto.getNotes() != null) existing.setNotes(dto.getNotes());
         if (dto.getCompileTypeId() != null) existing.setCompileTypeId(dto.getCompileTypeId());
+        
+        // Proxy metadata
+        if (dto.getProxyFirstName() != null) existing.setProxyFirstName(dto.getProxyFirstName());
+        if (dto.getProxyLastName() != null) existing.setProxyLastName(dto.getProxyLastName());
+        if (dto.getProxyFiscalCode() != null) existing.setProxyFiscalCode(dto.getProxyFiscalCode());
+        if (dto.getProxyRelationship() != null) existing.setProxyRelationship(dto.getProxyRelationship());
+        if (dto.getProxyLegalDecree() != null) existing.setProxyLegalDecree(dto.getProxyLegalDecree());
+        
+        // Interviewer metadata
+        if (dto.getInterviewerFirstName() != null) existing.setInterviewerFirstName(dto.getInterviewerFirstName());
+        if (dto.getInterviewerLastName() != null) existing.setInterviewerLastName(dto.getInterviewerLastName());
+        if (dto.getInterviewerQualification() != null) existing.setInterviewerQualification(dto.getInterviewerQualification());
+        if (dto.getInterviewerFamilyMembers() != null) existing.setInterviewerFamilyMembers(dto.getInterviewerFamilyMembers());
 
         if (dto.getResponses() != null) {
             existing.getResponses().clear();
@@ -339,6 +366,20 @@ public class AssessmentService {
         dto.setScoredAt(entity.getScoredAt());
         dto.setCompileTypeId(entity.getCompileTypeId());
         dto.setRegisteredUserUid(entity.getRegisteredUserUid());
+        
+        // Proxy metadata
+        dto.setProxyFirstName(entity.getProxyFirstName());
+        dto.setProxyLastName(entity.getProxyLastName());
+        dto.setProxyFiscalCode(entity.getProxyFiscalCode());
+        dto.setProxyRelationship(entity.getProxyRelationship());
+        dto.setProxyLegalDecree(entity.getProxyLegalDecree());
+        
+        // Interviewer metadata
+        dto.setInterviewerFirstName(entity.getInterviewerFirstName());
+        dto.setInterviewerLastName(entity.getInterviewerLastName());
+        dto.setInterviewerQualification(entity.getInterviewerQualification());
+        dto.setInterviewerFamilyMembers(entity.getInterviewerFamilyMembers());
+        
         if (entity.getResponses() != null) {
             dto.setResponses(entity.getResponses().stream().map(r -> {
                 ItemResponseDto responseDto = new ItemResponseDto();

@@ -2,15 +2,15 @@
   <!-- Header -->
   <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <div>
-      <h4 class="mb-1"><i class="fas fa-clipboard-list me-2 text-primary"></i>WHODAS 2.0 - Questionario 36 item</h4>
-      <small class="text-muted">Versione intervistatore | Paziente: {{ patient?.firstName }} {{ patient?.lastName }}</small>
+      <h4 class="mb-1"><i class="fas fa-clipboard-list me-2 text-primary"></i>{{ getQuestionnaireTitle() }}</h4>
+      <small class="text-muted">Paziente: {{ patient?.firstName }} {{ patient?.lastName }}</small>
       <small *ngIf="compileTypeId" class="d-block text-muted">Tipo compilazione ID: {{ compileTypeId }}</small>
     </div>
     <div class="btn-group btn-group-sm" role="group">
-      <button class="btn btn-outline-secondary" (click)="onSaveDraft()" [disabled]="isSubmitting">
+      <button class="btn btn-outline-secondary" (click)="onSaveDraft()" [disabled]="isSubmitting || isSavingMetadata">
         <i class="fas fa-save me-1"></i> Salva bozza
       </button>
-      <button class="btn btn-outline-danger" (click)="onBackToPatients()" [disabled]="isSubmitting">
+      <button class="btn btn-outline-danger" (click)="onBackToPatients()" [disabled]="isSubmitting || isSavingMetadata">
         <i class="fas fa-times me-1"></i> Annulla
       </button>
     </div>
@@ -264,4 +264,115 @@
       </button>
     </div>
   </div>
+
+  <!-- Metadata Collection Modal -->
+  @if (showMetadataModal) {
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" (click)="cancelMetadataModal()">
+      <div class="modal-dialog modal-lg modal-dialog-centered" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+          <div class="modal-header bg-primary-subtle border-0">
+            <h5 class="modal-title text-dark"><i class="fas fa-user-tag me-2 text-primary"></i>{{ getMetadataModalTitle() }}</h5>
+            <button type="button" class="btn-close" (click)="cancelMetadataModal()" aria-label="Chiudi"></button>
+          </div>
+          <div class="modal-body">
+            <div class="alert alert-info mb-4">
+              <i class="fas fa-info-circle me-2"></i>
+              {{ getMetadataModalMessage() }}
+            </div>
+
+            @if (isProxyMode()) {
+              <!-- Proxy Respondent Form -->
+              <form #proxyForm="ngForm" (ngSubmit)="onMetadataNext()">
+                <h6 class="mb-3"><i class="fas fa-user me-2 text-primary"></i>Dati del Compilatore (Proxy)</h6>
+                <p class="small text-muted mb-4">Chi compila: familiare, caregiver convivente o rappresentante legale. Rispondere pensando a come il richiedente svolge le attività, non come le svolge il compilatore.</p>
+                
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">Nome <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="proxyFirstName" [(ngModel)]="proxyRespondent.firstName" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">Cognome <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="proxyLastName" [(ngModel)]="proxyRespondent.lastName" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">Codice Fiscale <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="proxyFiscalCode" [(ngModel)]="proxyRespondent.fiscalCode" required maxlength="16" style="text-transform:uppercase">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">Legame con il richiedente <span class="text-danger">*</span></label>
+                    <select class="form-select" name="proxyRelationship" [(ngModel)]="proxyRespondent.relationship" required>
+                      <option value="">Seleziona...</option>
+                      @for (opt of getRelationshipOptions(); track opt) {
+                        <option [value]="opt">{{ opt }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Estremi decreto di nomina (se tutore/amministratore di sostegno)</label>
+                    <input type="text" class="form-control" name="proxyLegalDecree" [(ngModel)]="proxyRespondent.legalDecree" placeholder="Es. Decreto Tribunale di Roma n. 123/2024 del 15/01/2024">
+                    <div class="form-text">Obbligatorio se si agisce come figura giuridica (tutore, amministratore di sostegno)</div>
+                  </div>
+                </div>
+                
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                  <button type="button" class="btn btn-outline-secondary" (click)="cancelMetadataModal()">
+                    <i class="fas fa-times me-1"></i> Annulla
+                  </button>
+                  <button type="submit" class="btn btn-primary" [disabled]="isSavingMetadata">
+                    <span *ngIf="isSavingMetadata" class="spinner-border spinner-border-sm me-2" role="status"></span>
+                    <i class="fas fa-save me-1" *ngIf="!isSavingMetadata"></i> Salva e Concludi
+                  </button>
+                </div>
+              </form>
+            }
+
+            @if (isInterviewerMode()) {
+              <!-- Interviewer Info Form -->
+              <form #interviewerForm="ngForm" (ngSubmit)="onMetadataNext()">
+                <h6 class="mb-3"><i class="fas fa-user-tie me-2 text-primary"></i>Dati dell'Intervistatore</h6>
+                <p class="small text-muted mb-4">Indicare nome, cognome e qualifica di chi ha condotto l'intervista. Durante la visita INPS i dati sono tracciati dal sistema; in fase preparatoria (patronato, medico curante) è buona prassi indicare chi ha somministrato il questionario.</p>
+                
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">Nome <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="interviewerFirstName" [(ngModel)]="interviewerInfo.firstName" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">Cognome <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="interviewerLastName" [(ngModel)]="interviewerInfo.lastName" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">Qualifica <span class="text-danger">*</span></label>
+                    <select class="form-select" name="interviewerQualification" [(ngModel)]="interviewerInfo.qualification" required>
+                      <option value="">Seleziona...</option>
+                      @for (opt of getQualificationOptions(); track opt) {
+                        <option [value]="opt">{{ opt }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Familiari presenti a supporto durante l'intervista</label>
+                    <textarea class="form-control" rows="2" name="interviewerFamilyMembers" [(ngModel)]="interviewerInfo.familyMembersPresent" placeholder="Es. Coniuge presente per supporto alla comprensione; Figlia presente per supporto emotivo"></textarea>
+                    <div class="form-text">Facoltativo: indicare eventuali familiari che hanno supportato il richiedente nelle risposte</div>
+                  </div>
+                </div>
+                
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                  <button type="button" class="btn btn-outline-secondary" (click)="cancelMetadataModal()">
+                    <i class="fas fa-times me-1"></i> Annulla
+                  </button>
+                  <button type="submit" class="btn btn-primary" [disabled]="isSavingMetadata">
+                    <span *ngIf="isSavingMetadata" class="spinner-border spinner-border-sm me-2" role="status"></span>
+                    <i class="fas fa-save me-1" *ngIf="!isSavingMetadata"></i> Salva e Concludi
+                  </button>
+                </div>
+              </form>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
 </div>

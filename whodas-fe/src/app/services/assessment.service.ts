@@ -33,6 +33,23 @@ export interface Assessment {
   missingItems?: number;
   interpretation?: string;
   compileTypeId?: number;
+  
+  // Metadata for Proxy mode
+  proxyRespondent?: {
+    firstName?: string;
+    lastName?: string;
+    fiscalCode?: string;
+    relationship?: string; // coniuge, figlio, tutore, amministratore di sostegno, altro
+    legalDecree?: string; // estremi decreto di nomina
+  };
+  
+  // Metadata for Interviewer mode
+  interviewerInfo?: {
+    firstName?: string;
+    lastName?: string;
+    qualification?: string; // medico, operatore patronato, medico di medicina generale, altro
+    familyMembersPresent?: string; // descrizione familiari presenti a supporto
+  };
 }
 
 export interface DomainScore {

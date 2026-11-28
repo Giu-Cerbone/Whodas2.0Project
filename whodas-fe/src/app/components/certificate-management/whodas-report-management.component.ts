@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 
 import { CeilValuePipe } from '../../pipes/ceil-value.pipe';
-import { Certificate, CertificateService } from '../../services/certificate.service';
+import { WhodasReport, WhodasReportService } from '../../services/whodas-report.service';
 import { ErrorModalService } from '../../services/error-modal.service';
 import { AlertModalService } from '../../services/alert-modal.service';
 import { PatientService } from '../../services/patient.service';
@@ -13,39 +13,36 @@ import { Assessment, AssessmentService } from '../../services/assessment.service
 type SortDirection = 'asc' | 'desc' | '';
 
 @Component({
-  selector: 'app-certificate-management',
+  selector: 'app-whodas-report-management',
   standalone: true,
   imports: [CeilValuePipe, CommonModule, FormsModule],
-  templateUrl: './certificate-management.component.html',
-  styleUrls: ['./certificate-management.component.css']
+  templateUrl: './whodas-report-management.component.html',
+  styleUrls: ['./whodas-report-management.component.css']
 })
-export class CertificateManagementComponent implements OnInit {
-  certificates: Certificate[] = [];
+export class WhodasReportManagementComponent implements OnInit {
+  reports: WhodasReport[] = [];
   isLoading = false;
 
-  statusOptions = ['ISSUED', 'DRAFT', 'REVOKED', 'EXPIRED'];
-
   filters = {
-    certificateNumber: '',
+    reportNumber: '',
     patientName: '',
     fiscalCode: '',
     assessmentId: '',
-    status: '',
-    issueDateFrom: '',
-    issueDateTo: ''
+    administrationDateFrom: '',
+    administrationDateTo: ''
   };
 
   sortState: { column: string; direction: SortDirection } = { column: '', direction: '' };
   private fiscalCodes = new Map<string, string>();
 
-  selected: Certificate | null = null;
+  selected: WhodasReport | null = null;
 
   readonly pageSize = 10;
   currentPage = 1;
 
   formVisible = false;
   editingId: number | null = null;
-  form: Certificate = {};
+  form: WhodasReport = {};
   submitted = false;
   isSaving = false;
 
@@ -68,7 +65,7 @@ export class CertificateManagementComponent implements OnInit {
   isSearchingPatients = false;
 
   constructor(
-    private certificateService: CertificateService,
+    private reportService: WhodasReportService,
     private errorModalService: ErrorModalService,
     private alertModalService: AlertModalService,
     private patientService: PatientService,
@@ -87,28 +84,27 @@ export class CertificateManagementComponent implements OnInit {
     this.loadAll();
   }
 
-  fiscalCodeOf(c: Certificate): string {
-    return this.fiscalCodes.get((c.patientId ?? '').trim()) ?? '';
+  fiscalCodeOf(r: WhodasReport): string {
+    return this.fiscalCodes.get((r.patientId ?? '').trim()) ?? '';
   }
 
   get hasActiveFilters(): boolean {
     return Object.values(this.filters).some(v => `${v}`.trim() !== '');
   }
 
-  get filteredCertificates(): Certificate[] {
+  get filteredReports(): WhodasReport[] {
     const f = this.filters;
     const contains = (value: string | undefined, term: string) =>
       !term.trim() || (value ?? '').toLowerCase().includes(term.trim().toLowerCase());
 
-    let list = this.certificates.filter(c => {
-      if (!contains(c.certificateNumber, f.certificateNumber)) return false;
-      if (!contains(c.patientName, f.patientName)) return false;
-      if (!contains(this.fiscalCodeOf(c), f.fiscalCode)) return false;
-      if (!contains(c.assessmentId != null ? String(c.assessmentId) : '', f.assessmentId)) return false;
-      if (f.status && c.status !== f.status) return false;
-      const issue = (c.issueDate ?? '').substring(0, 10);
-      if (f.issueDateFrom && (!issue || issue < f.issueDateFrom)) return false;
-      if (f.issueDateTo && (!issue || issue > f.issueDateTo)) return false;
+    let list = this.reports.filter(r => {
+      if (!contains(r.reportNumber, f.reportNumber)) return false;
+      if (!contains(r.patientName, f.patientName)) return false;
+      if (!contains(this.fiscalCodeOf(r), f.fiscalCode)) return false;
+      if (!contains(r.assessmentId != null ? String(r.assessmentId) : '', f.assessmentId)) return false;
+      const admDate = (r.administrationDate ?? '').substring(0, 10);
+      if (f.administrationDateFrom && (!admDate || admDate < f.administrationDateFrom)) return false;
+      if (f.administrationDateTo && (!admDate || admDate > f.administrationDateTo)) return false;
       return true;
     });
 
@@ -128,16 +124,14 @@ export class CertificateManagementComponent implements OnInit {
     return list;
   }
 
-  private sortValue(c: Certificate, column: string): string | number {
+  private sortValue(r: WhodasReport, column: string): string | number {
     switch (column) {
-      case 'certificateNumber': return c.certificateNumber ?? '';
-      case 'patientName': return c.patientName ?? '';
-      case 'fiscalCode': return this.fiscalCodeOf(c);
-      case 'assessmentId': return c.assessmentId ?? '';
-      case 'issueDate': return c.issueDate ?? '';
-      case 'validUntil': return c.validUntil ?? '';
-      case 'status': return c.status ?? '';
-      case 'overallPercentDisability': return c.overallPercentDisability ?? '';
+      case 'reportNumber': return r.reportNumber ?? '';
+      case 'patientName': return r.patientName ?? '';
+      case 'fiscalCode': return this.fiscalCodeOf(r);
+      case 'assessmentId': return r.assessmentId ?? '';
+      case 'administrationDate': return r.administrationDate ?? '';
+      case 'overallPercentDisability': return r.overallPercentDisability ?? '';
       default: return '';
     }
   }
@@ -161,17 +155,17 @@ export class CertificateManagementComponent implements OnInit {
   }
 
   get totalItems(): number {
-    return this.filteredCertificates.length;
+    return this.filteredReports.length;
   }
 
   get totalPages(): number {
     return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
   }
 
-  get paginatedCertificates(): Certificate[] {
+  get paginatedReports(): WhodasReport[] {
     const page = Math.min(this.currentPage, this.totalPages);
     const start = (page - 1) * this.pageSize;
-    return this.filteredCertificates.slice(start, start + this.pageSize);
+    return this.filteredReports.slice(start, start + this.pageSize);
   }
 
   get pages(): number[] {
@@ -199,45 +193,44 @@ export class CertificateManagementComponent implements OnInit {
 
   clearFilters(): void {
     this.filters = {
-      certificateNumber: '',
+      reportNumber: '',
       patientName: '',
       fiscalCode: '',
       assessmentId: '',
-      status: '',
-      issueDateFrom: '',
-      issueDateTo: ''
+      administrationDateFrom: '',
+      administrationDateTo: ''
     };
     this.currentPage = 1;
   }
 
   loadAll(): void {
-    this.load(this.certificateService.getAll(), 'Impossibile caricare i certificati');
+    this.load(this.reportService.getAll(), 'Impossibile caricare i report WHODAS');
   }
 
-  private load(request: Observable<Certificate[]>, errorMessage: string): void {
+  private load(request: Observable<WhodasReport[]>, errorMessage: string): void {
     this.isLoading = true;
     request.subscribe({
       next: result => {
-        this.certificates = result ?? [];
+        this.reports = result ?? [];
         this.isLoading = false;
         this.currentPage = Math.min(this.currentPage, this.totalPages);
       },
       error: () => {
-        this.certificates = [];
+        this.reports = [];
         this.isLoading = false;
         this.errorModalService.showError(errorMessage);
       }
     });
   }
 
-  onView(certificate: Certificate): void {
-    if (certificate.id == null) {
-      this.selected = certificate;
+  onView(report: WhodasReport): void {
+    if (report.id == null) {
+      this.selected = report;
       return;
     }
-    this.certificateService.findById(certificate.id).subscribe({
+    this.reportService.findById(report.id).subscribe({
       next: detail => this.selected = detail,
-      error: () => this.errorModalService.showError('Impossibile caricare il dettaglio del certificato')
+      error: () => this.errorModalService.showError('Impossibile caricare il dettaglio del report')
     });
   }
 
@@ -248,11 +241,11 @@ export class CertificateManagementComponent implements OnInit {
   onNew(): void {
     this.selected = null;
     this.editingId = null;
-    this.form = { status: 'ISSUED' };
+    this.form = { administrationDate: new Date().toISOString().substring(0, 10) };
     this.submitted = false;
     this.formVisible = true;
-    this.certificateService.getNextCertificateNumber().subscribe({
-      next: nextNum => this.form.certificateNumber = nextNum,
+    this.reportService.getNextReportNumber().subscribe({
+      next: nextNum => this.form.reportNumber = nextNum,
       error: () => {}
     });
   }
@@ -269,6 +262,7 @@ export class CertificateManagementComponent implements OnInit {
               ? Math.floor(assessment.overallPercentDisability * 100) / 100
               : undefined;
             this.form.overallComplexScore = assessment.overallComplexScore;
+            this.form.administrationDate = assessment.createdAt?.substring(0, 10) || new Date().toISOString().substring(0, 10);
             // Fetch patient name separately
             if (assessment.patientId) {
               const patientIdNum = Number(assessment.patientId);
@@ -309,13 +303,12 @@ export class CertificateManagementComponent implements OnInit {
     }
   }
 
-  onEdit(certificate: Certificate): void {
+  onEdit(report: WhodasReport): void {
     this.selected = null;
-    this.editingId = certificate.id ?? null;
+    this.editingId = report.id ?? null;
     this.form = {
-      ...certificate,
-      issueDate: (certificate.issueDate ?? '').substring(0, 10),
-      validUntil: (certificate.validUntil ?? '').substring(0, 10)
+      ...report,
+      administrationDate: (report.administrationDate ?? '').substring(0, 10)
     };
     this.submitted = false;
     this.formVisible = true;
@@ -348,8 +341,10 @@ export class CertificateManagementComponent implements OnInit {
       next: (assessments) => {
         if (assessments && assessments.length) {
           const last = assessments[assessments.length - 1];
-          this.form.assessmentId = last.id;
-          this.onAssessmentBlur();
+          if (last.id != null) {
+            this.form.assessmentId = last.id;
+            this.onAssessmentBlur();
+          }
         }
       },
       error: () => {}
@@ -382,18 +377,19 @@ export class CertificateManagementComponent implements OnInit {
     if (!this.isFormValid()) {
       return;
     }
-    const payload: Certificate = {
+    const payload: WhodasReport = {
       ...this.form,
-      issueDate: this.form.issueDate || undefined,
-      validUntil: this.form.validUntil || undefined,
       overallPercentDisability: this.form.overallPercentDisability != null
         ? Math.ceil(Number(this.form.overallPercentDisability))
         : undefined
     };
+    if (this.form.administrationDate) {
+      payload.administrationDate = this.form.administrationDate;
+    }
     this.isSaving = true;
     const request = this.editingId != null
-      ? this.certificateService.update(this.editingId, payload)
-      : this.certificateService.create(payload);
+      ? this.reportService.update(this.editingId, payload)
+      : this.reportService.create(payload);
     request.subscribe({
       next: () => {
         this.isSaving = false;
@@ -402,35 +398,25 @@ export class CertificateManagementComponent implements OnInit {
       },
       error: () => {
         this.isSaving = false;
-        this.errorModalService.showError('Impossibile salvare il certificato');
+        this.errorModalService.showError('Impossibile salvare il report WHODAS');
       }
     });
   }
 
-  onDelete(certificate: Certificate): void {
-    if (certificate.id == null) {
+  onDelete(report: WhodasReport): void {
+    if (report.id == null) {
       return;
     }
-    if (!confirm(`Eliminare il certificato ${certificate.certificateNumber ?? certificate.id}?`)) {
+    if (!confirm(`Eliminare il report ${report.reportNumber ?? report.id}?`)) {
       return;
     }
-    this.certificateService.delete(certificate.id).subscribe({
+    this.reportService.delete(report.id).subscribe({
       next: () => this.loadAll(),
-      error: () => this.errorModalService.showError('Impossibile eliminare il certificato')
+      error: () => this.errorModalService.showError('Impossibile eliminare il report')
     });
   }
 
-  statusClass(status?: string): string {
-    switch (status) {
-      case 'ISSUED': return 'bg-success';
-      case 'DRAFT': return 'bg-secondary';
-      case 'REVOKED': return 'bg-danger';
-      case 'EXPIRED': return 'bg-warning text-dark';
-      default: return 'bg-light text-dark';
-    }
-  }
-
-  trackById(_index: number, c: Certificate): number | string | undefined {
-    return c.id ?? c.certificateNumber;
+  trackById(_index: number, r: WhodasReport): number | string | undefined {
+    return r.id ?? r.reportNumber;
   }
 }

@@ -49,7 +49,7 @@ public class Assessment {
     private String language = "it-IT";
 
     @Column(name = "interviewer", length = 100)
-    @Schema(description = "Interviewer name", example = "Dr. Bianchi")
+    @Schema(description = "Interviewer name (legacy)", example = "Dr. Bianchi")
     private String interviewer;
 
     @Column(name = "notes", columnDefinition = "TEXT")
@@ -121,4 +121,46 @@ public class Assessment {
     @Column(name = "registered_user_uid", length = 100)
     @Schema(description = "UID dell'utenza registrata proprietaria della valutazione (ldap_uid)", example = "testuser")
     private String registeredUserUid;
+
+    // =====================================================================
+    // METADATA PER MODALITÀ PROXY (vademecum INPS)
+    // =====================================================================
+    @Column(name = "proxy_first_name", length = 100)
+    @Schema(description = "Nome del compilatore proxy (familiare/caregiver/rappresentante legale)")
+    private String proxyFirstName;
+
+    @Column(name = "proxy_last_name", length = 100)
+    @Schema(description = "Cognome del compilatore proxy")
+    private String proxyLastName;
+
+    @Column(name = "proxy_fiscal_code", length = 16)
+    @Schema(description = "Codice fiscale del compilatore proxy")
+    private String proxyFiscalCode;
+
+    @Column(name = "proxy_relationship", length = 100)
+    @Schema(description = "Legame con il richiedente (coniuge, figlio, tutore, amministratore di sostegno, ecc.)")
+    private String proxyRelationship;
+
+    @Column(name = "proxy_legal_decree", length = 255)
+    @Schema(description = "Estremi decreto di nomina se figura giuridica (tutore, amministratore di sostegno)")
+    private String proxyLegalDecree;
+
+    // =====================================================================
+    // METADATA PER MODALITÀ INTERVISTATORE (vademecum INPS)
+    // =====================================================================
+    @Column(name = "interviewer_first_name", length = 100)
+    @Schema(description = "Nome dell'intervistatore che ha somministrato il questionario")
+    private String interviewerFirstName;
+
+    @Column(name = "interviewer_last_name", length = 100)
+    @Schema(description = "Cognome dell'intervistatore")
+    private String interviewerLastName;
+
+    @Column(name = "interviewer_qualification", length = 100)
+    @Schema(description = "Qualifica dell'intervistatore (medico INPS, operatore patronato, MMG, ecc.)")
+    private String interviewerQualification;
+
+    @Column(name = "interviewer_family_members", columnDefinition = "TEXT")
+    @Schema(description = "Familiari presenti a supporto durante l'intervista (facoltativo)")
+    private String interviewerFamilyMembers;
 }

@@ -8,6 +8,8 @@ import { ErrorModalService } from '../../services/error-modal.service';
 import { Patient, PatientService } from '../../services/patient.service';
 import { AssessmentService, Assessment, TypeCompileQuest } from '../../services/assessment.service';
 import { AssessmentPdfService } from '../../services/assessment-pdf.service';
+import { DocumentService, DocumentTemplateParams } from '../../services/document.service';
+import { QuestionnaireRunnerService, QuestionnaireVersion } from '../../services/questionnaire-runner.service';
 
 type SortDirection = 'asc' | 'desc' | '';
 
@@ -52,10 +54,23 @@ export class QuestionnaireAssessmentComponent implements OnInit {
   showTypeSelector = false;
   selectedType: TypeCompileQuest | null = null;
 
+  // Two-step type selector
+  typeSelectorStep = 1; // 1 = mode selection, 2 = item count selection
+  selectedMode: 'interviewer' | 'self' | 'proxy' | null = null;
+  selectedItemCount: 12 | 36 | null = null;
+
+  // Template download modal
+  showTemplateDownloadModal = false;
+  questionnaireVersions: QuestionnaireVersion[] = [];
+  selectedVersionForDownload: QuestionnaireVersion | null = null;
+  isDownloadingTemplate = false;
+
   constructor(
     private patientService: PatientService,
     private assessmentService: AssessmentService,
     private pdfService: AssessmentPdfService,
+    private documentService: DocumentService,
+    private questionnaireRunnerService: QuestionnaireRunnerService,
     private router: Router,
     private route: ActivatedRoute,
     private errorModalService: ErrorModalService
@@ -64,6 +79,7 @@ export class QuestionnaireAssessmentComponent implements OnInit {
   ngOnInit(): void {
     this.loadPatients();
     this.loadTypeCompileQuests();
+    this.loadQuestionnaireVersions();
 
     const patientId = this.route.snapshot.paramMap.get('patientId');
     if (patientId) {
@@ -76,6 +92,10 @@ export class QuestionnaireAssessmentComponent implements OnInit {
         error: () => this.errorModalService.showError('Paziente non trovato')
       });
     }
+  }
+
+  loadQuestionnaireVersions(): void {
+    this.questionnaireVersions = this.questionnaireRunnerService.getVersions();
   }
 
   loadTypeCompileQuests(): void {
@@ -266,21 +286,54 @@ export class QuestionnaireAssessmentComponent implements OnInit {
       this.showPatientSelector = false;
       this.showTypeSelector = true;
       this.selectedType = null;
+      this.typeSelectorStep = 1;
+      this.selectedMode = null;
+      this.selectedItemCount = null;
     }
   }
 
-  selectType(type: TypeCompileQuest): void {
-    this.selectedType = type;
+  selectMode(mode: 'interviewer' | 'self' | 'proxy'): void {
+    this.selectedMode = mode;
+    if (mode === 'proxy') {
+      // Proxy is always 36 items
+      this.selectedItemCount = 36;
+      this.confirmStartAssessment();
+    } else {
+      this.typeSelectorStep = 2;
+    }
+  }
+
+  selectItemCount(count: 12 | 36): void {
+    this.selectedItemCount = count;
+  }
+
+  goBackToModeSelection(): void {
+    this.typeSelectorStep = 1;
+    this.selectedItemCount = null;
   }
 
   confirmStartAssessment(): void {
-    if (!this.selectedType) {
+    if (!this.selectedMode || !this.selectedItemCount) {
       this.errorModalService.showError('Seleziona un tipo di compilazione');
       return;
     }
+
+    // Map mode + itemCount to compileTypeId
+    const compileTypeMap: Record<string, Record<number, number>> = {
+      self: { 12: 5, 36: 2 },           // 5=12-self, 2=36-self
+      interviewer: { 12: 4, 36: 7 },    // 4=12-interviewer, 7=12+24-interviewer
+      proxy: { 36: 3 }                  // 3=36-proxy
+    };
+
+    const compileTypeId = compileTypeMap[this.selectedMode]?.[this.selectedItemCount];
+    if (!compileTypeId) {
+      this.errorModalService.showError('Combinazione non valida');
+      return;
+    }
+
     if (this.selectedPatient?.id) {
       this.router.navigate(['/assessment/run', this.selectedPatient.id], {
-        state: { compileTypeId: this.selectedType.id }
+        state: { compileTypeId }
       });
     }
   }
@@ -288,6 +341,9 @@ export class QuestionnaireAssessmentComponent implements OnInit {
   cancelTypeSelector(): void {
     this.showTypeSelector = false;
     this.selectedType = null;
+    this.typeSelectorStep = 1;
+    this.selectedMode = null;
+    this.selectedItemCount = null;
   }
 
   onDownloadPdf(assessment: Assessment): void {
@@ -353,5 +409,134 @@ export class QuestionnaireAssessmentComponent implements OnInit {
 
   trackByAssessmentId(index: number, assessment: Assessment): number {
     return assessment.id || index;
+  }
+
+  // Helper methods for two-step type selector
+  getModeLabel(mode: 'interviewer' | 'self' | 'proxy'): string {
+    switch (mode) {
+      case 'self': return 'Autosomministrato';
+      case 'interviewer': return 'Somministrato da un intervistatore';
+      case 'proxy': return 'Proxy (Familiare/Caregiver)';
+    }
+  }
+
+  get12ItemPdfLabel(mode: 'interviewer' | 'self'): string {
+    switch (mode) {
+      case 'self': return '05 - 12 item autosomministrata.pdf';
+      case 'interviewer': return '04 - 12 item intervistatore.pdf';
+    }
+  }
+
+  get36ItemPdfLabel(mode: 'interviewer' | 'self'): string {
+    switch (mode) {
+      case 'self': return '02 - 36 item autosomministrata.pdf';
+      case 'interviewer': return '07 - 12+24 item intervistatore.pdf';
+    }
+  }
+
+  // Helper methods for assessment table
+  getAssessmentItemCount(assessment: Assessment): string {
+    if (!assessment.compileTypeId) return '-';
+    // Map compileTypeId to item count
+    const itemCountMap: Record<number, number> = {
+      1: 36,  // 36-interviewer (old mapping)
+      2: 36,  // 36-self
+      3: 36,  // 36-proxy
+      4: 12,  // 12-interviewer
+      5: 12,  // 12-self
+      6: 12,  // 12-proxy
+      7: 36   // 12+24-interviewer
+    };
+    const count = itemCountMap[assessment.compileTypeId];
+    return count ? `${count} Domande` : '-';
+  }
+
+  getAssessmentCompileType(assessment: Assessment): string {
+    if (!assessment.compileTypeId) return '-';
+    const typeMap: Record<number, string> = {
+      1: 'Intervistatore',
+      2: 'Autosomministrato',
+      3: 'Proxy',
+      4: 'Intervistatore',
+      5: 'Autosomministrato',
+      6: 'Proxy',
+      7: 'Intervistatore (12+24)'
+    };
+    return typeMap[assessment.compileTypeId] || '-';
+  }
+
+  // Template download modal methods
+  openTemplateDownloadModal(): void {
+    this.selectedVersionForDownload = null;
+    this.showTemplateDownloadModal = true;
+  }
+
+  closeTemplateDownloadModal(): void {
+    this.showTemplateDownloadModal = false;
+    this.selectedVersionForDownload = null;
+  }
+
+  selectVersionForDownload(version: QuestionnaireVersion): void {
+    this.selectedVersionForDownload = version;
+  }
+
+  downloadEmptyTemplate(): void {
+    if (!this.selectedVersionForDownload || !this.selectedPatient?.id) {
+      this.errorModalService.showError('Seleziona un tipo di questionario e un paziente');
+      return;
+    }
+
+    this.isDownloadingTemplate = true;
+
+    // Map version ID to compileTypeId for backend
+    const versionToCompileTypeId: Record<string, number> = {
+      '36-interviewer': 1,
+      '36-self': 2,
+      '36-proxy': 3,
+      '12-interviewer': 4,
+      '12-self': 5,
+      '12-proxy': 6,
+      '12+24-interviewer': 7,
+    };
+
+    const compileTypeId = versionToCompileTypeId[this.selectedVersionForDownload.id];
+    
+    const params: DocumentTemplateParams = {
+      patientId: this.selectedPatient.id,
+      compileTypeId,
+      fillAnswers: false,
+      disposition: 'attachment'
+    };
+
+    this.documentService.downloadTemplate(params).subscribe({
+      next: (blob) => {
+        const filename = `WHODAS2.0_${this.selectedVersionForDownload!.name.replace(/[^a-zA-Z0-9]/g, '_')}_${this.selectedPatient!.fiscalCode || 'NOCF'}_${new Date().toISOString().slice(0, 10)}.pdf`;
+        this.documentService.triggerDownload(blob, filename);
+        this.isDownloadingTemplate = false;
+        this.closeTemplateDownloadModal();
+      },
+      error: (err) => {
+        this.isDownloadingTemplate = false;
+        const msg = err?.message || err?.error?.message || 'Errore sconosciuto';
+        this.errorModalService.showError('Errore durante il download del modello: ' + msg);
+      }
+    });
+  }
+
+  get typeSelectorAlertMessage(): string {
+    if (this.typeSelectorStep === 1) {
+      return `Seleziona la modalit&#224; con cui verr&#224; compilato il questionario per <strong>${this.selectedPatient?.firstName} ${this.selectedPatient?.lastName}</strong>.`;
+    } else {
+      return `Hai scelto <strong>${this.getModeLabel(this.selectedMode!)}</strong>. Seleziona il numero di domande.`;
+    }
+  }
+
+  getVersionModeLabel(mode: string): string {
+    switch (mode) {
+      case 'interviewer': return 'Intervistatore';
+      case 'self': return 'Autosomministrata';
+      case 'proxy': return 'Proxy';
+      default: return mode;
+    }
   }
 }
