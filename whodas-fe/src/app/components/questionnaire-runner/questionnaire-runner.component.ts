@@ -101,7 +101,7 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
           }
           
           this.questionnaireService.initializeQuestionnaire(this.patientId, versionId);
-          this.setVersionFromCompileType(this.compileTypeId);
+this.setVersionFromCompileType(this.compileTypeId ?? 1);
           this.subscribeToQuestionnaireState();
         }
       })
