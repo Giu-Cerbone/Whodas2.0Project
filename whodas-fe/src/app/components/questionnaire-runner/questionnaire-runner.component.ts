@@ -284,11 +284,11 @@ this.subscriptions.add(
   }
 
   isProxyMode(): boolean {
-    return this.questionnaireService.getCurrentVersion()?.mode === 'proxy';
+    return (this.questionnaireService.getCurrentVersion()?.mode || 'interviewer') === 'proxy';
   }
 
   isInterviewerMode(): boolean {
-    return this.questionnaireService.getCurrentVersion()?.mode === 'interviewer';
+    return (this.questionnaireService.getCurrentVersion()?.mode || 'interviewer') === 'interviewer';
   }
 
   getRelationshipOptions(): string[] {
