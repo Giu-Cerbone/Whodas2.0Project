@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 
@@ -11,7 +12,7 @@ import { QuestionnaireRunnerService, QuestionnaireItem, QuestionnaireDomain, Que
 @Component({
   selector: 'app-questionnaire-runner',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './questionnaire-runner.component.html',
   styleUrls: ['./questionnaire-runner.component.css']
 })
