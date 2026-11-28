@@ -417,7 +417,10 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   getQuestionnaireTitle(): string {
     const version = this.questionnaireService.getCurrentVersion();
     if (version) {
-      return `WHODAS 2.0 - ${version.name}`;
+      // version.name es: "WHODAS 2.0 - 36 item (Intervistatore)"
+      // Estrae solo la parte dopo "WHODAS 2.0 - "
+      const nameWithoutPrefix = version.name.replace('WHODAS 2.0 - ', '');
+      return `WHODAS 2.0 - Questionario - ${nameWithoutPrefix}`;
     }
     return 'WHODAS 2.0 - Questionario';
   }
