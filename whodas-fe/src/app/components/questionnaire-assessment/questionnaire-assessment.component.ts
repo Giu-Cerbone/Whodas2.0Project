@@ -332,9 +332,9 @@ export class QuestionnaireAssessmentComponent implements OnInit {
     }
 
     if (this.selectedPatient?.id) {
-      this.router.navigate(['/assessment/run', this.selectedPatient.id], {
-        state: { compileTypeId }
-      });
+      // Save compileTypeId in sessionStorage for lazy-loaded component
+      sessionStorage.setItem('pendingCompileTypeId', compileTypeId.toString());
+      this.router.navigate(['/assessment/run', this.selectedPatient.id]);
     }
   }
 

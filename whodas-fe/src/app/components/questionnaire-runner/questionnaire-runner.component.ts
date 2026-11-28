@@ -38,6 +38,7 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   showResults = false;
   assessmentResult: any = null;
   domainScores: DomainScore[] = [];
+  questionnaireInitialized = false;
   
   // Metadata collection modal
   showMetadataModal = false;
@@ -108,6 +109,7 @@ ngOnInit(): void {
         console.log('[QuestionnaireRunner] Domains count:', this.questionnaireService.getDomains().length);
         console.log('[QuestionnaireRunner] Items count:', this.questionnaireService.getAllItems().length);
         
+        this.questionnaireInitialized = true;
         this.subscribeToQuestionnaireState();
         
         this.pendingCompileTypeId = null;
@@ -121,7 +123,7 @@ ngOnInit(): void {
         pendingCompileTypeId: this.pendingCompileTypeId,
         patientLoaded,
         pendingPatientId: this.pendingPatientId,
-        metadataCompleted: this.metadataCompleted
+        metadataCompleted: this.metadataCompleted,
       });
       if (this.pendingCompileTypeId !== null && patientLoaded && this.pendingPatientId !== null && !this.metadataCompleted) {
         const versionId = this.getVersionIdFromCompileType(this.pendingCompileTypeId);
@@ -149,28 +151,15 @@ ngOnInit(): void {
       }
     };
     
-    // 1. Capture navigation state DURING navigation (before it completes)
-    this.subscriptions.add(
-      this.router.events.pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd)
-      ).subscribe((event: NavigationEnd) => {
-        const nav = this.router.getCurrentNavigation();
-        if (nav?.extras?.state?.['compileTypeId']) {
-          this.pendingCompileTypeId = nav.extras.state['compileTypeId'];
-          console.log('[QuestionnaireRunner] Captured compileTypeId during navigation:', this.pendingCompileTypeId);
-        }
-        showMetadataModalIfNeeded();
-      })
-    );
-    
-    // 2. Also check history.state immediately (for non-lazy navigation)
-    const immediateState = history.state;
-    if (immediateState && immediateState['compileTypeId']) {
-      this.pendingCompileTypeId = immediateState['compileTypeId'];
-      console.log('[QuestionnaireRunner] Captured compileTypeId from history.state:', this.pendingCompileTypeId);
+    // 1. Read compileTypeId from sessionStorage (set by assessment component before navigation)
+    const storedCompileTypeId = sessionStorage.getItem('pendingCompileTypeId');
+    if (storedCompileTypeId) {
+      this.pendingCompileTypeId = +storedCompileTypeId;
+      sessionStorage.removeItem('pendingCompileTypeId'); // Clear after reading
+      console.log('[QuestionnaireRunner] Captured compileTypeId from sessionStorage:', this.pendingCompileTypeId);
     }
     
-    // 3. Subscribe to route params - when patientId arrives, trigger processing
+    // 2. Subscribe to route params - when patientId arrives, trigger processing
     this.subscriptions.add(
       this.route.paramMap.subscribe(params => {
         const id = params.get('patientId');
@@ -316,6 +305,7 @@ ngOnInit(): void {
   }
 
   onWorksOrStudiesChange(value: boolean): void {
+    console.log('[DEBUG] onWorksOrStudiesChange called:', value);
     this.worksOrStudies = value;
   }
 
@@ -383,6 +373,7 @@ ngOnInit(): void {
   onMetadataNext(): void {
     const mode = this.questionnaireService.getCurrentVersion()?.mode || 'interviewer';
     const hasConditionalItems = this.questionnaireService.getCurrentVersion()?.domains?.some(d => d.items.some(i => i.conditional)) || false;
+    console.log('[DEBUG] onMetadataNext called:', { metadataStep: this.metadataStep, mode, hasConditionalItems, worksOrStudies: this.worksOrStudies });
     
     if (this.metadataStep === 1) {
       // Proxy info step
@@ -392,6 +383,7 @@ ngOnInit(): void {
       }
       // Go to branching question if version has conditional items
       if (hasConditionalItems) {
+        console.log('[DEBUG] Step 1 -> Step 3 (branching)');
         this.metadataStep = 3;
         return;
       }
@@ -403,11 +395,13 @@ ngOnInit(): void {
       }
       // Go to branching question if version has conditional items
       if (hasConditionalItems) {
+        console.log('[DEBUG] Step 2 -> Step 3 (branching)');
         this.metadataStep = 3;
         return;
       }
     } else if (this.metadataStep === 3) {
       // Branching question step - worksOrStudies is already set via onWorksOrStudiesChange
+      console.log('[DEBUG] Step 3 (branching) -> initializing questionnaire');
       // Proceed to initialize questionnaire
     }
     
@@ -431,6 +425,7 @@ ngOnInit(): void {
       console.log('[QuestionnaireRunner] Domains count:', this.questionnaireService.getDomains().length);
       console.log('[QuestionnaireRunner] Items count:', this.questionnaireService.getAllItems().length);
       
+      this.questionnaireInitialized = true;
       this.subscribeToQuestionnaireState();
       
       this.pendingCompileTypeId = null;
