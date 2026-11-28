@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 
 import { ErrorModalService } from '../../services/error-modal.service';
 import { Patient, PatientService } from '../../services/patient.service';
@@ -21,6 +22,7 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   patientId: number | null = null;
   compileTypeId: number | null = null;
   currentVersion: QuestionnaireVersion | null = null;
+  private navigationState: any = null;
   
   domains: QuestionnaireDomain[] = [];
   currentItem: QuestionnaireItem | null = null;
@@ -79,51 +81,69 @@ ngOnInit(): void {
     this.domains = this.questionnaireService.getDomains();
     this.scaleLabels = this.questionnaireService.getScaleLabels();
     
-    // Recupera il tipo di compilazione dallo stato di navigazione (funziona anche con lazy-loading)
-    const navState = this.router.getCurrentNavigation()?.extras.state || history.state;
-    if (navState && navState['compileTypeId']) {
-      this.compileTypeId = navState['compileTypeId'];
-      this.setVersionFromCompileType(navState['compileTypeId']);
+    let pendingCompileTypeId: number | null = null;
+    let pendingPatientId: number | null = null;
+    let patientLoaded = false;
+    
+    const processNavigation = () => {
+      if (pendingCompileTypeId !== null && patientLoaded && pendingPatientId !== null) {
+        this.compileTypeId = pendingCompileTypeId;
+        const versionId = this.getVersionIdFromCompileType(pendingCompileTypeId);
+        console.log('[QuestionnaireRunner] Received compileTypeId:', pendingCompileTypeId, '-> versionId:', versionId);
+        
+        this.questionnaireService.initializeQuestionnaire(pendingPatientId, versionId);
+        this.setVersionFromCompileType(pendingCompileTypeId);
+        
+        console.log('[QuestionnaireRunner] Current version:', this.questionnaireService.getCurrentVersion()?.name);
+        console.log('[QuestionnaireRunner] Domains count:', this.questionnaireService.getDomains().length);
+        console.log('[QuestionnaireRunner] Items count:', this.questionnaireService.getAllItems().length);
+        
+        this.subscribeToQuestionnaireState();
+        
+        const currentVersion = this.questionnaireService.getCurrentVersion();
+        const mode = currentVersion?.mode || 'interviewer';
+        if (mode === 'proxy' || mode === 'interviewer') {
+          this.resetMetadataForms();
+          this.metadataStep = mode === 'proxy' ? 1 : 2;
+          this.showMetadataModal = true;
+        }
+        
+        pendingCompileTypeId = null;
+        pendingPatientId = null;
+      }
+    };
+    
+    // 1. Capture navigation state DURING navigation (before it completes)
+    this.subscriptions.add(
+      this.router.events.pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd)
+      ).subscribe((event: NavigationEnd) => {
+        const nav = this.router.getCurrentNavigation();
+        if (nav?.extras?.state?.['compileTypeId']) {
+          pendingCompileTypeId = nav.extras.state['compileTypeId'];
+          console.log('[QuestionnaireRunner] Captured compileTypeId during navigation:', pendingCompileTypeId);
+        }
+        processNavigation();
+      })
+    );
+    
+    // 2. Also check history.state immediately (for non-lazy navigation)
+    const immediateState = history.state;
+    if (immediateState && immediateState['compileTypeId']) {
+      pendingCompileTypeId = immediateState['compileTypeId'];
+      console.log('[QuestionnaireRunner] Captured compileTypeId from history.state:', pendingCompileTypeId);
     }
     
+    // 3. Subscribe to route params - when patientId arrives, trigger processing
     this.subscriptions.add(
       this.route.paramMap.subscribe(params => {
         const id = params.get('patientId');
         if (id) {
           this.patientId = +id;
+          pendingPatientId = this.patientId;
           this.loadPatient(this.patientId);
-          
-          // Determina versionId PRIMA di inizializzare
-          const navState = this.router.getCurrentNavigation()?.extras.state || history.state;
-          let versionId = '36-interviewer';
-          let compileTypeId = 1;
-          
-          if (navState && navState['compileTypeId']) {
-            compileTypeId = navState['compileTypeId'];
-            versionId = this.getVersionIdFromCompileType(compileTypeId);
-            console.log('[QuestionnaireRunner] Received compileTypeId:', compileTypeId, '-> versionId:', versionId);
-          } else {
-            console.warn('[QuestionnaireRunner] No compileTypeId in navigation state, using default:', versionId);
-          }
-          
-          this.compileTypeId = compileTypeId;
-          this.questionnaireService.initializeQuestionnaire(this.patientId, versionId);
-          this.setVersionFromCompileType(compileTypeId);
-          
-          console.log('[QuestionnaireRunner] Current version:', this.questionnaireService.getCurrentVersion()?.name);
-          console.log('[QuestionnaireRunner] Domains count:', this.questionnaireService.getDomains().length);
-          console.log('[QuestionnaireRunner] Items count:', this.questionnaireService.getAllItems().length);
-          
-          this.subscribeToQuestionnaireState();
-          
-          // Show metadata modal BEFORE starting questionnaire for proxy/interviewer modes
-          const currentVersion = this.questionnaireService.getCurrentVersion();
-          const mode = currentVersion?.mode || 'interviewer';
-          if (mode === 'proxy' || mode === 'interviewer') {
-            this.resetMetadataForms();
-            this.metadataStep = mode === 'proxy' ? 1 : 2;
-            this.showMetadataModal = true;
-          }
+          patientLoaded = true;
+          processNavigation();
         }
       })
     );
@@ -189,7 +209,14 @@ ngOnInit(): void {
           this.currentItem = this.questionnaireService.getCurrentItem();
           this.responses = new Map(state.responses);
           this.worksOrStudies = state.responses.has('worksOrStudies');
-          this.showWorksOrStudiesQuestion = this.currentItemIndex === 24 && !this.worksOrStudies; // After D5.4
+          
+          // Determine if we should show the works/studies branching question
+          // For 12-item version: before the first conditional item (D5.5/S12 at order 12 -> index 11)
+          // For 36-item version: after D5.4 (index 24)
+          const is12ItemVersion = this.questionnaireService.getCurrentVersion()?.itemCount === 12;
+          const branchingIndex = is12ItemVersion ? 11 : 24; // S11 for 12-item, D5.4 for 36-item
+          this.showWorksOrStudiesQuestion = this.currentItemIndex === branchingIndex && !this.worksOrStudies;
+          
           this.progress = this.questionnaireService.getProgress();
           this.isComplete = this.questionnaireService.isComplete();
         }
@@ -222,7 +249,9 @@ ngOnInit(): void {
   previous(): void {
     this.questionnaireService.previousItem();
     // Re-show works/studies question if going back
-    if (this.currentItemIndex === 24) {
+    const is12ItemVersion = this.questionnaireService.getCurrentVersion()?.itemCount === 12;
+    const branchingIndex = is12ItemVersion ? 11 : 24;
+    if (this.currentItemIndex === branchingIndex) {
       this.showWorksOrStudiesQuestion = true;
     }
   }
@@ -264,6 +293,8 @@ ngOnInit(): void {
     this.proxyRespondent = { firstName: '', lastName: '', fiscalCode: '', relationship: '', legalDecree: '' };
     this.interviewerInfo = { firstName: '', lastName: '', qualification: '', familyMembersPresent: '' };
     this.metadataSubmitted = false;
+    this.worksOrStudies = false;
+    this.showWorksOrStudiesQuestion = true;
   }
 
   getMetadataModalTitle(): string {
