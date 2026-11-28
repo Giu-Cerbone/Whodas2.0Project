@@ -36,7 +36,7 @@
     </div>
     <div class="card-body py-3">
       <div class="d-flex flex-wrap gap-3" role="tablist">
-        <button *ngFor="let domain of domains"
+        <button *ngFor="let domain of questionnaireService.getDomains()"
                 class="btn btn-sm px-3 py-3 rounded-pill border-2 shadow-sm transition-all"
                 [class.btn-primary]="isCurrentDomain(domain)"
                 [class.btn-outline-primary]="!isCurrentDomain(domain)"

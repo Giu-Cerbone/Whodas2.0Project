@@ -69,7 +69,7 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
     private router: Router,
     private patientService: PatientService,
     private assessmentService: AssessmentService,
-    private questionnaireService: QuestionnaireRunnerService,
+    public questionnaireService: QuestionnaireRunnerService,
     private errorModalService: ErrorModalService
   ) {}
 
@@ -91,7 +91,17 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
         if (id) {
           this.patientId = +id;
           this.loadPatient(this.patientId);
-          this.questionnaireService.initializeQuestionnaire(this.patientId);
+          
+          // Determina versionId PRIMA di inizializzare
+          const navState = history.state;
+          let versionId = '36-interviewer';
+          if (navState && navState.compileTypeId) {
+            this.compileTypeId = navState.compileTypeId;
+            versionId = this.getVersionIdFromCompileType(navState.compileTypeId);
+          }
+          
+          this.questionnaireService.initializeQuestionnaire(this.patientId, versionId);
+          this.setVersionFromCompileType(this.compileTypeId);
           this.subscribeToQuestionnaireState();
         }
       })
@@ -124,6 +134,19 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
     this.questionnaireService.setVersion(versionId);
     this.currentVersion = this.questionnaireService.getCurrentVersion();
     this.domains = this.questionnaireService.getDomains();
+  }
+
+  private getVersionIdFromCompileType(compileTypeId: number): string {
+    const versionMap: Record<number, string> = {
+      1: '36-interviewer',
+      2: '36-self',
+      3: '36-proxy',
+      4: '12-interviewer',
+      5: '12-self',
+      6: '12-proxy',
+      7: '12+24-interviewer',
+    };
+    return versionMap[compileTypeId] || '36-interviewer';
   }
 
   ngOnDestroy(): void {
