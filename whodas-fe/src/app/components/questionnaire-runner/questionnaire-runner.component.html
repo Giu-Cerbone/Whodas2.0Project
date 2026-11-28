@@ -382,6 +382,50 @@
             </div>
           </div>
         }
+        
+        @if (metadataStep === 3) {
+              <!-- Branching Question: Works/Studies -->
+              <div class="card border-warning mb-4">
+                <div class="card-header bg-warning bg-opacity-10">
+                  <h6 class="mb-0"><i class="fas fa-briefcase me-2 text-warning"></i>Domanda di Ramificazione (D5.5-D5.8)</h6>
+                </div>
+                <div class="card-body">
+                  <form (ngSubmit)="onMetadataNext()">
+                    <p class="small text-muted mb-4">Il paziente lavora (lavoro dipendente, autonomo, non retribuito) o frequenta la scuola?</p>
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <button type="button"
+                                class="btn btn-lg w-100 py-3 border-3 rounded-3"
+                                [class.btn-success]="worksOrStudies"
+                                [class.btn-outline-success]="!worksOrStudies"
+                                (click)="onWorksOrStudiesChange(true)">
+                          <i class="fas fa-check-circle me-2"></i>Sì
+                        </button>
+                      </div>
+                      <div class="col-md-6">
+                        <button type="button"
+                                class="btn btn-lg w-100 py-3 border-3 rounded-3"
+                                [class.btn-secondary]="!worksOrStudies"
+                                [class.btn-outline-secondary]="worksOrStudies"
+                                (click)="onWorksOrStudiesChange(false)">
+                          <i class="fas fa-times-circle me-2"></i>No
+                        </button>
+                      </div>
+                    </div>
+                    <small class="text-muted d-block mt-3"><i class="fas fa-info-circle me-1"></i>Se "No", le domande D5.5-D5.8 verranno saltate.</small>
+                    
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                      <button type="button" class="btn btn-outline-secondary" (click)="cancelMetadataModal()">
+                        <i class="fas fa-times me-1"></i> Annulla
+                      </button>
+                      <button type="submit" class="btn btn-warning" [disabled]="worksOrStudies === false && worksOrStudies !== true">
+                        <i class="fas fa-arrow-right me-1"></i> Continua
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            }
           </div>
         </div>
       </div>
