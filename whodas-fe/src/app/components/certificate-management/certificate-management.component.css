@@ -94,3 +94,12 @@
 .filter-card .card-header {
   background-color: #d1e6fb;
 }
+
+.modal-content {
+  cursor: default;
+}
+
+.modal-header .btn-close,
+.modal-footer .btn {
+  cursor: pointer;
+}
