@@ -44,12 +44,12 @@
         <div class="card-body p-0">
           <div class="list-group list-group-flush">
             <ng-container *ngFor="let patient of recentPatients">
-              <a *ngIf="patient.id" class="list-group-item list-group-item-action" [routerLink]="['/patients/edit', patient.id]">
+              <div *ngIf="patient.id" class="list-group-item">
                 <div class="d-flex w-100 justify-content-between">
                   <h6 class="mb-1">{{ patient.firstName }} {{ patient.lastName }}</h6>
                   <small>{{ patient.fiscalCode || '-' }}</small>
                 </div>
-              </a>
+              </div>
             </ng-container>
             <div *ngIf="recentPatients.length === 0" class="list-group-item text-center text-muted py-4">
               Nessun paziente registrato
