@@ -85,7 +85,7 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
       this.setVersionFromCompileType(navState.compileTypeId);
     }
     
-    this.subscriptions.add(
+this.subscriptions.add(
       this.route.paramMap.subscribe(params => {
         const id = params.get('patientId');
         if (id) {
@@ -95,14 +95,34 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
           // Determina versionId PRIMA di inizializzare
           const navState = history.state;
           let versionId = '36-interviewer';
+          let compileTypeId = 1;
+          
           if (navState && navState.compileTypeId) {
-            this.compileTypeId = navState.compileTypeId;
-            versionId = this.getVersionIdFromCompileType(navState.compileTypeId);
+            compileTypeId = navState.compileTypeId;
+            versionId = this.getVersionIdFromCompileType(compileTypeId);
+            console.log('[QuestionnaireRunner] Received compileTypeId:', compileTypeId, '-> versionId:', versionId);
+          } else {
+            console.warn('[QuestionnaireRunner] No compileTypeId in navigation state, using default:', versionId);
           }
           
+          this.compileTypeId = compileTypeId;
           this.questionnaireService.initializeQuestionnaire(this.patientId, versionId);
-this.setVersionFromCompileType(this.compileTypeId ?? 1);
+          this.setVersionFromCompileType(compileTypeId);
+          
+          console.log('[QuestionnaireRunner] Current version:', this.questionnaireService.getCurrentVersion()?.name);
+          console.log('[QuestionnaireRunner] Domains count:', this.questionnaireService.getDomains().length);
+          console.log('[QuestionnaireRunner] Items count:', this.questionnaireService.getAllItems().length);
+          
           this.subscribeToQuestionnaireState();
+          
+          // Show metadata modal BEFORE starting questionnaire for proxy/interviewer modes
+          const currentVersion = this.questionnaireService.getCurrentVersion();
+          const mode = currentVersion?.mode || 'interviewer';
+          if (mode === 'proxy' || mode === 'interviewer') {
+            this.resetMetadataForms();
+            this.metadataStep = mode === 'proxy' ? 1 : 2;
+            this.showMetadataModal = true;
+          }
         }
       })
     );
@@ -236,22 +256,7 @@ this.setVersionFromCompileType(this.compileTypeId ?? 1);
       this.errorModalService.showError('Completare tutte le domande prima di procedere');
       return;
     }
-
-    this.assessmentResult = this.questionnaireService.calculateScores(this.worksOrStudies);
-    this.domainScores = this.assessmentResult.domainScores;
-    
-    const currentVersion = this.questionnaireService.getCurrentVersion();
-    const mode = currentVersion?.mode || 'interviewer';
-    
-    // Show metadata modal for proxy or interviewer modes
-    if (mode === 'proxy' || mode === 'interviewer') {
-      this.resetMetadataForms();
-      this.metadataStep = mode === 'proxy' ? 1 : 2;
-      this.showMetadataModal = true;
-    } else {
-      // Self-administered: save directly
-      this.saveAssessment(mode);
-    }
+    this.saveAssessment(this.questionnaireService.getCurrentVersion()?.mode || 'interviewer');
   }
 
   resetMetadataForms(): void {
@@ -294,22 +299,6 @@ this.setVersionFromCompileType(this.compileTypeId ?? 1);
     return ['Medico (Commissione INPS)', 'Operatore Patronato', 'Medico di Medicina Generale', 'Medico Specialista', 'Psicologo', 'Assistente Sociale', 'Operatore Sanitario', 'Altro'];
   }
 
-  onMetadataNext(): void {
-    if (this.isProxyMode()) {
-      if (!this.proxyRespondent.firstName || !this.proxyRespondent.lastName || !this.proxyRespondent.fiscalCode || !this.proxyRespondent.relationship) {
-        this.errorModalService.showError('Compilare tutti i campi obbligatori del compilatore proxy');
-        return;
-      }
-    } else if (this.isInterviewerMode()) {
-      if (!this.interviewerInfo.firstName || !this.interviewerInfo.lastName || !this.interviewerInfo.qualification) {
-        this.errorModalService.showError('Compilare tutti i campi obbligatori dell\'intervistatore');
-        return;
-      }
-    }
-    this.metadataSubmitted = true;
-    this.saveAssessment(this.questionnaireService.getCurrentVersion()?.mode || 'interviewer');
-  }
-
   onMetadataBack(): void {
     this.metadataSubmitted = false;
   }
@@ -317,6 +306,28 @@ this.setVersionFromCompileType(this.compileTypeId ?? 1);
   cancelMetadataModal(): void {
     this.showMetadataModal = false;
     this.metadataSubmitted = false;
+    // If user cancels metadata, go back to patient selection
+    this.router.navigate(['/questionnaire']);
+  }
+
+  onMetadataNext(): void {
+    const mode = this.questionnaireService.getCurrentVersion()?.mode || 'interviewer';
+    
+    if (mode === 'proxy') {
+      if (!this.proxyRespondent.firstName || !this.proxyRespondent.lastName || !this.proxyRespondent.fiscalCode || !this.proxyRespondent.relationship) {
+        this.errorModalService.showError('Compilare tutti i campi obbligatori del compilatore proxy');
+        return;
+      }
+    } else if (mode === 'interviewer') {
+      if (!this.interviewerInfo.firstName || !this.interviewerInfo.lastName || !this.interviewerInfo.qualification) {
+        this.errorModalService.showError('Compilare tutti i campi obbligatori dell\'intervistatore');
+        return;
+      }
+    }
+    
+    // Metadata valid - close modal and let questionnaire proceed
+    this.metadataSubmitted = true;
+    this.showMetadataModal = false;
   }
 
   saveAssessment(mode: string): void {
