@@ -650,7 +650,7 @@ ngOnInit(): void {
     }
 
     this.assessmentService.create(draft as Assessment).subscribe({
-      next: () => this.errorModalService.showError('Bozza salvata', 'SUCCESS', 200),
+      next: () => this.errorModalService.showSuccess('Bozza salvata', 'SUCCESS', 200),
       error: (err) => this.errorModalService.showError('Errore salvataggio bozza: ' + err.message)
     });
   }
