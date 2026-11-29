@@ -539,20 +539,21 @@ ngOnInit(): void {
         }
 
         // Restore metadata (interviewer/proxy info) from the assessment
-        if (assessment.mode === 'proxy' && assessment.proxyRespondent) {
+        // Backend returns flat fields: proxyFirstName, proxyLastName, etc.
+        if (assessment.mode === 'proxy') {
           this.proxyRespondent = {
-            firstName: assessment.proxyRespondent.firstName || '',
-            lastName: assessment.proxyRespondent.lastName || '',
-            fiscalCode: assessment.proxyRespondent.fiscalCode || '',
-            relationship: assessment.proxyRespondent.relationship || '',
-            legalDecree: assessment.proxyRespondent.legalDecree || ''
+            firstName: assessment.proxyFirstName || assessment.proxyRespondent?.firstName || '',
+            lastName: assessment.proxyLastName || assessment.proxyRespondent?.lastName || '',
+            fiscalCode: assessment.proxyFiscalCode || assessment.proxyRespondent?.fiscalCode || '',
+            relationship: assessment.proxyRelationship || assessment.proxyRespondent?.relationship || '',
+            legalDecree: assessment.proxyLegalDecree || assessment.proxyRespondent?.legalDecree || ''
           };
-        } else if (assessment.mode === 'interviewer' && assessment.interviewerInfo) {
+        } else if (assessment.mode === 'interviewer') {
           this.interviewerInfo = {
-            firstName: assessment.interviewerInfo.firstName || '',
-            lastName: assessment.interviewerInfo.lastName || '',
-            qualification: assessment.interviewerInfo.qualification || '',
-            familyMembersPresent: assessment.interviewerInfo.familyMembersPresent || ''
+            firstName: assessment.interviewerFirstName || assessment.interviewerInfo?.firstName || '',
+            lastName: assessment.interviewerLastName || assessment.interviewerInfo?.lastName || '',
+            qualification: assessment.interviewerQualification || assessment.interviewerInfo?.qualification || '',
+            familyMembersPresent: assessment.interviewerFamilyMembers || assessment.interviewerInfo?.familyMembersPresent || ''
           };
         }
 
@@ -599,10 +600,21 @@ ngOnInit(): void {
       compileTypeId: this.compileTypeId ?? undefined
     };
 
-    // Add metadata based on mode
+    // Add metadata based on mode - use FLAT fields for backend compatibility
     if (mode === 'proxy') {
+      assessment.proxyFirstName = this.proxyRespondent.firstName;
+      assessment.proxyLastName = this.proxyRespondent.lastName;
+      assessment.proxyFiscalCode = this.proxyRespondent.fiscalCode;
+      assessment.proxyRelationship = this.proxyRespondent.relationship;
+      assessment.proxyLegalDecree = this.proxyRespondent.legalDecree;
+      // Also keep nested for backward compatibility
       assessment.proxyRespondent = { ...this.proxyRespondent };
     } else if (mode === 'interviewer') {
+      assessment.interviewerFirstName = this.interviewerInfo.firstName;
+      assessment.interviewerLastName = this.interviewerInfo.lastName;
+      assessment.interviewerQualification = this.interviewerInfo.qualification;
+      assessment.interviewerFamilyMembers = this.interviewerInfo.familyMembersPresent;
+      // Also keep nested for backward compatibility
       assessment.interviewerInfo = { ...this.interviewerInfo };
       // Also keep legacy interviewer field for backward compatibility
       assessment.interviewer = `${this.interviewerInfo.firstName} ${this.interviewerInfo.lastName} (${this.interviewerInfo.qualification})`;
@@ -641,10 +653,21 @@ ngOnInit(): void {
       compileTypeId: this.compileTypeId ?? undefined
     };
 
-    // Add metadata based on mode (same as completed assessment)
+    // Add metadata based on mode - use FLAT fields for backend compatibility
     if (mode === 'proxy') {
+      draft.proxyFirstName = this.proxyRespondent.firstName;
+      draft.proxyLastName = this.proxyRespondent.lastName;
+      draft.proxyFiscalCode = this.proxyRespondent.fiscalCode;
+      draft.proxyRelationship = this.proxyRespondent.relationship;
+      draft.proxyLegalDecree = this.proxyRespondent.legalDecree;
+      // Also keep nested for backward compatibility
       draft.proxyRespondent = { ...this.proxyRespondent };
     } else if (mode === 'interviewer') {
+      draft.interviewerFirstName = this.interviewerInfo.firstName;
+      draft.interviewerLastName = this.interviewerInfo.lastName;
+      draft.interviewerQualification = this.interviewerInfo.qualification;
+      draft.interviewerFamilyMembers = this.interviewerInfo.familyMembersPresent;
+      // Also keep nested for backward compatibility
       draft.interviewerInfo = { ...this.interviewerInfo };
       draft.interviewer = `${this.interviewerInfo.firstName} ${this.interviewerInfo.lastName} (${this.interviewerInfo.qualification})`;
     }
