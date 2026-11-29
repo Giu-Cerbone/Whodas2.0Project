@@ -69,6 +69,11 @@ export class QuestionnaireAssessmentComponent implements OnInit {
   selectedVersionForDownload: QuestionnaireVersion | null = null;
   isDownloadingTemplate = false;
 
+  // Delete confirmation modal
+  showDeleteConfirmModal = false;
+  assessmentToDelete: Assessment | null = null;
+  isDeleting = false;
+
   constructor(
     private patientService: PatientService,
     private assessmentService: AssessmentService,
@@ -486,22 +491,35 @@ export class QuestionnaireAssessmentComponent implements OnInit {
   onDeleteDraft(assessment: Assessment): void {
     if (!assessment.id) return;
     
-    if (!confirm('Sei sicuro di voler eliminare questa bozza? L\'azione non può essere annullata.')) {
-      return;
-    }
+    this.assessmentToDelete = assessment;
+    this.showDeleteConfirmModal = true;
+  }
 
-    this.assessmentService.delete(assessment.id).subscribe({
+  confirmDeleteDraft(): void {
+    if (!this.assessmentToDelete?.id) return;
+    
+    this.isDeleting = true;
+    this.assessmentService.delete(this.assessmentToDelete.id).subscribe({
       next: () => {
-        this.errorModalService.showError('Bozza eliminata con successo', 'SUCCESS');
+        this.errorModalService.showSuccess('Bozza eliminata con successo');
+        this.showDeleteConfirmModal = false;
+        this.assessmentToDelete = null;
+        this.isDeleting = false;
         if (this.selectedPatient?.id) {
           this.loadPatientAssessments(this.selectedPatient.id);
         }
       },
       error: (err) => {
+        this.isDeleting = false;
         const msg = err?.message || err?.error?.message || 'Errore sconosciuto';
         this.errorModalService.showError('Errore durante l\'eliminazione: ' + msg);
       }
     });
+  }
+
+  cancelDeleteDraft(): void {
+    this.showDeleteConfirmModal = false;
+    this.assessmentToDelete = null;
   }
 
   formatDate(dateStr: string | undefined): string {
