@@ -110,7 +110,7 @@ public class Assessment {
     @Schema(description = "Scoring timestamp", example = "2024-01-15T11:30:00")
     private LocalDateTime scoredAt;
 
-    @OneToMany(targetEntity = ItemResponse.class, fetch = FetchType.LAZY)
+    @OneToMany(targetEntity = ItemResponse.class, fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinColumn(name = "assessment_id")
     @OnDelete(action = OnDeleteAction.CASCADE)
     @Schema(description = "Item responses")
