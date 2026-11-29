@@ -609,14 +609,14 @@ export class QuestionnaireAssessmentComponent implements OnInit {
       const parts = [];
       if (assessment.interviewerFirstName) parts.push(assessment.interviewerFirstName);
       if (assessment.interviewerLastName) parts.push(assessment.interviewerLastName);
-      if (assessment.interviewerQualification) parts.push(`(${assessment.interviewerQualification})`);
+      if (assessment.interviewerQualification) parts.push(assessment.interviewerQualification);
       return parts.length > 0 ? parts.join(' ') : '-';
     }
     if (assessment.mode === 'proxy') {
       const parts = [];
       if (assessment.proxyFirstName) parts.push(assessment.proxyFirstName);
       if (assessment.proxyLastName) parts.push(assessment.proxyLastName);
-      if (assessment.proxyRelationship) parts.push(`[${assessment.proxyRelationship}]`);
+      if (assessment.proxyRelationship) parts.push(assessment.proxyRelationship);
       return parts.length > 0 ? parts.join(' ') : '-';
     }
     return '-';

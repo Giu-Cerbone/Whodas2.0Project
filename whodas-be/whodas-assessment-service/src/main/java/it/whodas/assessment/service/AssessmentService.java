@@ -240,6 +240,8 @@ public class AssessmentService {
         if (!exists) {
             throw new WhodasException("Assessment not found: " + id, "ASSESSMENT_NOT_FOUND");
         }
+        // Delete item_responses first (DB cascade doesn't work with Hibernate managed entities)
+        repository.deleteItemResponsesByAssessmentId(id);
         repository.findById(id).ifPresent(repository::delete);
     }
 
