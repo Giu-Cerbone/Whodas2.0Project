@@ -6,7 +6,7 @@
         <i class="fas fa-user me-1"></i>{{ (authService.currentUserName$ | async) || 'Operatore' }}
       </span>
       <app-notification-panel *ngIf="showNavbar"></app-notification-panel>
-      <button class="btn btn-outline-light btn-sm ms-2 me-3" (click)="logout()" data-tooltip="Ritorna a Login">
+      <button class="btn btn-outline-light btn-sm ms-2 me-4" (click)="logout()" data-tooltip="Ritorna a Login">
         <i class="fas fa-sign-out-alt me-1"></i>Esci
       </button>
     </div>
