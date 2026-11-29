@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -108,8 +110,9 @@ public class Assessment {
     @Schema(description = "Scoring timestamp", example = "2024-01-15T11:30:00")
     private LocalDateTime scoredAt;
 
-    @OneToMany(targetEntity = ItemResponse.class, fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(targetEntity = ItemResponse.class, fetch = FetchType.LAZY)
     @JoinColumn(name = "assessment_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @Schema(description = "Item responses")
     private List<ItemResponse> responses;
 

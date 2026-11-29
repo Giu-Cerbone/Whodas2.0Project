@@ -501,15 +501,17 @@ export class QuestionnaireAssessmentComponent implements OnInit {
     this.isDeleting = true;
     this.assessmentService.delete(this.assessmentToDelete.id).subscribe({
       next: () => {
-        this.errorModalService.showSuccess('Bozza eliminata con successo');
         this.showDeleteConfirmModal = false;
         this.assessmentToDelete = null;
         this.isDeleting = false;
+        this.errorModalService.showSuccess('Bozza eliminata con successo');
         if (this.selectedPatient?.id) {
           this.loadPatientAssessments(this.selectedPatient.id);
         }
       },
       error: (err) => {
+        this.showDeleteConfirmModal = false;
+        this.assessmentToDelete = null;
         this.isDeleting = false;
         const msg = err?.message || err?.error?.message || 'Errore sconosciuto';
         this.errorModalService.showError('Errore durante l\'eliminazione: ' + msg);
