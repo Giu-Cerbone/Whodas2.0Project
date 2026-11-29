@@ -261,6 +261,7 @@ export class QuestionnaireRunnerService {
 
   private stateSubject = new BehaviorSubject<QuestionnaireState | null>(null);
   private currentVersion: QuestionnaireVersion | null = null;
+  private worksOrStudiesValue = false;
 
   // Getters that use current version or default to 36-item
   private get currentDomains(): QuestionnaireDomain[] {
@@ -269,6 +270,10 @@ export class QuestionnaireRunnerService {
 
   private get currentAllItems(): QuestionnaireItem[] {
     return this.currentDomains.flatMap(d => d.items);
+  }
+
+  private get filteredItems(): QuestionnaireItem[] {
+    return this.currentAllItems.filter(item => !item.conditional || this.worksOrStudiesValue);
   }
 
   getVersions(): QuestionnaireVersion[] {
@@ -295,7 +300,11 @@ export class QuestionnaireRunnerService {
   }
 
   getAllItems(): QuestionnaireItem[] {
-    return this.currentAllItems;
+    return this.filteredItems;
+  }
+
+  getFilteredItems(): QuestionnaireItem[] {
+    return this.filteredItems;
   }
 
   getScaleLabels() {
@@ -348,7 +357,7 @@ export class QuestionnaireRunnerService {
 
   goToItem(index: number): void {
     const state = this.stateSubject.value;
-    if (state && index >= 0 && index < this.currentAllItems.length) {
+    if (state && index >= 0 && index < this.filteredItems.length) {
       state.currentItemIndex = index;
       this.stateSubject.next({ ...state });
     }
@@ -356,7 +365,7 @@ export class QuestionnaireRunnerService {
 
   nextItem(): boolean {
     const state = this.stateSubject.value;
-    if (state && state.currentItemIndex < this.currentAllItems.length - 1) {
+    if (state && state.currentItemIndex < this.filteredItems.length - 1) {
       state.currentItemIndex++;
       this.stateSubject.next({ ...state });
       return true;
@@ -377,12 +386,12 @@ export class QuestionnaireRunnerService {
   getCurrentItem(): QuestionnaireItem | null {
     const state = this.stateSubject.value;
     if (!state) return null;
-    return this.currentAllItems[state.currentItemIndex] || null;
+    return this.filteredItems[state.currentItemIndex] || null;
   }
 
   getProgress(): { current: number; total: number; percent: number } {
     const state = this.stateSubject.value;
-    if (!state) return { current: 0, total: this.currentAllItems.length, percent: 0 };
+    if (!state) return { current: 0, total: this.filteredItems.length, percent: 0 };
     return {
       current: state.currentItemIndex + 1,
       total: this.currentAllItems.length,
@@ -488,10 +497,12 @@ export class QuestionnaireRunnerService {
 
   reset(): void {
     this.stateSubject.next(null);
+    this.worksOrStudiesValue = false;
     // Don't reset currentVersion - keep it for subsequent questionnaires
   }
 
   setWorksOrStudies(value: boolean): void {
+    this.worksOrStudiesValue = value;
     const state = this.stateSubject.value;
     if (state) {
       if (value) {
@@ -503,8 +514,20 @@ export class QuestionnaireRunnerService {
     }
   }
 
+  getWorksOrStudiesValue(): boolean {
+    return this.worksOrStudiesValue;
+  }
+
   getWorksOrStudies(): boolean {
     const state = this.stateSubject.value;
     return state?.responses.has('worksOrStudies') || false;
+  }
+
+  setState(state: Partial<QuestionnaireState>): void {
+    const currentState = this.stateSubject.value;
+    if (currentState) {
+      const newState: QuestionnaireState = { ...currentState, ...state };
+      this.stateSubject.next(newState);
+    }
   }
 }

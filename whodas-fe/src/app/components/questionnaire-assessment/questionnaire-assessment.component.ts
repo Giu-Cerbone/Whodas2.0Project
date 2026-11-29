@@ -43,6 +43,10 @@ export class QuestionnaireAssessmentComponent implements OnInit {
   sortState: SortState = { column: '', direction: '' };
   sortableColumns = ['firstName', 'lastName', 'fiscalCode', 'birthDate'];
 
+  // Assessment sorting
+  assessmentSortState: SortState = { column: '', direction: '' };
+  assessmentSortableColumns = ['status', 'date', 'compileType', 'disability', 'totalScore', 'version'];
+
   // Pagination
   currentPage = 1;
   pageSize = 10;
@@ -229,6 +233,71 @@ export class QuestionnaireAssessmentComponent implements OnInit {
     return '';
   }
 
+  // Assessment sorting methods
+  get sortedPatientAssessments(): Assessment[] {
+    let result = [...this.patientAssessments];
+    
+    if (this.assessmentSortState.column && this.assessmentSortState.direction) {
+      result = result.sort((a, b) => {
+        const aVal = this.getAssessmentSortValue(a, this.assessmentSortState.column);
+        const bVal = this.getAssessmentSortValue(b, this.assessmentSortState.column);
+        
+        if (aVal === null && bVal === null) return 0;
+        if (aVal === null) return this.assessmentSortState.direction === 'asc' ? 1 : -1;
+        if (bVal === null) return this.assessmentSortState.direction === 'asc' ? -1 : 1;
+        
+        const comparison = aVal > bVal ? 1 : aVal < bVal ? -1 : 0;
+        return this.assessmentSortState.direction === 'asc' ? comparison : -comparison;
+      });
+    }
+    
+    return result;
+  }
+
+  private getAssessmentSortValue(assessment: Assessment, column: string): any {
+    switch (column) {
+      case 'status': return assessment.status || '';
+      case 'date': return assessment.updatedAt ? new Date(assessment.updatedAt).getTime() : (assessment.createdAt ? new Date(assessment.createdAt).getTime() : 0);
+      case 'compileType': return this.getAssessmentCompileType(assessment) || '';
+      case 'disability': return assessment.overallPercentDisability ?? -1;
+      case 'totalScore': return assessment.totalScore ?? -1;
+      case 'version': return assessment.version || '';
+      default: return '';
+    }
+  }
+
+  onAssessmentSort(column: string): void {
+    if (!this.assessmentSortableColumns.includes(column)) return;
+    
+    if (this.assessmentSortState.column === column) {
+      if (this.assessmentSortState.direction === 'asc') {
+        this.assessmentSortState.direction = 'desc';
+      } else if (this.assessmentSortState.direction === 'desc') {
+        this.assessmentSortState.direction = '';
+        this.assessmentSortState.column = '';
+      } else {
+        this.assessmentSortState.direction = 'asc';
+      }
+    } else {
+      this.assessmentSortState.column = column;
+      this.assessmentSortState.direction = 'asc';
+    }
+  }
+
+  getAssessmentSortIcon(column: string): string {
+    if (this.assessmentSortState.column !== column) return 'fa-sort';
+    if (this.assessmentSortState.direction === 'asc') return 'fa-sort-up';
+    if (this.assessmentSortState.direction === 'desc') return 'fa-sort-down';
+    return 'fa-sort';
+  }
+
+  getAssessmentSortClass(column: string): string {
+    if (this.assessmentSortState.column === column && this.assessmentSortState.direction) {
+      return 'sorted';
+    }
+    return '';
+  }
+
   onPageChange(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
@@ -391,6 +460,50 @@ export class QuestionnaireAssessmentComponent implements OnInit {
     }
   }
 
+  getStatusLabel(status: string | undefined): string {
+    switch (status?.toLowerCase()) {
+      case 'completed': return 'COMPLETATO';
+      case 'draft': return 'BOZZA';
+      case 'submitted': return 'INVIATO';
+      default: return status?.toUpperCase() || 'SCONOSCIUTO';
+    }
+  }
+
+  isDraft(assessment: Assessment): boolean {
+    return assessment.status?.toLowerCase() === 'draft';
+  }
+
+  onResumeDraft(assessment: Assessment): void {
+    if (!assessment.id || !this.selectedPatient?.id) return;
+    
+    // Save the assessment ID to resume in sessionStorage
+    sessionStorage.setItem('resumeAssessmentId', assessment.id.toString());
+    sessionStorage.setItem('pendingCompileTypeId', assessment.compileTypeId?.toString() || '');
+    
+    this.router.navigate(['/assessment/run', this.selectedPatient.id]);
+  }
+
+  onDeleteDraft(assessment: Assessment): void {
+    if (!assessment.id) return;
+    
+    if (!confirm('Sei sicuro di voler eliminare questa bozza? L\'azione non può essere annullata.')) {
+      return;
+    }
+
+    this.assessmentService.delete(assessment.id).subscribe({
+      next: () => {
+        this.errorModalService.showError('Bozza eliminata con successo', 'SUCCESS');
+        if (this.selectedPatient?.id) {
+          this.loadPatientAssessments(this.selectedPatient.id);
+        }
+      },
+      error: (err) => {
+        const msg = err?.message || err?.error?.message || 'Errore sconosciuto';
+        this.errorModalService.showError('Errore durante l\'eliminazione: ' + msg);
+      }
+    });
+  }
+
   formatDate(dateStr: string | undefined): string {
     if (!dateStr) return '-';
     try {
@@ -463,6 +576,30 @@ export class QuestionnaireAssessmentComponent implements OnInit {
       7: 'Intervistatore (12+24)'
     };
     return typeMap[assessment.compileTypeId] || '-';
+  }
+
+  getBranchingLabel(assessment: Assessment): string {
+    if (assessment.worksOrStudies === true) return 'Sì';
+    if (assessment.worksOrStudies === false) return 'No';
+    return '-';
+  }
+
+  getInterviewerLabel(assessment: Assessment): string {
+    if (assessment.mode === 'interviewer') {
+      const parts = [];
+      if (assessment.interviewerFirstName) parts.push(assessment.interviewerFirstName);
+      if (assessment.interviewerLastName) parts.push(assessment.interviewerLastName);
+      if (assessment.interviewerQualification) parts.push(`(${assessment.interviewerQualification})`);
+      return parts.length > 0 ? parts.join(' ') : '-';
+    }
+    if (assessment.mode === 'proxy') {
+      const parts = [];
+      if (assessment.proxyFirstName) parts.push(assessment.proxyFirstName);
+      if (assessment.proxyLastName) parts.push(assessment.proxyLastName);
+      if (assessment.proxyRelationship) parts.push(`[${assessment.proxyRelationship}]`);
+      return parts.length > 0 ? parts.join(' ') : '-';
+    }
+    return '-';
   }
 
   // Template download modal methods

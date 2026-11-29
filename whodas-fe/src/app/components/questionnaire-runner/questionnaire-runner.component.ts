@@ -30,8 +30,7 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   progress = { current: 0, total: 36, percent: 0 };
   
   responses = new Map<string, number>();
-  worksOrStudies = false;
-  showWorksOrStudiesQuestion = false;
+  worksOrStudies: boolean | null = null;
   
   isSubmitting = false;
   isComplete = false;
@@ -40,9 +39,9 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   domainScores: DomainScore[] = [];
   questionnaireInitialized = false;
   
-  // Metadata collection modal
+  // Metadata collection modals (separate modals)
+  showBranchingModal = false;
   showMetadataModal = false;
-  metadataStep = 1; // 1 = proxy info, 2 = interviewer info, 3 = branching question
   proxyRespondent = {
     firstName: '',
     lastName: '',
@@ -58,9 +57,12 @@ export class QuestionnaireRunnerComponent implements OnInit, OnDestroy {
   };
   metadataSubmitted = false;
   isSavingMetadata = false;
+  private branchingCompleted = false;
   private metadataCompleted = false;
   private pendingCompileTypeId: number | null = null;
   private pendingPatientId: number | null = null;
+  private resumeAssessmentId: number | null = null;
+  private isResumingDraft = false;
   
   private subscriptions = new Subscription();
   private scaleLabels = [
@@ -88,6 +90,7 @@ ngOnInit(): void {
     this.pendingCompileTypeId = null;
     this.pendingPatientId = null;
     let patientLoaded = false;
+    this.branchingCompleted = false;
     this.metadataCompleted = false;
     
     const initializeQuestionnaireAfterMetadata = () => {
@@ -115,6 +118,7 @@ ngOnInit(): void {
         this.pendingCompileTypeId = null;
         this.pendingPatientId = null;
         this.metadataCompleted = false;
+        this.branchingCompleted = false;
       }
     };
     
@@ -123,25 +127,19 @@ ngOnInit(): void {
         pendingCompileTypeId: this.pendingCompileTypeId,
         patientLoaded,
         pendingPatientId: this.pendingPatientId,
+        branchingCompleted: this.branchingCompleted,
         metadataCompleted: this.metadataCompleted,
       });
-      if (this.pendingCompileTypeId !== null && patientLoaded && this.pendingPatientId !== null && !this.metadataCompleted) {
+      if (this.pendingCompileTypeId !== null && patientLoaded && this.pendingPatientId !== null && this.branchingCompleted && !this.metadataCompleted) {
         const versionId = this.getVersionIdFromCompileType(this.pendingCompileTypeId);
         this.setVersionFromCompileType(this.pendingCompileTypeId); // Set version to check mode
         
         const currentVersion = this.questionnaireService.getCurrentVersion();
         const mode = currentVersion?.mode || 'interviewer';
-        const hasConditionalItems = currentVersion?.domains?.some(d => d.items.some(i => i.conditional)) || false;
-        console.log('[DEBUG] showMetadataModalIfNeeded - currentVersion:', currentVersion, 'mode:', mode, 'hasConditionalItems:', hasConditionalItems);
+        console.log('[DEBUG] showMetadataModalIfNeeded - currentVersion:', currentVersion, 'mode:', mode);
         if (mode === 'proxy' || mode === 'interviewer') {
           console.log('[DEBUG] Showing metadata modal for mode:', mode);
           this.resetMetadataForms();
-          this.metadataStep = mode === 'proxy' ? 1 : 2;
-          this.showMetadataModal = true;
-        } else if (hasConditionalItems) {
-          // Self mode with conditional items - show branching question directly
-          this.resetMetadataForms();
-          this.metadataStep = 3;
           this.showMetadataModal = true;
         } else {
           // Self mode - no metadata needed, initialize directly
@@ -151,12 +149,51 @@ ngOnInit(): void {
       }
     };
     
+    const showBranchingModalIfNeeded = () => {
+      console.log('[DEBUG] showBranchingModalIfNeeded called:', {
+        pendingCompileTypeId: this.pendingCompileTypeId,
+        patientLoaded,
+        pendingPatientId: this.pendingPatientId,
+        branchingCompleted: this.branchingCompleted,
+      });
+      if (this.pendingCompileTypeId !== null && patientLoaded && this.pendingPatientId !== null && !this.branchingCompleted) {
+        const versionId = this.getVersionIdFromCompileType(this.pendingCompileTypeId);
+        this.setVersionFromCompileType(this.pendingCompileTypeId);
+        
+        const currentVersion = this.questionnaireService.getCurrentVersion();
+        const hasConditionalItems = currentVersion?.domains?.some(d => d.items.some(i => i.conditional)) || false;
+        console.log('[DEBUG] showBranchingModalIfNeeded - currentVersion:', currentVersion, 'hasConditionalItems:', hasConditionalItems);
+        if (hasConditionalItems) {
+          console.log('[DEBUG] Showing branching modal');
+          this.resetMetadataForms();
+          this.showBranchingModal = true;
+        } else {
+          // No conditional items - skip branching, go to metadata or init
+          this.branchingCompleted = true;
+          this.worksOrStudies = false;
+          showMetadataModalIfNeeded();
+        }
+      }
+    };
+
     // 1. Read compileTypeId from sessionStorage (set by assessment component before navigation)
     const storedCompileTypeId = sessionStorage.getItem('pendingCompileTypeId');
     if (storedCompileTypeId) {
       this.pendingCompileTypeId = +storedCompileTypeId;
       sessionStorage.removeItem('pendingCompileTypeId'); // Clear after reading
       console.log('[QuestionnaireRunner] Captured compileTypeId from sessionStorage:', this.pendingCompileTypeId);
+    }
+
+    // 1b. Check for resume assessment ID
+    const storedResumeAssessmentId = sessionStorage.getItem('resumeAssessmentId');
+    if (storedResumeAssessmentId) {
+      this.resumeAssessmentId = +storedResumeAssessmentId;
+      sessionStorage.removeItem('resumeAssessmentId');
+      console.log('[QuestionnaireRunner] Captured resumeAssessmentId from sessionStorage:', this.resumeAssessmentId);
+      this.isResumingDraft = true;
+      this.branchingCompleted = true;
+      this.metadataCompleted = true;
+      this.loadResumedAssessment(this.resumeAssessmentId);
     }
     
     // 2. Subscribe to route params - when patientId arrives, trigger processing
@@ -165,10 +202,15 @@ ngOnInit(): void {
         const id = params.get('patientId');
         if (id) {
           this.patientId = +id;
+          // If resuming a draft, the loadResumedAssessment handles everything
+          if (this.isResumingDraft) {
+            console.log('[QuestionnaireRunner] Resuming draft - skipping normal flow');
+            return;
+          }
           this.pendingPatientId = this.patientId;
           this.loadPatient(this.patientId);
           patientLoaded = true;
-          showMetadataModalIfNeeded();
+          showBranchingModalIfNeeded();
         }
       })
     );
@@ -235,14 +277,13 @@ ngOnInit(): void {
           this.currentItemIndex = state.currentItemIndex;
           this.currentItem = this.questionnaireService.getCurrentItem();
           this.responses = new Map(state.responses);
-          this.worksOrStudies = state.responses.has('worksOrStudies');
+          const worksOrStudiesFromState = state.responses.has('worksOrStudies');
+          this.worksOrStudies = worksOrStudiesFromState;
           
-          // Determine if we should show the works/studies branching question
-          // For 12-item version: before the first conditional item (D5.5/S12 at order 12 -> index 11)
-          // For 36-item version: after D5.4 (index 24)
-          const is12ItemVersion = this.questionnaireService.getCurrentVersion()?.itemCount === 12;
-          const branchingIndex = is12ItemVersion ? 11 : 24; // S11 for 12-item, D5.4 for 36-item
-          this.showWorksOrStudiesQuestion = this.currentItemIndex === branchingIndex && !this.worksOrStudies;
+          // Sync service only if different to avoid infinite loop
+          if (this.questionnaireService.getWorksOrStudiesValue() !== worksOrStudiesFromState) {
+            this.questionnaireService.setWorksOrStudies(worksOrStudiesFromState);
+          }
           
           this.progress = this.questionnaireService.getProgress();
           this.isComplete = this.questionnaireService.isComplete();
@@ -262,12 +303,6 @@ ngOnInit(): void {
   }
 
   next(): void {
-    // Check if we're at the works/studies branching question
-    if (this.showWorksOrStudiesQuestion) {
-      this.questionnaireService.setWorksOrStudies(this.worksOrStudies);
-      this.showWorksOrStudiesQuestion = false;
-    }
-    
     if (!this.questionnaireService.nextItem()) {
       this.onComplete();
     }
@@ -275,12 +310,6 @@ ngOnInit(): void {
 
   previous(): void {
     this.questionnaireService.previousItem();
-    // Re-show works/studies question if going back
-    const is12ItemVersion = this.questionnaireService.getCurrentVersion()?.itemCount === 12;
-    const branchingIndex = is12ItemVersion ? 11 : 24;
-    if (this.currentItemIndex === branchingIndex) {
-      this.showWorksOrStudiesQuestion = true;
-    }
   }
 
   goToItem(index: number): void {
@@ -288,9 +317,11 @@ ngOnInit(): void {
   }
 
   goToDomain(domain: QuestionnaireDomain): void {
-    const firstItem = domain.items.find(item => !item.conditional || this.worksOrStudies);
-    if (firstItem) {
-      this.goToItem(firstItem.order - 1);
+    const applicableItems = this.questionnaireService.getFilteredItems().filter(item => item.domain === domain.code);
+    if (applicableItems.length > 0) {
+      const firstItem = applicableItems[0];
+      const filteredIndex = this.questionnaireService.getFilteredItems().indexOf(firstItem);
+      this.goToItem(filteredIndex);
     }
   }
 
@@ -314,6 +345,7 @@ ngOnInit(): void {
       this.errorModalService.showError('Completare tutte le domande prima di procedere');
       return;
     }
+    this.assessmentResult = this.questionnaireService.calculateScores(this.questionnaireService.getWorksOrStudiesValue());
     this.saveAssessment(this.questionnaireService.getCurrentVersion()?.mode || 'interviewer');
   }
 
@@ -321,10 +353,9 @@ ngOnInit(): void {
     this.proxyRespondent = { firstName: '', lastName: '', fiscalCode: '', relationship: '', legalDecree: '' };
     this.interviewerInfo = { firstName: '', lastName: '', qualification: '', familyMembersPresent: '' };
     this.metadataSubmitted = false;
-    this.worksOrStudies = false;
-    this.showWorksOrStudiesQuestion = false;
+    // Do NOT reset worksOrStudies - it was set by branching modal
   }
-
+  
   getMetadataModalTitle(): string {
     const mode = this.questionnaireService.getCurrentVersion()?.mode || 'interviewer';
     if (mode === 'proxy') return 'Dati del Compilatore (Proxy)';
@@ -343,6 +374,12 @@ ngOnInit(): void {
     return '';
   }
 
+  getBranchingItemsLabel(): string {
+    const version = this.questionnaireService.getCurrentVersion();
+    const is12Item = version?.itemCount === 12;
+    return is12Item ? 'D5.5 (S12)' : 'D5.5-D5.8';
+  }
+
   isProxyMode(): boolean {
     return (this.questionnaireService.getCurrentVersion()?.mode || 'interviewer') === 'proxy';
   }
@@ -359,50 +396,56 @@ ngOnInit(): void {
     return ['Medico (Commissione INPS)', 'Operatore Patronato', 'Medico di Medicina Generale', 'Medico Specialista', 'Psicologo', 'Assistente Sociale', 'Operatore Sanitario', 'Altro'];
   }
 
-  onMetadataBack(): void {
+  cancelBranchingModal(): void {
+    this.showBranchingModal = false;
     this.metadataSubmitted = false;
+    // If user cancels branching, go back to patient selection
+    this.router.navigate(['/questionnaire']);
   }
-
+  
+  onBranchingConfirm(): void {
+    console.log('[DEBUG] onBranchingConfirm called, worksOrStudies:', this.worksOrStudies);
+    // worksOrStudies is already set via onWorksOrStudiesChange
+    this.branchingCompleted = true;
+    this.showBranchingModal = false;
+    
+    // Now show metadata modal if needed
+    const currentVersion = this.questionnaireService.getCurrentVersion();
+    const mode = currentVersion?.mode || 'interviewer';
+    if (mode === 'proxy' || mode === 'interviewer') {
+      this.resetMetadataForms();
+      this.showMetadataModal = true;
+    } else {
+      // Self mode - no metadata needed
+      this.metadataCompleted = true;
+      this.initializeQuestionnaireAfterMetadata();
+    }
+  }
+  
   cancelMetadataModal(): void {
     this.showMetadataModal = false;
     this.metadataSubmitted = false;
+    this.branchingCompleted = false;
     // If user cancels metadata, go back to patient selection
     this.router.navigate(['/questionnaire']);
   }
 
   onMetadataNext(): void {
     const mode = this.questionnaireService.getCurrentVersion()?.mode || 'interviewer';
-    const hasConditionalItems = this.questionnaireService.getCurrentVersion()?.domains?.some(d => d.items.some(i => i.conditional)) || false;
-    console.log('[DEBUG] onMetadataNext called:', { metadataStep: this.metadataStep, mode, hasConditionalItems, worksOrStudies: this.worksOrStudies });
+    console.log('[DEBUG] onMetadataNext called:', { mode, worksOrStudies: this.worksOrStudies });
     
-    if (this.metadataStep === 1) {
+    if (mode === 'proxy') {
       // Proxy info step
       if (!this.proxyRespondent.firstName || !this.proxyRespondent.lastName || !this.proxyRespondent.fiscalCode || !this.proxyRespondent.relationship) {
         this.errorModalService.showError('Compilare tutti i campi obbligatori del compilatore proxy');
         return;
       }
-      // Go to branching question if version has conditional items
-      if (hasConditionalItems) {
-        console.log('[DEBUG] Step 1 -> Step 3 (branching)');
-        this.metadataStep = 3;
-        return;
-      }
-    } else if (this.metadataStep === 2) {
+    } else if (mode === 'interviewer') {
       // Interviewer info step
       if (!this.interviewerInfo.firstName || !this.interviewerInfo.lastName || !this.interviewerInfo.qualification) {
         this.errorModalService.showError('Compilare tutti i campi obbligatori dell\'intervistatore');
         return;
       }
-      // Go to branching question if version has conditional items
-      if (hasConditionalItems) {
-        console.log('[DEBUG] Step 2 -> Step 3 (branching)');
-        this.metadataStep = 3;
-        return;
-      }
-    } else if (this.metadataStep === 3) {
-      // Branching question step - worksOrStudies is already set via onWorksOrStudiesChange
-      console.log('[DEBUG] Step 3 (branching) -> initializing questionnaire');
-      // Proceed to initialize questionnaire
     }
     
     // All steps completed - initialize questionnaire
@@ -410,6 +453,10 @@ ngOnInit(): void {
     this.showMetadataModal = false;
     this.metadataCompleted = true;
     
+    this.initializeQuestionnaireAfterMetadata();
+  }
+
+  private initializeQuestionnaireAfterMetadata(): void {
     if (this.pendingCompileTypeId !== null && this.pendingPatientId !== null) {
       this.compileTypeId = this.pendingCompileTypeId;
       const versionId = this.getVersionIdFromCompileType(this.pendingCompileTypeId);
@@ -418,7 +465,9 @@ ngOnInit(): void {
       // Initialize questionnaire with worksOrStudies pre-set
       this.questionnaireService.initializeQuestionnaire(this.pendingPatientId, versionId);
       // Pre-set worksOrStudies in the service state
-      this.questionnaireService.setWorksOrStudies(this.worksOrStudies);
+      this.questionnaireService.setWorksOrStudies(this.worksOrStudies === true);
+      // Sync component's worksOrStudies for immediate template rendering
+      this.worksOrStudies = this.worksOrStudies === true;
       this.setVersionFromCompileType(this.pendingCompileTypeId);
       
       console.log('[QuestionnaireRunner] Current version:', this.questionnaireService.getCurrentVersion()?.name);
@@ -431,18 +480,122 @@ ngOnInit(): void {
       this.pendingCompileTypeId = null;
       this.pendingPatientId = null;
       this.metadataCompleted = false;
+      this.branchingCompleted = false;
     }
+  }
+
+  private loadResumedAssessment(assessmentId: number): void {
+    this.isResumingDraft = true;
+    this.assessmentService.findById(assessmentId).subscribe({
+      next: (assessment) => {
+        console.log('[QuestionnaireRunner] Loaded assessment for resume:', assessment);
+        
+        // Set compileTypeId and patientId from the assessment
+        this.compileTypeId = assessment.compileTypeId ?? null;
+        this.patientId = assessment.patientId ? +assessment.patientId : null;
+        
+        if (!this.compileTypeId || !this.patientId) {
+          console.error('[QuestionnaireRunner] Missing compileTypeId or patientId in resumed assessment');
+          this.errorModalService.showError('Impossibile ripristinare la bozza: dati mancanti');
+          this.isResumingDraft = false;
+          return;
+        }
+
+        // Load patient data
+        this.loadPatient(this.patientId);
+        
+        // Set version from compileTypeId
+        const versionId = this.getVersionIdFromCompileType(this.compileTypeId);
+        this.setVersionFromCompileType(this.compileTypeId);
+        
+        // Initialize questionnaire with the assessment's version
+        this.questionnaireService.initializeQuestionnaire(this.patientId, versionId);
+        
+        // Restore responses from the assessment
+        if (assessment.responses && assessment.responses.length > 0) {
+          const state = this.questionnaireService.getCurrentState();
+          if (state) {
+            const responseMap = new Map<string, number>();
+            assessment.responses.forEach(r => {
+              if (r.itemCode && r.score !== undefined && r.score !== null) {
+                responseMap.set(r.itemCode, r.score);
+              }
+            });
+            // Also restore worksOrStudies if present
+            const worksOrStudiesResponse = assessment.responses.find(r => r.itemCode === 'worksOrStudies');
+            if (worksOrStudiesResponse && worksOrStudiesResponse.score !== undefined && worksOrStudiesResponse.score !== null) {
+              responseMap.set('worksOrStudies', worksOrStudiesResponse.score);
+            }
+            this.questionnaireService.setState({ responses: responseMap });
+          }
+        }
+
+        // Pre-set worksOrStudies from restored responses
+        const state = this.questionnaireService.getCurrentState();
+        if (state) {
+          const worksOrStudiesValue = state.responses.has('worksOrStudies');
+          this.questionnaireService.setWorksOrStudies(worksOrStudiesValue);
+          this.worksOrStudies = worksOrStudiesValue;
+        }
+
+        // Restore metadata (interviewer/proxy info) from the assessment
+        if (assessment.mode === 'proxy' && assessment.proxyRespondent) {
+          this.proxyRespondent = {
+            firstName: assessment.proxyRespondent.firstName || '',
+            lastName: assessment.proxyRespondent.lastName || '',
+            fiscalCode: assessment.proxyRespondent.fiscalCode || '',
+            relationship: assessment.proxyRespondent.relationship || '',
+            legalDecree: assessment.proxyRespondent.legalDecree || ''
+          };
+        } else if (assessment.mode === 'interviewer' && assessment.interviewerInfo) {
+          this.interviewerInfo = {
+            firstName: assessment.interviewerInfo.firstName || '',
+            lastName: assessment.interviewerInfo.lastName || '',
+            qualification: assessment.interviewerInfo.qualification || '',
+            familyMembersPresent: assessment.interviewerInfo.familyMembersPresent || ''
+          };
+        }
+
+        // Mark branching and metadata as completed to skip modals
+        this.branchingCompleted = true;
+        this.metadataCompleted = true;
+        this.metadataSubmitted = true;
+        
+        this.questionnaireInitialized = true;
+        this.subscribeToQuestionnaireState();
+        
+        console.log('[QuestionnaireRunner] Resumed questionnaire initialized');
+        console.log('[QuestionnaireRunner] Current version:', this.questionnaireService.getCurrentVersion()?.name);
+        console.log('[QuestionnaireRunner] Domains count:', this.questionnaireService.getDomains().length);
+        console.log('[QuestionnaireRunner] Items count:', this.questionnaireService.getAllItems().length);
+        console.log('[QuestionnaireRunner] Restored responses:', Array.from(this.responses.entries()));
+        
+        this.isResumingDraft = false;
+      },
+      error: (err) => {
+        console.error('[QuestionnaireRunner] Error loading assessment for resume:', err);
+        this.errorModalService.showError('Errore durante il caricamento della bozza: ' + (err?.message || 'Errore sconosciuto'));
+        this.isResumingDraft = false;
+      }
+    });
   }
 
   saveAssessment(mode: string): void {
     this.isSavingMetadata = true;
+    
+    // Include worksOrStudies in responses for complete assessment
+    const allResponses = [...this.assessmentResult.responses];
+    const worksOrStudiesValue = this.questionnaireService.getWorksOrStudiesValue();
+    if (worksOrStudiesValue) {
+      allResponses.push({ itemCode: 'worksOrStudies', score: 1 });
+    }
     
     const assessment: Partial<Assessment> = {
       patientId: this.patientId!.toString(),
       version: this.assessmentResult.version,
       status: 'completed',
       mode,
-      responses: this.assessmentResult.responses,
+      responses: allResponses,
       compileTypeId: this.compileTypeId ?? undefined
     };
 
@@ -473,16 +626,28 @@ ngOnInit(): void {
 
   onSaveDraft(): void {
     const currentVersion = this.questionnaireService.getCurrentVersion();
+    const mode = currentVersion?.mode || 'interviewer';
+    
+    // Include worksOrStudies in responses
+    const responses = Array.from(this.responses.entries())
+      .map(([itemCode, score]) => ({ itemCode, score }));
+    
     const draft: Partial<Assessment> = {
       patientId: this.patientId!.toString(),
       version: currentVersion?.id || 'WHODAS-2.0-36',
       status: 'draft',
-      mode: currentVersion?.mode || 'interviewer',
-      responses: Array.from(this.responses.entries())
-        .filter(([k]) => k !== 'worksOrStudies')
-        .map(([itemCode, score]) => ({ itemCode, score })),
+      mode,
+      responses,
       compileTypeId: this.compileTypeId ?? undefined
     };
+
+    // Add metadata based on mode (same as completed assessment)
+    if (mode === 'proxy') {
+      draft.proxyRespondent = { ...this.proxyRespondent };
+    } else if (mode === 'interviewer') {
+      draft.interviewerInfo = { ...this.interviewerInfo };
+      draft.interviewer = `${this.interviewerInfo.firstName} ${this.interviewerInfo.lastName} (${this.interviewerInfo.qualification})`;
+    }
 
     this.assessmentService.create(draft as Assessment).subscribe({
       next: () => this.errorModalService.showError('Bozza salvata', 'SUCCESS', 200),
@@ -493,8 +658,7 @@ ngOnInit(): void {
   onNewAssessment(): void {
     this.questionnaireService.reset();
     this.responses.clear();
-    this.worksOrStudies = false;
-    this.showWorksOrStudiesQuestion = true;
+    this.worksOrStudies = null;
     this.isComplete = false;
     this.showResults = false;
     this.assessmentResult = null;

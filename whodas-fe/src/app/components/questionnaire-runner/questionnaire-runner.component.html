@@ -6,9 +6,12 @@
       <small class="text-muted">Paziente: {{ patient?.firstName }} {{ patient?.lastName }}</small>
       <small *ngIf="compileTypeId" class="d-block text-muted">Tipo compilazione ID: {{ compileTypeId }}</small>
     </div>
-    <div class="btn-group btn-group-sm" role="group">
-      <button class="btn btn-outline-secondary" (click)="onSaveDraft()" [disabled]="isSubmitting || isSavingMetadata">
+    <div class="btn-group btn-group-sm" role="group" *ngIf="questionnaireInitialized">
+      <button class="btn btn-outline-secondary" (click)="onSaveDraft()" [disabled]="isSubmitting || isSavingMetadata" *ngIf="!isComplete">
         <i class="fas fa-save me-1"></i> Salva bozza
+      </button>
+      <button class="btn btn-success" (click)="onComplete()" [disabled]="isSubmitting || isSavingMetadata" *ngIf="isComplete">
+        <i class="fas fa-check me-1"></i> Conferma salvataggio
       </button>
       <button class="btn btn-outline-danger" (click)="onBackToPatients()" [disabled]="isSubmitting || isSavingMetadata">
         <i class="fas fa-times me-1"></i> Annulla
@@ -56,37 +59,6 @@
     </div>
   </div>
 
-  <!-- Works/Studies Branching Question -->
-  <div class="card shadow-lg border-0 mb-3 border-start border-warning border-4" *ngIf="questionnaireInitialized && showWorksOrStudiesQuestion && !showResults">
-    <div class="card-header bg-warning bg-opacity-10 py-3">
-      <h5 class="mb-0"><i class="fas fa-briefcase me-2 text-warning"></i>Domanda di Ramificazione (D5.5-D5.8)</h5>
-    </div>
-    <div class="card-body p-4">
-      <p class="mb-4 fs-5">Il paziente lavora (lavoro dipendente, autonomo, non retribuito) o frequenta la scuola?</p>
-      <div class="row g-3">
-        <div class="col-md-6">
-          <button type="button"
-                  class="btn btn-lg w-100 py-3 border-3 rounded-3"
-                  [class.btn-success]="worksOrStudies"
-                  [class.btn-outline-success]="!worksOrStudies"
-                  (click)="onWorksOrStudiesChange(true)">
-            <i class="fas fa-check-circle me-2"></i>Sì
-          </button>
-        </div>
-        <div class="col-md-6">
-          <button type="button"
-                  class="btn btn-lg w-100 py-3 border-3 rounded-3"
-                  [class.btn-secondary]="!worksOrStudies"
-                  [class.btn-outline-secondary]="worksOrStudies"
-                  (click)="onWorksOrStudiesChange(false)">
-            <i class="fas fa-times-circle me-2"></i>No
-          </button>
-        </div>
-      </div>
-      <small class="text-muted d-block mt-3"><i class="fas fa-info-circle me-1"></i>Se "No", le domande D5.5-D5.8 verranno saltate.</small>
-    </div>
-  </div>
-
   <!-- Current Question Card -->
   <div class="card shadow-lg border-0 mb-3" *ngIf="questionnaireInitialized && currentItem && !showResults">
     <div class="card-header bg-gradient-primary text-white py-3">
@@ -100,7 +72,7 @@
           <button class="btn btn-light" (click)="previous()" [disabled]="currentItemIndex === 0">
             <i class="fas fa-chevron-left"></i>
           </button>
-          <button class="btn btn-light" (click)="next()" [disabled]="!getResponse(currentItem.code)">
+          <button class="btn btn-light" (click)="next()">
             <i class="fas fa-chevron-right"></i>
           </button>
         </div>
@@ -265,7 +237,62 @@
     </div>
   </div>
 
-  <!-- Metadata Collection Modal -->
+  <!-- Branching Question Modal (D5.5-D5.8) - Shows FIRST -->
+  @if (showBranchingModal) {
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" (click)="cancelBranchingModal()">
+      <div class="modal-dialog modal-lg modal-dialog-centered" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+          <div class="modal-header" style="background-color: #0d6efd; border-color: #0d6efd;">
+            <h5 class="modal-title text-white"><i class="fas fa-briefcase me-2 text-white"></i>Domanda di Ramificazione ({{ getBranchingItemsLabel() }})</h5>
+            <button type="button" class="btn-close btn-close-white" (click)="cancelBranchingModal()" aria-label="Chiudi"></button>
+          </div>
+          <div class="modal-body" style="max-height: 90vh; overflow-y: auto; padding-bottom: 2rem;">
+            <div class="alert alert-warning mb-4">
+              <i class="fas fa-info-circle me-2"></i>
+              Questa domanda determina se verranno poste le domande relative al lavoro/scuola ({{ getBranchingItemsLabel() }}).
+            </div>
+
+            <form (ngSubmit)="onBranchingConfirm()">
+              <p class="small text-muted mb-4">Il paziente lavora (lavoro dipendente, autonomo, non retribuito) o frequenta la scuola?</p>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <button type="button"
+                          class="btn btn-lg w-100 py-3 border-3 rounded-3"
+                          [class.btn-success]="worksOrStudies"
+                          [class.btn-outline-success]="!worksOrStudies"
+                          (click)="onWorksOrStudiesChange(true)">
+                    <i class="fas fa-check-circle me-2"></i>Sì
+                  </button>
+                </div>
+                <div class="col-md-6">
+                  <button type="button"
+                          class="btn btn-lg w-100 py-3 border-3 rounded-3"
+                          [class.btn-secondary]="worksOrStudies === false"
+                          [class.btn-outline-secondary]="worksOrStudies !== false"
+                          (click)="onWorksOrStudiesChange(false)">
+                    <i class="fas fa-times-circle me-2"></i>No
+                  </button>
+                </div>
+              </div>
+              <small class="text-muted d-block mt-3"><i class="fas fa-info-circle me-1"></i>Se "No", le domande {{ getBranchingItemsLabel() }} verranno saltate.</small>
+              
+              <div class="d-flex gap-2 justify-content-end mt-4">
+                <button type="button" class="btn btn-outline-secondary" (click)="cancelBranchingModal()">
+                  <i class="fas fa-times me-1"></i> Annulla
+                </button>
+                <button type="submit" class="btn btn-warning" [disabled]="worksOrStudies !== true && worksOrStudies !== false">
+                  <i class="fas fa-arrow-right me-1"></i> Continua
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Metadata Collection Modal (Interviewer/Proxy Data) - Shows AFTER branching confirmation -->
   @if (showMetadataModal) {
     <div class="modal-backdrop fade show"></div>
     <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" (click)="cancelMetadataModal()">
@@ -382,53 +409,8 @@
             </div>
           </div>
         }
-        
-        @if (metadataStep === 3) {
-              <!-- Branching Question: Works/Studies -->
-              <div class="card border-warning mb-4">
-                <div class="card-header bg-warning bg-opacity-10">
-                  <h6 class="mb-0"><i class="fas fa-briefcase me-2 text-warning"></i>Domanda di Ramificazione (D5.5-D5.8)</h6>
-                </div>
-                <div class="card-body">
-                  <form (ngSubmit)="onMetadataNext()">
-                    <p class="small text-muted mb-4">Il paziente lavora (lavoro dipendente, autonomo, non retribuito) o frequenta la scuola?</p>
-                    <div class="row g-3">
-                      <div class="col-md-6">
-                        <button type="button"
-                                class="btn btn-lg w-100 py-3 border-3 rounded-3"
-                                [class.btn-success]="worksOrStudies"
-                                [class.btn-outline-success]="!worksOrStudies"
-                                (click)="onWorksOrStudiesChange(true)">
-                          <i class="fas fa-check-circle me-2"></i>Sì
-                        </button>
-                      </div>
-                      <div class="col-md-6">
-                        <button type="button"
-                                class="btn btn-lg w-100 py-3 border-3 rounded-3"
-                                [class.btn-secondary]="!worksOrStudies"
-                                [class.btn-outline-secondary]="worksOrStudies"
-                                (click)="onWorksOrStudiesChange(false)">
-                          <i class="fas fa-times-circle me-2"></i>No
-                        </button>
-                      </div>
-                    </div>
-                    <small class="text-muted d-block mt-3"><i class="fas fa-info-circle me-1"></i>Se "No", le domande D5.5-D5.8 verranno saltate.</small>
-                    
-                    <div class="d-flex gap-2 justify-content-end mt-4">
-                      <button type="button" class="btn btn-outline-secondary" (click)="cancelMetadataModal()">
-                        <i class="fas fa-times me-1"></i> Annulla
-                      </button>
-                      <button type="submit" class="btn btn-warning" [disabled]="worksOrStudies === false && worksOrStudies !== true">
-                        <i class="fas fa-arrow-right me-1"></i> Continua
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            }
-          </div>
-        </div>
       </div>
     </div>
-  }
+  </div>
 </div>
+}

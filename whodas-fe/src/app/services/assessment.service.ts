@@ -34,21 +34,36 @@ export interface Assessment {
   interpretation?: string;
   compileTypeId?: number;
   
-  // Metadata for Proxy mode
+  // Branching question response
+  worksOrStudies?: boolean;
+  
+  // Metadata for Proxy mode (flat fields from backend)
+  proxyFirstName?: string;
+  proxyLastName?: string;
+  proxyFiscalCode?: string;
+  proxyRelationship?: string;
+  proxyLegalDecree?: string;
+  
+  // Metadata for Interviewer mode (flat fields from backend)
+  interviewerFirstName?: string;
+  interviewerLastName?: string;
+  interviewerQualification?: string;
+  interviewerFamilyMembers?: string;
+  
+  // Legacy nested objects (for backward compatibility)
   proxyRespondent?: {
     firstName?: string;
     lastName?: string;
     fiscalCode?: string;
-    relationship?: string; // coniuge, figlio, tutore, amministratore di sostegno, altro
-    legalDecree?: string; // estremi decreto di nomina
+    relationship?: string;
+    legalDecree?: string;
   };
   
-  // Metadata for Interviewer mode
   interviewerInfo?: {
     firstName?: string;
     lastName?: string;
-    qualification?: string; // medico, operatore patronato, medico di medicina generale, altro
-    familyMembersPresent?: string; // descrizione familiari presenti a supporto
+    qualification?: string;
+    familyMembersPresent?: string;
   };
 }
 

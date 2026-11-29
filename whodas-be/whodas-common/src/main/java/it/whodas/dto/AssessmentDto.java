@@ -126,4 +126,7 @@ public class AssessmentDto {
 
     @Schema(description = "Familiari presenti a supporto durante l'intervista (facoltativo)")
     private String interviewerFamilyMembers;
+
+    @Schema(description = "Risposta alla domanda di ramificazione: se il soggetto lavora/studia (Sì/No)")
+    private Boolean worksOrStudies;
 }

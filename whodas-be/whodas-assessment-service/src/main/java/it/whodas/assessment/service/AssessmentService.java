@@ -31,8 +31,9 @@ import it.whodas.common.exception.WhodasException;
 @Transactional
 public class AssessmentService {
 
-    /** Scala WHODAS 2.0: da 0 (nessuna difficolta') a 4 (impossibile). */
-    private static final int MAX_ITEM_SCORE = 4;
+    /** Scala WHODAS 2.0: da 1 (nessuna difficolta') a 5 (impossibile). */
+    private static final int MAX_ITEM_SCORE = 5;
+    private static final int MIN_ITEM_SCORE = 1;
 
     private final AssessmentRepository repository;
     private final ItemCatalogRepository itemCatalog;
@@ -164,12 +165,16 @@ public class AssessmentService {
             domainScore.setSimpleScore((double) domainRawScore);
             domainScore.setComplexScore((double) domainRawScore);
             domainScore.setPercentDisability(
-                    itemCount > 0 ? (domainRawScore / (double) (itemCount * MAX_ITEM_SCORE)) * 100 : 0);
+                    itemCount > 0 
+                        ? ((domainRawScore - itemCount * MIN_ITEM_SCORE) / (double) (itemCount * (MAX_ITEM_SCORE - MIN_ITEM_SCORE))) * 100 
+                        : 0);
             domainScores.add(domainScore);
         }
 
         double overallAverage = totalItems > 0 ? (double) rawScore / totalItems : 0;
-        double overallPercent = totalItems > 0 ? (rawScore / (double) (totalItems * MAX_ITEM_SCORE)) * 100 : 0;
+        double overallPercent = totalItems > 0 
+            ? ((rawScore - totalItems * MIN_ITEM_SCORE) / (double) (totalItems * (MAX_ITEM_SCORE - MIN_ITEM_SCORE))) * 100 
+            : 0;
 
         LocalDateTime now = LocalDateTime.now();
         assessment.setStatus("COMPLETED");
@@ -248,9 +253,9 @@ public class AssessmentService {
                 throw new WhodasException("Item code is required for every response", "VALIDATION_ERROR");
             }
             if (dto.getScore() != null
-                    && (dto.getScore() < 0 || dto.getScore() > MAX_ITEM_SCORE)) {
+                    && (dto.getScore() < MIN_ITEM_SCORE || dto.getScore() > MAX_ITEM_SCORE)) {
                 throw new WhodasException(
-                        "Score for item " + dto.getItemCode() + " must be between 0 and " + MAX_ITEM_SCORE,
+                        "Score for item " + dto.getItemCode() + " must be between " + MIN_ITEM_SCORE + " and " + MAX_ITEM_SCORE,
                         "VALIDATION_ERROR");
             }
             ItemResponse response = new ItemResponse();
@@ -379,6 +384,14 @@ public class AssessmentService {
         dto.setInterviewerLastName(entity.getInterviewerLastName());
         dto.setInterviewerQualification(entity.getInterviewerQualification());
         dto.setInterviewerFamilyMembers(entity.getInterviewerFamilyMembers());
+        
+        // Extract worksOrStudies from responses
+        if (entity.getResponses() != null) {
+            entity.getResponses().stream()
+                .filter(r -> "worksOrStudies".equals(r.getItemCode()))
+                .findFirst()
+                .ifPresent(r -> dto.setWorksOrStudies(r.getScore() != null && r.getScore() == 1));
+        }
         
         if (entity.getResponses() != null) {
             dto.setResponses(entity.getResponses().stream().map(r -> {
