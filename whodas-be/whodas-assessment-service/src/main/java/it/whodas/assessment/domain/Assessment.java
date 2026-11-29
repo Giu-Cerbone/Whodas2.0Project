@@ -108,7 +108,7 @@ public class Assessment {
     @Schema(description = "Scoring timestamp", example = "2024-01-15T11:30:00")
     private LocalDateTime scoredAt;
 
-    @OneToMany(targetEntity = ItemResponse.class, fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(targetEntity = ItemResponse.class, fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "assessment_id")
     @Schema(description = "Item responses")
     private List<ItemResponse> responses;
