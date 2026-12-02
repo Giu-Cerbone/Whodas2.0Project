@@ -78,12 +78,16 @@ export class AuthService {
         if (token) {
           localStorage.setItem(this.tokenKey, token);
           localStorage.setItem(this.usernameKey, username);
-          const user = this.userFromToken(token)
-            ?? this.userFromResponse(response.user, username);
-          if (user) {
-            localStorage.setItem(this.userKey, JSON.stringify(user));
-            this.currentUserSubject.next(user);
-          }
+          // Fetch full user profile from backend to get user_type, interviewer_type, proxy_type
+          this.http.get<any>(`api/v1/registration/me?username=${encodeURIComponent(username)}`).pipe(
+            tap(profile => {
+              const user = this.userFromResponse(profile, username);
+              if (user) {
+                localStorage.setItem(this.userKey, JSON.stringify(user));
+                this.currentUserSubject.next(user);
+              }
+            })
+          ).subscribe();
         }
       })
     );
