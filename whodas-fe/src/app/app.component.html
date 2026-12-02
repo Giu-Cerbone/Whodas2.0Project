@@ -31,41 +31,51 @@
     <span class="fw-bold">WHODAS 2.0</span>
   </div>
   <ul class="nav flex-column px-2">
-    <li class="nav-item">
-      <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
-        <i class="fas fa-home me-2"></i>Dashboard
-      </a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link" routerLink="/patients" routerLinkActive="active">
-        <i class="fas fa-users me-2"></i> Pazienti
-      </a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link" routerLink="/questionnaire" routerLinkActive="active">
-        <i class="fas fa-list me-2"></i> Questionario
-      </a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link" routerLink="/documents" routerLinkActive="active">
-        <i class="fas fa-file-lines me-2"></i> Documenti
-      </a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link" routerLink="/whodas-reports" routerLinkActive="active">
-        <i class="fas fa-certificate me-2"></i> Certificati
-      </a>
-    </li>
-    <li class="nav-item" *ngIf="canSeeUsers()">
-      <a class="nav-link" routerLink="/users" routerLinkActive="active">
-        <i class="fas fa-users-cog me-2"></i> Utenti
-      </a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link" href="#" (click)="openGuideline(); $event.preventDefault()">
-        <i class="fas fa-book me-2"></i> Manuale
-      </a>
-    </li>
+    @if (isAutonomo()) {
+      <!-- UTENTE_AUTONOMO: solo Manuale -->
+      <li class="nav-item">
+        <a class="nav-link" href="#" (click)="openGuideline(); $event.preventDefault()">
+          <i class="fas fa-book me-2"></i> Manuale
+        </a>
+      </li>
+    } @else {
+      <!-- UTENTE_INTERVISTATORE e UTENTE_PROXY: menu completo -->
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+          <i class="fas fa-home me-2"></i>Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/patients" routerLinkActive="active">
+          <i class="fas fa-users me-2"></i> {{ getMenuLabel('patients') }}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/questionnaire" routerLinkActive="active">
+          <i class="fas fa-list me-2"></i> {{ getMenuLabel('questionnaire') }}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/documents" routerLinkActive="active">
+          <i class="fas fa-file-lines me-2"></i> {{ getMenuLabel('documents') }}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/whodas-reports" routerLinkActive="active">
+          <i class="fas fa-certificate me-2"></i> {{ getMenuLabel('reports') }}
+        </a>
+      </li>
+      <li class="nav-item" *ngIf="canSeeUsers()">
+        <a class="nav-link" routerLink="/users" routerLinkActive="active">
+          <i class="fas fa-users-cog me-2"></i> {{ getMenuLabel('users') }}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#" (click)="openGuideline(); $event.preventDefault()">
+          <i class="fas fa-book me-2"></i> Manuale
+        </a>
+      </li>
+    }
   </ul>
 </aside>
 

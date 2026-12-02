@@ -10,6 +10,9 @@ export interface AuthUser {
   lastName: string | null;
   email: string | null;
   roles: string[];
+  userType?: string;
+  interviewerType?: string;
+  proxyType?: string;
 }
 
 @Injectable({
@@ -148,7 +151,10 @@ export class AuthService {
       firstName,
       lastName,
       email: user.email ?? null,
-      roles: user.roles ?? []
+      roles: user.roles ?? [],
+      userType: user.userType ?? null,
+      interviewerType: user.interviewerType ?? null,
+      proxyType: user.proxyType ?? null
     };
   }
 
@@ -171,7 +177,10 @@ export class AuthService {
       firstName,
       lastName,
       email: claims['email'] ?? null,
-      roles: claims['realm_access']?.roles ?? []
+      roles: claims['realm_access']?.roles ?? [],
+      userType: claims['user_type'] ?? null,
+      interviewerType: claims['interviewer_type'] ?? null,
+      proxyType: claims['proxy_type'] ?? null
     };
   }
 

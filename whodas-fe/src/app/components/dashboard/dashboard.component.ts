@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { AssessmentService, AssessmentResult } from '../../services/assessment.service';
 import { WhodasReportService, WhodasReport } from '../../services/whodas-report.service';
 import { PatientService, Patient } from '../../services/patient.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -25,7 +26,8 @@ export class DashboardComponent implements OnInit {
   constructor(
     private patientService: PatientService,
     private assessmentService: AssessmentService,
-    private reportService: WhodasReportService
+    private reportService: WhodasReportService,
+    public authService: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -40,5 +42,13 @@ export class DashboardComponent implements OnInit {
       this.totalReports = reports.length;
       this.recentReports = reports.slice(-5);
     });
+  }
+
+  getPatientLabel(): string {
+    return this.authService.getCurrentUser()?.userType === 'UTENTE_PROXY' ? 'Richiedente' : 'Paziente';
+  }
+
+  getPatientLabelPlural(): string {
+    return this.authService.getCurrentUser()?.userType === 'UTENTE_PROXY' ? 'Richiedenti' : 'Pazienti';
   }
 }
