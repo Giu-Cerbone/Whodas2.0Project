@@ -31,16 +31,51 @@ export class DashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.loadDashboardData();
+  }
+
+  private loadDashboardData(): void {
+    const currentUser = this.authService.getCurrentUser();
+    const isAutonomo = currentUser?.userType === 'UTENTE_AUTONOMO';
+    const username = currentUser?.username;
+
+    // Patients - backend filters for UTENTE_AUTONOMO via X-Username header
     this.patientService.getAll().subscribe(patients => {
-      this.totalPatients = patients.length;
-      this.recentPatients = patients.slice(-5);
+      let filtered = patients;
+      // Fallback client-side filtering for UTENTE_AUTONOMO
+      if (isAutonomo && username) {
+        filtered = patients.filter(p => p.registeredUserUid === username);
+      }
+      this.totalPatients = filtered.length;
+      this.recentPatients = filtered.slice(-5);
     });
+
+    // Assessments - backend filters for UTENTE_AUTONOMO via X-Username header
     this.assessmentService.getAll().subscribe(assessments => {
-      this.totalAssessments = assessments.length;
+      let filtered = assessments;
+      // Fallback client-side filtering for UTENTE_AUTONOMO
+      if (isAutonomo && username) {
+        filtered = assessments.filter(a => a.registeredUserUid === username);
+      }
+      this.totalAssessments = filtered.length;
+      // Get recent assessments for this user
+      const userAssessments = filtered
+        .sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime())
+        .slice(0, 5);
+      this.recentAssessments = userAssessments;
     });
+
+    // Reports - backend filters for UTENTE_AUTONOMO via X-Username header
     this.reportService.getAll().subscribe(reports => {
-      this.totalReports = reports.length;
-      this.recentReports = reports.slice(-5);
+      let filtered = reports;
+      // Fallback client-side filtering for UTENTE_AUTONOMO
+      if (isAutonomo && username) {
+        filtered = reports.filter(r => r.registeredUserUid === username);
+      }
+      this.totalReports = filtered.length;
+      this.recentReports = filtered
+        .sort((a, b) => new Date(b.administrationDate || 0).getTime() - new Date(a.administrationDate || 0).getTime())
+        .slice(0, 5);
     });
   }
 

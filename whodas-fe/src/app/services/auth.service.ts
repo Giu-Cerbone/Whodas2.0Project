@@ -27,7 +27,11 @@ export class AuthService {
 
   currentUser$: Observable<AuthUser | null> = this.currentUserSubject.asObservable();
   currentUserName$: Observable<string> = this.currentUser$.pipe(
-    map(user => user?.firstName || '')
+    map(user => {
+      if (!user) return '';
+      const parts = [user.firstName, user.lastName].filter(Boolean);
+      return parts.join(' ') || user.username || '';
+    })
   );
 
   constructor(private http: HttpClient, private router: Router) {
