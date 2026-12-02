@@ -63,6 +63,13 @@ public class PatientController {
         return ResponseEntity.ok(service.searchByFirstName(firstName, uid));
     }
 
+    @GetMapping("/by-user/{registeredUserUid}")
+    public ResponseEntity<List<PatientDto>> getPatientsByUser(@PathVariable String registeredUserUid,
+            @RequestHeader(name = "X-Username", required = false) String xUsername) {
+        String uid = resolveUserUid(xUsername);
+        return ResponseEntity.ok(service.findByRegisteredUserUid(registeredUserUid));
+    }
+
     @PostMapping
     public ResponseEntity<PatientDto> createPatient(@Valid @RequestBody PatientDto dto,
             @RequestHeader(name = "X-Username", required = false) String xUsername) {

@@ -138,62 +138,62 @@
                    [class.bg-white]="selectedItemCount !== 12"
                    (click)="selectItemCount(12)"
                    style="min-height: 250px;">
-                <div class="card-body text-center p-3 d-flex flex-column">
-                  <div class="mb-3">
-                    <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center"
-                         style="width: 80px; height: 80px;"
-                         [class.bg-primary]="selectedItemCount === 12"
-                         [class.bg-secondary]="selectedItemCount !== 12">
-                      <i class="fas fa-list-ol fa-3x" [class.text-white]="selectedItemCount === 12 || selectedItemCount !== 12"></i>
-                    </div>
-                  </div>
-                  <h6 class="mb-3 fw-bold" [class.text-white]="selectedItemCount === 12">12 Domande</h6>
-                  <p class="small mb-2" [class.text-white]="selectedItemCount === 12" [class.text-muted]="selectedItemCount !== 12">Versione breve WHODAS 2.0</p>
-                  <div class="mt-auto">
-                    <small class="d-block mb-1"><i class="fas fa-info-circle me-1"></i><strong>Modello PDF:</strong></small>
-                    <small class="d-block" [class.text-white]="selectedItemCount === 12" [class.text-muted]="selectedItemCount !== 12">
-                      {{ get12ItemPdfLabel(selectedMode!) }}
-                    </small>
-                  </div>
-                </div>
-                <div class="card-footer text-center py-2 border-0" *ngIf="selectedItemCount === 12" [class.bg-primary]="selectedItemCount === 12">
-                  <i class="fas fa-check-circle fa-2x text-white"></i>
-                </div>
-              </div>
-            </div>
+               <div class="card-body text-center p-3 d-flex flex-column">
+                 <div class="mb-3">
+                   <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center"
+                        style="width: 80px; height: 80px;"
+                        [class.bg-primary]="selectedItemCount === 12"
+                        [class.bg-secondary]="selectedItemCount !== 12">
+                     <i class="fas fa-list-ol fa-3x" [class.text-white]="selectedItemCount === 12 || selectedItemCount !== 12"></i>
+                   </div>
+                 </div>
+                 <h6 class="mb-3 fw-bold" [class.text-white]="selectedItemCount === 12">12 Domande</h6>
+                 <p class="small mb-2" [class.text-white]="selectedItemCount === 12" [class.text-muted]="selectedItemCount !== 12">Versione breve WHODAS 2.0</p>
+                 <div class="mt-auto">
+                   <small class="d-block mb-1"><i class="fas fa-info-circle me-1"></i><strong>Modello PDF:</strong></small>
+                   <small class="d-block" [class.text-white]="selectedItemCount === 12" [class.text-muted]="selectedItemCount !== 12">
+                     {{ get12ItemPdfLabel(selectedMode!) }}
+                   </small>
+                 </div>
+               </div>
+               <div class="card-footer text-center py-2 border-0" *ngIf="selectedItemCount === 12" [class.bg-primary]="selectedItemCount === 12">
+                 <i class="fas fa-check-circle fa-2x text-white"></i>
+               </div>
+             </div>
+           </div>
 
-            <div class="col-lg-4">
-              <div class="card h-100 cursor-pointer border-3 transition-all"
-                   [class.border-primary]="selectedItemCount === 36"
-                   [class.border-secondary]="selectedItemCount !== 36"
-                   [class.shadow-lg]="selectedItemCount === 36"
-                   [class.bg-primary]="selectedItemCount === 36"
-                   [class.bg-white]="selectedItemCount !== 36"
-                   (click)="selectItemCount(36)"
-                   style="min-height: 250px;">
-                <div class="card-body text-center p-3 d-flex flex-column">
-                  <div class="mb-3">
-                    <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center"
-                         style="width: 80px; height: 80px;"
-                         [class.bg-primary]="selectedItemCount === 36"
-                         [class.bg-secondary]="selectedItemCount !== 36">
-                      <i class="fas fa-file-alt fa-3x" [class.text-white]="selectedItemCount === 36 || selectedItemCount !== 36"></i>
-                    </div>
-                  </div>
-                  <h6 class="mb-3 fw-bold" [class.text-white]="selectedItemCount === 36">36 Domande</h6>
-                  <p class="small mb-2" [class.text-white]="selectedItemCount === 36" [class.text-muted]="selectedItemCount !== 36">Versione completa WHODAS 2.0</p>
-                  <div class="mt-auto">
-                    <small class="d-block mb-1"><i class="fas fa-info-circle me-1"></i><strong>Modello PDF:</strong></small>
-                    <small class="d-block" [class.text-white]="selectedItemCount === 36" [class.text-muted]="selectedItemCount !== 36">
-                      {{ get36ItemPdfLabel(selectedMode!) }}
-                    </small>
-                  </div>
-                </div>
-                <div class="card-footer text-center py-2 border-0" *ngIf="selectedItemCount === 36" [class.bg-primary]="selectedItemCount === 36">
-                  <i class="fas fa-check-circle fa-2x text-white"></i>
-                </div>
-              </div>
-            </div>
+           <div class="col-lg-4">
+             <div class="card h-100 cursor-pointer border-3 transition-all"
+                  [class.border-primary]="selectedItemCount === 36"
+                  [class.border-secondary]="selectedItemCount !== 36"
+                  [class.shadow-lg]="selectedItemCount === 36"
+                  [class.bg-primary]="selectedItemCount === 36"
+                  [class.bg-white]="selectedItemCount !== 36"
+                  (click)="selectItemCount(36)"
+                  style="min-height: 250px;">
+               <div class="card-body text-center p-3 d-flex flex-column">
+                 <div class="mb-3">
+                   <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center"
+                        style="width: 80px; height: 80px;"
+                        [class.bg-primary]="selectedItemCount === 36"
+                        [class.bg-secondary]="selectedItemCount !== 36">
+                     <i class="fas fa-file-alt fa-3x" [class.text-white]="selectedItemCount === 36 || selectedItemCount !== 36"></i>
+                   </div>
+                 </div>
+                 <h6 class="mb-3 fw-bold" [class.text-white]="selectedItemCount === 36">36 Domande</h6>
+                 <p class="small mb-2" [class.text-white]="selectedItemCount === 36" [class.text-muted]="selectedItemCount !== 36">Versione completa WHODAS 2.0</p>
+                 <div class="mt-auto">
+                   <small class="d-block mb-1"><i class="fas fa-info-circle me-1"></i><strong>Modello PDF:</strong></small>
+                   <small class="d-block" [class.text-white]="selectedItemCount === 36" [class.text-muted]="selectedItemCount !== 36">
+                     {{ get36ItemPdfLabel(selectedMode!) }}
+                   </small>
+                 </div>
+               </div>
+               <div class="card-footer text-center py-2 border-0" *ngIf="selectedItemCount === 36" [class.bg-primary]="selectedItemCount === 36">
+                 <i class="fas fa-check-circle fa-2x text-white"></i>
+               </div>
+             </div>
+           </div>
           </div>
         </div>
 
@@ -214,7 +214,8 @@
     </div>
   </div>
 
-  <div *ngIf="showPatientSelector" class="card shadow-sm">
+  <!-- Patient Selector - Only shown for non-AUTONOMO users -->
+  <div *ngIf="showPatientSelector && !isAutonomo()" class="card shadow-sm">
     <div class="card-header bg-light">
       <h5 class="mb-0"><i class="fas fa-user-search me-2"></i>Seleziona {{ getPatientLabelPlural() }}</h5>
     </div>
@@ -338,6 +339,38 @@
     </div>
   </div>
 
+  <!-- UTENTE_AUTONOMO: Show single Richiedente card (no selector, no filters, no create button) -->
+  <div *ngIf="showPatientSelector && isAutonomo()" class="card shadow-sm">
+    <div class="card-header bg-light">
+      <h5 class="mb-0"><i class="fas fa-user me-2"></i>Mio Profilo Richiedente</h5>
+    </div>
+    <div class="card-body">
+      @if (isLoading) {
+        <div class="text-center py-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Caricamento...</span>
+          </div>
+          <p class="mt-2 text-muted">Caricamento profilo Richiedente...</p>
+        </div>
+      } @else if (selectedPatient) {
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <h5 class="mb-1">{{ selectedPatient.firstName }} {{ selectedPatient.lastName }}</h5>
+            @if (selectedPatient.fiscalCode) {
+              <span class="badge bg-secondary">{{ selectedPatient.fiscalCode }}</span>
+            }
+            @if (selectedPatient.birthDate) {
+              <small class="text-muted ms-2">Nato il {{ selectedPatient.birthDate | date:'dd/MM/yyyy' }}</small>
+            }
+          </div>
+          <button class="btn btn-primary btn-lg" type="button" (click)="onStartAssessment()">
+            <i class="fas fa-play me-2"></i> Inizia Valutazione
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
   <div *ngIf="!showPatientSelector && selectedPatient && !showTypeSelector" class="card shadow-sm">
     <div class="card-header bg-light d-flex justify-content-between align-items-center">
       <h5 class="mb-0">
@@ -347,9 +380,11 @@
           <span class="badge bg-secondary ms-2">{{ selectedPatient.fiscalCode }}</span>
         }
       </h5>
-      <button class="btn btn-outline-secondary btn-sm" type="button" (click)="onBackToSelection()">
-        <i class="fas fa-arrow-left me-1"></i> Cambia {{ getPatientLabel() }}
-      </button>
+      @if (!isAutonomo()) {
+        <button class="btn btn-outline-secondary btn-sm" type="button" (click)="onBackToSelection()">
+          <i class="fas fa-arrow-left me-1"></i> Cambia {{ getPatientLabel() }}
+        </button>
+      }
     </div>
     <div class="card-body">
       <!-- Existing Assessments Section -->

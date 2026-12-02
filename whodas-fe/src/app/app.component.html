@@ -5,6 +5,9 @@
       <span class="text-white me-3 small text-nowrap flex-shrink-0 user-badge" (click)="openUserProfile()" role="button" tabindex="0" (keydown.enter)="openUserProfile()" data-tooltip="Vedi Profilo">
         <i class="fas fa-user me-1"></i>{{ (authService.currentUserName$ | async) || 'Operatore' }}
       </span>
+      <span class="me-3 small text-nowrap flex-shrink-0 user-type-badge" [ngClass]="getUserTypeBadgeClass()" data-tooltip="Tipo utente">
+        <i class="fas fa-user-tag me-1"></i>{{ getUserTypeLabel() }}
+      </span>
       <app-notification-panel *ngIf="showNavbar"></app-notification-panel>
       <button class="btn btn-outline-light btn-sm ms-2 me-4" (click)="logout()" data-tooltip="Ritorna a Login">
         <i class="fas fa-sign-out-alt me-1"></i>Esci

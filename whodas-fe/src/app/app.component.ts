@@ -151,6 +151,38 @@ export class AppComponent implements OnInit, OnDestroy {
     return label ? (isProxyUser ? label.proxy : label.normal) : key;
   }
 
+  getUserTypeLabel(): string {
+    const user = this.authService.getCurrentUser();
+    if (!user || !user.userType) return 'N/D';
+    switch (user.userType) {
+      case 'UTENTE_AUTONOMO': return 'Autonomo';
+      case 'UTENTE_INTERVISTATORE': {
+        if (user.interviewerType) {
+          return `Intervistatore (${user.interviewerType})`;
+        }
+        return 'Intervistatore';
+      }
+      case 'UTENTE_PROXY': {
+        if (user.proxyType) {
+          return `Proxy (${user.proxyType})`;
+        }
+        return 'Proxy';
+      }
+      default: return user.userType;
+    }
+  }
+
+  getUserTypeBadgeClass(): string {
+    const user = this.authService.getCurrentUser();
+    if (!user || !user.userType) return 'badge bg-secondary';
+    switch (user.userType) {
+      case 'UTENTE_AUTONOMO': return 'badge bg-custom-user-type';
+      case 'UTENTE_INTERVISTATORE': return 'badge bg-custom-user-type';
+      case 'UTENTE_PROXY': return 'badge bg-custom-user-type';
+      default: return 'badge bg-secondary';
+    }
+  }
+
   openGuideline(): void {
     this.showGuideline = true;
   }

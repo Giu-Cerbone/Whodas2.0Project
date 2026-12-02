@@ -88,7 +88,6 @@ export class QuestionnaireAssessmentComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.loadPatients();
     this.loadTypeCompileQuests();
     this.loadQuestionnaireVersions();
 
@@ -102,7 +101,89 @@ export class QuestionnaireAssessmentComponent implements OnInit {
         },
         error: () => this.errorModalService.showError(`${this.getPatientLabel()} non trovato`)
       });
+    } else {
+      this.initializePatientFlow();
     }
+  }
+
+  private initializePatientFlow(): void {
+    const userType = this.authService.getCurrentUser()?.userType;
+    
+    if (userType === 'UTENTE_AUTONOMO') {
+      // UTENTE_AUTONOMO: auto-create/find patient (1:1), skip patient selector, go to item count
+      this.autoCreateOrFindPatientForAutonomo();
+    } else if (userType === 'UTENTE_INTERVISTATORE') {
+      // UTENTE_INTERVISTATORE: auto-select interviewer mode, go to item count
+      this.selectedMode = 'interviewer';
+      this.showPatientSelector = false;
+      this.showTypeSelector = true;
+      this.typeSelectorStep = 2;
+      this.selectedItemCount = null;
+      this.loadPatients();
+    } else if (userType === 'UTENTE_PROXY') {
+      // UTENTE_PROXY: auto-select proxy mode (only 36 items)
+      this.selectedMode = 'proxy';
+      this.selectedItemCount = 36;
+      this.showPatientSelector = false;
+      this.showTypeSelector = true;
+      this.typeSelectorStep = 2;
+      this.loadPatients();
+    } else {
+      // Fallback: show patient selector
+      this.loadPatients();
+    }
+  }
+
+  private autoCreateOrFindPatientForAutonomo(): void {
+    const currentUser = this.authService.getCurrentUser();
+    if (!currentUser?.username) {
+      this.errorModalService.showError('Utente non autenticato');
+      return;
+    }
+
+    this.isLoading = true;
+    this.patientService.findByRegisteredUserUid(currentUser.username).subscribe({
+      next: (patients) => {
+        if (patients.length > 0) {
+          // Patient exists, use it
+          this.selectedPatient = patients[0];
+          this.showPatientSelector = false;
+          this.loadPatientAssessments(this.selectedPatient.id!);
+        } else {
+          // Create new patient from user info
+          this.createPatientFromUser(currentUser);
+        }
+        this.isLoading = false;
+      },
+      error: () => {
+        this.isLoading = false;
+        this.errorModalService.showError('Impossibile caricare i dati del richiedente');
+      }
+    });
+  }
+
+  private createPatientFromUser(user: any): void {
+    const patient: Patient = {
+      firstName: user.firstName || '',
+      lastName: user.lastName || '',
+      fiscalCode: user.fiscalCode || null,
+      birthDate: user.birthDate || null,
+      address: user.address || null,
+      phone: user.phone || null,
+      email: user.email || null,
+      registeredUserUid: user.username
+    };
+
+    this.patientService.create(patient).subscribe({
+      next: (createdPatient) => {
+        this.selectedPatient = createdPatient;
+        this.showPatientSelector = false;
+        this.loadPatientAssessments(createdPatient.id!);
+      },
+      error: () => {
+        this.errorModalService.showError('Impossibile creare il profilo del richiedente');
+      }
+    });
   }
 
   loadQuestionnaireVersions(): void {
@@ -447,6 +528,7 @@ export class QuestionnaireAssessmentComponent implements OnInit {
     this.typeSelectorStep = 1;
     this.selectedMode = null;
     this.selectedItemCount = null;
+    this.showPatientSelector = true;
   }
 
   onDownloadPdf(assessment: Assessment): void {
@@ -719,7 +801,7 @@ export class QuestionnaireAssessmentComponent implements OnInit {
       return `L'utenza è di tipo <strong>Utente Proxy</strong>. La modalità Proxy prevede solo la versione a 36 domande.`;
     }
     if (this.typeSelectorStep === 1) {
-      return `Seleziona la modalit&#224; con cui verr&#224; compilato il questionario per <strong>${this.selectedPatient?.firstName} ${this.selectedPatient?.lastName}</strong>.`;
+      return `Seleziona la modalità con cui verrà compilato il questionario per <strong>${this.selectedPatient?.firstName} ${this.selectedPatient?.lastName}</strong>.`;
     } else {
       return `Hai scelto <strong>${this.getModeLabel(this.selectedMode!)}</strong>. Seleziona il numero di domande.`;
     }
@@ -735,10 +817,24 @@ export class QuestionnaireAssessmentComponent implements OnInit {
   }
 
   getPatientLabel(): string {
-    return this.authService.getCurrentUser()?.userType === 'UTENTE_PROXY' ? 'Richiedente' : 'Paziente';
+    const userType = this.authService.getCurrentUser()?.userType;
+    return (userType === 'UTENTE_PROXY' || userType === 'UTENTE_AUTONOMO') ? 'Richiedente' : 'Paziente';
   }
 
   getPatientLabelPlural(): string {
-    return this.authService.getCurrentUser()?.userType === 'UTENTE_PROXY' ? 'Richiedenti' : 'Pazienti';
+    const userType = this.authService.getCurrentUser()?.userType;
+    return (userType === 'UTENTE_PROXY' || userType === 'UTENTE_AUTONOMO') ? 'Richiedenti' : 'Pazienti';
+  }
+
+  isAutonomo(): boolean {
+    return this.authService.getCurrentUser()?.userType === 'UTENTE_AUTONOMO';
+  }
+
+  isIntervistatore(): boolean {
+    return this.authService.getCurrentUser()?.userType === 'UTENTE_INTERVISTATORE';
+  }
+
+  isProxy(): boolean {
+    return this.authService.getCurrentUser()?.userType === 'UTENTE_PROXY';
   }
 }
