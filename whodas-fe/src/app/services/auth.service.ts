@@ -22,8 +22,7 @@ export class AuthService {
   private apiUrl = 'api/v1/auth';
   private tokenKey = 'auth_token';
   private userKey = 'auth_user';
-  private usernameKey = 'auth_username';
-  private currentUserSubject = new BehaviorSubject<AuthUser | null>(null);
+  private usernameKey = 'auth_username';  private currentUserSubject = new BehaviorSubject<AuthUser | null>(null);
 
   currentUser$: Observable<AuthUser | null> = this.currentUserSubject.asObservable();
   currentUserName$: Observable<string> = this.currentUser$.pipe(
@@ -39,20 +38,20 @@ export class AuthService {
   }
 
   private loadUserFromStorage(): void {
-    const stored = localStorage.getItem(this.userKey);
+    const stored = sessionStorage.getItem(this.userKey);
     if (stored) {
       try {
         this.currentUserSubject.next(JSON.parse(stored) as AuthUser);
         return;
       } catch (e) {
-        localStorage.removeItem(this.userKey);
+        sessionStorage.removeItem(this.userKey);
       }
     }
-    const token = localStorage.getItem(this.tokenKey);
+    const token = sessionStorage.getItem(this.tokenKey);
     if (token && !this.isTokenExpired(token)) {
       const user = this.userFromToken(token);
       if (user) {
-        localStorage.setItem(this.userKey, JSON.stringify(user));
+        sessionStorage.setItem(this.userKey, JSON.stringify(user));
         this.currentUserSubject.next(user);
       }
     } else if (token) {
@@ -70,9 +69,9 @@ export class AuthService {
   }
 
   private clearAuthData(): void {
-    localStorage.removeItem(this.tokenKey);
-    localStorage.removeItem(this.userKey);
-    localStorage.removeItem(this.usernameKey);
+    sessionStorage.removeItem(this.tokenKey);
+    sessionStorage.removeItem(this.userKey);
+    sessionStorage.removeItem(this.usernameKey);
   }
 
   login(username: string, password: string): Observable<any> {
@@ -80,14 +79,14 @@ export class AuthService {
       tap(response => {
         const token = response?.token ?? response?.access_token;
         if (token) {
-          localStorage.setItem(this.tokenKey, token);
-          localStorage.setItem(this.usernameKey, username);
+          sessionStorage.setItem(this.tokenKey, token);
+          sessionStorage.setItem(this.usernameKey, username);
           // Fetch full user profile from backend to get user_type, interviewer_type, proxy_type
           this.http.get<any>(`api/v1/registration/me?username=${encodeURIComponent(username)}`).pipe(
             tap(profile => {
               const user = this.userFromResponse(profile, username);
               if (user) {
-                localStorage.setItem(this.userKey, JSON.stringify(user));
+                sessionStorage.setItem(this.userKey, JSON.stringify(user));
                 this.currentUserSubject.next(user);
               }
             })
@@ -107,7 +106,7 @@ export class AuthService {
     if (!token || this.isTokenExpired(token)) {
       return null;
     }
-    const username = localStorage.getItem(this.usernameKey)
+    const username = sessionStorage.getItem(this.usernameKey)
       ?? this.currentUserSubject.value?.username
       ?? '';
     return this.encodeBase64(`${username}:${token}`);
@@ -132,7 +131,7 @@ export class AuthService {
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.tokenKey);
+    return sessionStorage.getItem(this.tokenKey);
   }
 
   isLoggedIn(): boolean {
