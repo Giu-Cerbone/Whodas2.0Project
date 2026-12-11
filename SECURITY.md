@@ -61,6 +61,7 @@ KEYCLOAK_BASE_URL=https://tuo-dominio:8180
 | Frontend token | `sessionStorage` invece di `localStorage`; `useHttps: true` in prod | `auth.service.ts`, `environment.prod.ts` |
 | Dati sensibili a riposo | Da implementare: cifratura campo `fiscal_code`, `health_condition`, punteggi, ecc. | Schema `DLLDB/*.sql`, entità JPA |
 | Diritto all'oblio | Da implementare: endpoint/cancellazione e anonimizzazione dati paziente | Nuovo service/controller |
+| Minimizzazione registrazione | Form utenza ridotto a nome, cognome, codice fiscale, email, username, password, tipo utenza. Residenza (indirizzo/CAP/comune/città) e telefono rimossi dalla fase di registrazione (principio minimizzazione art. 5 GDPR). Campi rimasti nullable nel DB ma non più raccolti. | `registration.component.ts`, `registration.component.html`, `RegistrationRequest.java`, `RegistrationService.java` |
 
 ## 5. Azioni residue (da completare)
 

@@ -189,6 +189,7 @@ Le seguenti modifiche sono state applicate al codice per allineare il progetto a
 ### 6.5 Frontend
 - `auth.service.ts`: token e dati utente memorizzati in `sessionStorage` invece di `localStorage` (riduce esposizione XSS persistente).
 - `environment.prod.ts`: aggiunto `useHttps: true` e commento su TLS.
+- `registration.component.ts` / `registration.component.html`: applicata minimizzazione dati (art. 5 GDPR) — rimossi campi indirizzo/CAP/comune/città/telefono dalla registrazione nuova utenza; restano obbligatori solo nome, cognome, codice fiscale, email, username, password e tipo utenza.
 
 ### 6.6 Documentazione
 - Aggiunto `SECURITY.md` con classificazione dati, prerequisiti di deploy, variabili d'ambiente, controlli applicati e azioni residue.
