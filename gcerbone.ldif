@@ -1,0 +1,17 @@
+dn: uid=gcerbone,ou=users,dc=whodascompany,dc=local
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: gcerbone
+cn: Giuseppe Cerbone
+sn: Cerbone
+givenName: Giuseppe
+mail: gcerbone@whodas.local
+userPassword: password
+uidNumber: 10001
+gidNumber: 10001
+homeDirectory: /home/gcerbone
+loginShell: /bin/sh
