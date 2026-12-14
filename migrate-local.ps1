@@ -399,8 +399,8 @@ services:
       - KEYCLOAK_LDAP_PROVIDER_ID=a81a47e5-121c-4d8b-b480-3b6e1029f267
       - LDAP_URL=ldap://ldap:389
       - LDAP_ADMIN_PASSWORD=${LDAP_ADMIN_PASSWORD:-admin}
-      - MAIL_HOST=${MAIL_HOST:smtp-mail.outlook.com}
-      - MAIL_PORT=${MAIL_PORT:587}
+      - MAIL_HOST=${MAIL_HOST:-smtp-mail.outlook.com}
+      - MAIL_PORT=${MAIL_PORT:-587}
       - MAIL_USERNAME=${MAIL_USERNAME}
       - MAIL_PASSWORD=${MAIL_PASSWORD}
       - APP_EMAIL_ENABLED=true
