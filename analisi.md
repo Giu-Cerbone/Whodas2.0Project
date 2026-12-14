@@ -190,6 +190,7 @@ Le seguenti modifiche sono state applicate al codice per allineare il progetto a
 - `auth.service.ts`: token e dati utente memorizzati in `sessionStorage` invece di `localStorage` (riduce esposizione XSS persistente).
 - `environment.prod.ts`: aggiunto `useHttps: true` e commento su TLS.
 - `registration.component.ts` / `registration.component.html`: applicata minimizzazione dati (art. 5 GDPR) — rimossi campi indirizzo/CAP/comune/città/telefono dalla registrazione nuova utenza; restano obbligatori solo nome, cognome, codice fiscale, email, username, password e tipo utenza.
+- `patient-form.component.ts` / `patient-form.component.html` ("Nuovo Paziente/Richiedente"): allineato a minimizzazione — obbligatori solo nome, cognome, codice fiscale (16 caratteri, pattern); genere/data/luogo di nascita facoltativi; indirizzo/telefono/email in sezione "Dati di contatto" **facoltativa** con nota informativa art. 5 GDPR; condizione di salute e note segnalate come dati sanitari cat. speciale art. 9 GDPR. Backend `PatientDto`: validazione formato CF (`@Size`+`@Pattern`, valida solo se presente per non rompere l'import documenti).
 
 ### 6.6 Documentazione
 - Aggiunto `SECURITY.md` con classificazione dati, prerequisiti di deploy, variabili d'ambiente, controlli applicati e azioni residue.

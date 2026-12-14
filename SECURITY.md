@@ -62,6 +62,7 @@ KEYCLOAK_BASE_URL=https://tuo-dominio:8180
 | Dati sensibili a riposo | Da implementare: cifratura campo `fiscal_code`, `health_condition`, punteggi, ecc. | Schema `DLLDB/*.sql`, entità JPA |
 | Diritto all'oblio | Da implementare: endpoint/cancellazione e anonimizzazione dati paziente | Nuovo service/controller |
 | Minimizzazione registrazione | Form utenza ridotto a nome, cognome, codice fiscale, email, username, password, tipo utenza. Residenza (indirizzo/CAP/comune/città) e telefono rimossi dalla fase di registrazione (principio minimizzazione art. 5 GDPR). Campi rimasti nullable nel DB ma non più raccolti. | `registration.component.ts`, `registration.component.html`, `RegistrationRequest.java`, `RegistrationService.java` |
+| Minimizzazione paziente | Form "Nuovo Paziente/Richiedente": obbligatori solo nome, cognome, CF (pattern 16). Contatti (indirizzo/telefono/email) facoltativi con nota art. 5; condizione salute/note avvisati come dati art. 9. Backend: CF `@Size`+`@Pattern` solo se presente (compat. import). | `patient-form.component.ts`, `patient-form.component.html`, `PatientDto.java` |
 
 ## 5. Azioni residue (da completare)
 
