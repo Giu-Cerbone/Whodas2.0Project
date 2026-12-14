@@ -242,7 +242,7 @@ services:
       - MAIL_USERNAME=${MAIL_USERNAME}
       - MAIL_PASSWORD=${MAIL_PASSWORD}
       - APP_EMAIL_ENABLED=true
-      - APP_FRONTEND_URL=https://localhost
+      - APP_FRONTEND_URL=${APP_FRONTEND_URL:-https://localhost}
       - LOG_PATH=/app/logs
     ports:
       - "7008:7008"
@@ -321,6 +321,34 @@ services:
       - ./keycloak-realm.json:/keycloak/realm.json:ro
       - ./setup-keycloak.js:/setup-keycloak.js:ro
 
+  # CA privata (step-ca) - emette il certificato HTTPS del frontend.
+  # Porta 9000 NON pubblicata sull'host: la CA e' raggiungibile solo dalla
+  # rete interna Docker. L'emissione del certificato avviene offline dal
+  # container stesso tramite issue-ca-cert.ps1 (docker exec), senza esporre
+  # le chiavi CA. Al primo avvio l'entrypoint dell'immagine inizializza la
+  # PKI (root + intermediate) nel volume ca_data.
+  ca:
+    image: smallstep/step-ca:latest
+    container_name: whodas-ca
+    hostname: ca
+    environment:
+      - DOCKER_STEPCA_INIT_NAME=${CA_NAME:-WHODAS CA}
+      - DOCKER_STEPCA_INIT_DNS_NAMES=${CA_DNS:-ca,localhost}
+      # Se CA_PASSWORD e' impostata in .env viene usata come password di
+      # cifratura delle chiavi CA al primo init; se vuota ne viene generata
+      # una casuale salvata nel volume (/home/step/secrets/password).
+      - DOCKER_STEPCA_INIT_PASSWORD=${CA_PASSWORD:-}
+      - DOCKER_STEPCA_INIT_ACME=true
+    volumes:
+      - ca_data:/home/step
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-check-certificate -qO- https://localhost:9000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
   # Provisioning one-shot del realm whodas-realm (keycloak-realm.json) tramite setup-keycloak.js
   keycloak-setup:
     image: node:20-alpine
@@ -395,6 +423,7 @@ volumes:
   keycloak_db_data:
   ldap_data:
   ldap_config:
+  ca_data:
   mailserver_data:
   mailserver_logs:
   mailserver_config:

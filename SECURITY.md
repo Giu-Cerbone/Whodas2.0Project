@@ -18,6 +18,7 @@ Il questionario WHODAS 2.0 acquisisce **dati personali sensibili (categoria spec
 2. Non committare mai `.env`, `sasl_passwd`, `*.log`, `*.dmp`, file JSON di test con password/token reali.
 3. Eseguire secret scanning sulla storia git (`gitleaks` / `trufflehog`) prima di pubblicare.
 4. Forzare HTTPS (TLS 1.2+) su tutti gli endpoint; i default `http://localhost:*` sono solo per sviluppo locale.
+   L'HTTPS pubblico e' terminato da Nginx nel container frontend (porta 443) con certificato emesso dalla CA privata step-ca (container `ca`, rete interna Docker, porta 9000 non pubblicata). HTTP resta solo sulle reti interne Docker tra microservizi. Procedura: `.\issue-ca-cert.ps1 -Domain <dominio> -ReloadFrontend`; la root CA (`whodas-fe/ssl/whodas-ca-root.crt`) va installata su ogni PC client prima che il browser consideri valido il certificato (senza, compare l'avviso "certificato non valido"). Per utenti non controllati con dominio pubblico resta alternativa il certificato Let's Encrypt.
 5. Disabilitare Swagger/OpenAPI in produzione (`springdoc.api-docs.enabled=false`, `springdoc.swagger-ui.enabled=false`).
 
 ## 3. Variabili d'ambiente richieste (`.env`)
@@ -35,6 +36,9 @@ KC_ADMIN_USER=admin
 KC_ADMIN_PASS=<forte_generato>
 
 LDAP_ADMIN_PASSWORD=<forte_generato>
+
+CA_PASSWORD=<forte_generato_prima_del_primo_avvio_ca>
+APP_DOMAIN=whodas.tuo-dominio.it
 
 MAIL_HOST=smtp-mail.outlook.com
 MAIL_PORT=587
@@ -59,6 +63,7 @@ KEYCLOAK_BASE_URL=https://tuo-dominio:8180
 | Log file | Esclusi da git e da `.gitignore` | `.gitignore`, `whodas-be/logs/` rimossi |
 | Swagger | Disabilitato in produzione via `@ConditionalOnProperty` | `SwaggerConfig.java` (tutti i servizi) |
 | Frontend token | `sessionStorage` invece di `localStorage`; `useHttps: true` in prod | `auth.service.ts`, `environment.prod.ts` |
+| TLS frontend | Nginx termina HTTPS sulla 443 con certificato della CA privata step-ca (container `ca`, volume `ca_data`, porta 9000 non pubblicata); certificato montato da `whodas-fe/ssl/`; fallback self-signed solo se il certificato CA e' assente (sviluppo locale); root CA da installare sui client | `whodas-be/docker-compose.yml` (servizio `ca`), `whodas-fe/Dockerfile`, `whodas-fe/entrypoint.sh`, `whodas-fe/nginx.conf`, `issue-ca-cert.ps1` |
 | Dati sensibili a riposo | Da implementare: cifratura campo `fiscal_code`, `health_condition`, punteggi, ecc. | Schema `DLLDB/*.sql`, entità JPA |
 | Diritto all'oblio | Da implementare: endpoint/cancellazione e anonimizzazione dati paziente | Nuovo service/controller |
 | Minimizzazione registrazione | Form utenza ridotto a nome, cognome, codice fiscale, email, username, password, tipo utenza. Residenza (indirizzo/CAP/comune/città) e telefono rimossi dalla fase di registrazione (principio minimizzazione art. 5 GDPR). Campi rimasti nullable nel DB ma non più raccolti. | `registration.component.ts`, `registration.component.html`, `RegistrationRequest.java`, `RegistrationService.java` |
