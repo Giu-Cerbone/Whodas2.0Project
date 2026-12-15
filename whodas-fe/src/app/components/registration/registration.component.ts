@@ -23,11 +23,6 @@ export class RegistrationComponent implements OnInit, OnDestroy {
   lastName = '';
   birthDate = '';
   fiscalCode = '';
-  address = '';
-  postalCode = '';
-  comune = '';
-  city = '';
-  phone = '';
   email = '';
 
   // User type selection
@@ -235,31 +230,11 @@ export class RegistrationComponent implements OnInit, OnDestroy {
     if (!/^[A-Za-z0-9]{16}$/.test(this.fiscalCode.trim())) {
       this.fieldErrors['fiscalCode'] = 'Deve avere 16 caratteri alfanumerici';
     }
-    if (!/^\d{5}$/.test(this.postalCode.trim())) {
-      this.fieldErrors['postalCode'] = 'Deve avere 5 cifre';
-    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())) {
       this.fieldErrors['email'] = 'Inserisci un indirizzo email valido';
     }
     if (!this.birthDate.trim()) {
       this.fieldErrors['birthDate'] = 'Campo obbligatorio';
-    }
-    if (!this.address.trim()) {
-      this.fieldErrors['address'] = 'Campo obbligatorio';
-    }
-    if (!this.postalCode.trim()) {
-      this.fieldErrors['postalCode'] = 'Campo obbligatorio';
-    } else if (!/^\d{5}$/.test(this.postalCode.trim())) {
-      this.fieldErrors['postalCode'] = 'Deve avere 5 cifre';
-    }
-    if (!this.comune.trim()) {
-      this.fieldErrors['comune'] = 'Campo obbligatorio';
-    }
-    if (!this.city.trim()) {
-      this.fieldErrors['city'] = 'Campo obbligatorio';
-    }
-    if (!this.phone.trim()) {
-      this.fieldErrors['phone'] = 'Campo obbligatorio';
     }
     if (this.emailBlocked) {
       this.fieldErrors['email'] = "Email gia' associata ad una utenza";
@@ -294,11 +269,6 @@ export class RegistrationComponent implements OnInit, OnDestroy {
       lastName: this.lastName.trim(),
       birthDate: this.birthDate || null,
       fiscalCode: this.fiscalCode.trim(),
-      address: this.address.trim(),
-      postalCode: this.postalCode.trim(),
-      comune: this.comune.trim(),
-      city: this.city.trim(),
-      phone: this.phone.trim(),
       email: this.email.trim(),
       userType: this.userType,
       interviewerType: this.interviewerType || undefined,
