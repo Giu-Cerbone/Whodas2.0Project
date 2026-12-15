@@ -168,7 +168,6 @@ public class AuthController {
         response.put("success", true);
         response.put("message", message);
         response.put("access_token", token.accessToken());
-        response.put("refresh_token", token.refreshToken());
         response.put("token_type", token.tokenType());
         response.put("expires_in", token.expiresIn());
         return response;

@@ -46,7 +46,7 @@ services:
       - POSTFIX_SMTP_SASL_PASSWORD_MAPS=hash:/etc/postfix/sasl_passwd
       - POSTFIX_SMTP_SASL_SECURITY_OPTIONS=noanonymous
       - POSTFIX_SMTP_TLS_CA_FILE=/etc/ssl/certs/ca-certificates.crt
-      - SASL_PASSWD=[smtp-relay.brevo.com]:587 c4fd3b001@smtp-brevo.com:xsmtpsib-416f7a7a2346c5fd3b727b94cc25ce15aa05659394436f8671f16b03595e5743-Y4cYC1BUe7b0txpf
+      - SASL_PASSWD=${SASL_PASSWD}
     ports:
       - "25:25"
       - "587:587"
@@ -207,6 +207,7 @@ services:
       - DB_USERNAME=${DB_USERNAME:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - SERVER_PORT=7007
+      - TZ=Europe/Rome
       - LOG_PATH=/app/logs
     ports:
       - "7007:7007"
@@ -232,17 +233,17 @@ services:
       - SERVER_PORT=7008
       - KEYCLOAK_BASE_URL=http://keycloak:8080
       - KEYCLOAK_REALM=whodas-realm
-      - KEYCLOAK_ADMIN=admin
-      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN:-admin}
+      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:-admin}
       - KEYCLOAK_LDAP_PROVIDER_ID=a81a47e5-121c-4d8b-b480-3b6e1029f267
       - LDAP_URL=ldap://ldap:389
-      - LDAP_ADMIN_PASSWORD=admin
-      - MAIL_HOST=smtp-mail.outlook.com
-      - MAIL_PORT=587
-      - MAIL_USERNAME=giuseppe_cerbone@hotmail.com
-      - MAIL_PASSWORD=GiuCerbone_1234$
+      - LDAP_ADMIN_PASSWORD=${LDAP_ADMIN_PASSWORD:-admin}
+      - MAIL_HOST=${MAIL_HOST:-smtp-mail.outlook.com}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
       - APP_EMAIL_ENABLED=true
-      - APP_FRONTEND_URL=https://localhost
+      - APP_FRONTEND_URL=${APP_FRONTEND_URL:-https://localhost}
       - LOG_PATH=/app/logs
     ports:
       - "7008:7008"
@@ -301,10 +302,11 @@ services:
       KC_DB_NAME: ${KC_DB_NAME:-keycloak}
       KC_DB_HOST: keycloak-db
       KC_DB_PORT: 5432
-      KC_HOSTNAME: localhost
+      KC_HOSTNAME_URL: "https://${KEYCLOAK_HOSTNAME:-localhost}:${KEYCLOAK_HOST_PORT:-8443}"
+      KC_PROXY: edge
+      KC_PROXY_ADDRESS_FORWARDING: true
       KC_HOSTNAME_STRICT: false
       KC_HOSTNAME_STRICT_BACKCHANNEL: false
-      KC_PROXY_ENABLED: true
       KEYCLOAK_ADMIN: ${KC_ADMIN_USER:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KC_ADMIN_PASS:-admin}
     ports:
@@ -320,6 +322,53 @@ services:
     volumes:
       - ./keycloak-realm.json:/keycloak/realm.json:ro
       - ./setup-keycloak.js:/setup-keycloak.js:ro
+
+  # Reverse proxy HTTPS dedicato davanti a Keycloak (porta 8443 esposta).
+  # Termina TLS con il certificato della CA privata step-ca e fa proxy HTTP a
+  # keycloak:8080. Keycloak non e' esposto direttamente: parla solo con questo proxy.
+  keycloak-proxy:
+    build:
+      context: keycloak-proxy
+      dockerfile: Dockerfile
+    container_name: whodas-keycloak-proxy
+    environment:
+      - KC_HOSTNAME=${KEYCLOAK_HOSTNAME:-localhost}
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      keycloak:
+        condition: service_started
+    restart: unless-stopped
+
+  # CA privata (step-ca) - emette il certificato HTTPS del frontend.
+  # Porta 9000 NON pubblicata sull'host: la CA e' raggiungibile solo dalla
+  # rete interna Docker. L'emissione del certificato avviene offline dal
+  # container stesso tramite issue-ca-cert.ps1 (docker exec), senza esporre
+  # le chiavi CA. Al primo avvio l'entrypoint dell'immagine inizializza la
+  # PKI (root + intermediate) nel volume ca_data.
+  ca:
+    image: smallstep/step-ca:latest
+    container_name: whodas-ca
+    hostname: ca
+    environment:
+      - DOCKER_STEPCA_INIT_NAME=${CA_NAME:-WHODAS CA}
+      - DOCKER_STEPCA_INIT_DNS_NAMES=${CA_DNS:-ca,localhost}
+      # Se CA_PASSWORD e' impostata in .env viene usata come password di
+      # cifratura delle chiavi CA al primo init; se vuota ne viene generata
+      # una casuale salvata nel volume (/home/step/secrets/password).
+      - DOCKER_STEPCA_INIT_PASSWORD=${CA_PASSWORD:-}
+      - DOCKER_STEPCA_INIT_ACME=true
+    volumes:
+      - ca_data:/home/step
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-check-certificate -qO- https://localhost:9000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
 
   # Provisioning one-shot del realm whodas-realm (keycloak-realm.json) tramite setup-keycloak.js
   keycloak-setup:
@@ -395,6 +444,7 @@ volumes:
   keycloak_db_data:
   ldap_data:
   ldap_config:
+  ca_data:
   mailserver_data:
   mailserver_logs:
   mailserver_config:

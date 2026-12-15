@@ -225,7 +225,7 @@ services:
       - POSTFIX_SMTP_SASL_PASSWORD_MAPS=hash:/etc/postfix/sasl_passwd
       - POSTFIX_SMTP_SASL_SECURITY_OPTIONS=noanonymous
       - POSTFIX_SMTP_TLS_CA_FILE=/etc/ssl/certs/ca-certificates.crt
-      - SASL_PASSWD=[smtp-mail.outlook.com]:587 giuseppe_cerbone@hotmail.com:GiuCerbone_1234$
+      - SASL_PASSWD=${SASL_PASSWD}
     ports:
       - "25:25"
       - "587:587"
@@ -394,15 +394,15 @@ services:
       - SERVER_PORT=7008
       - KEYCLOAK_BASE_URL=http://keycloak:8080
       - KEYCLOAK_REALM=whodas-realm
-      - KEYCLOAK_ADMIN=admin
-      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN:-admin}
+      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:-admin}
       - KEYCLOAK_LDAP_PROVIDER_ID=a81a47e5-121c-4d8b-b480-3b6e1029f267
       - LDAP_URL=ldap://ldap:389
-      - LDAP_ADMIN_PASSWORD=admin
-      - MAIL_HOST=smtp-mail.outlook.com
-      - MAIL_PORT=587
-      - MAIL_USERNAME=giuseppe_cerbone@hotmail.com
-      - MAIL_PASSWORD=GiuCerbone_1234$
+      - LDAP_ADMIN_PASSWORD=${LDAP_ADMIN_PASSWORD:-admin}
+      - MAIL_HOST=${MAIL_HOST:-smtp-mail.outlook.com}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME}
+      - MAIL_PASSWORD=${MAIL_PASSWORD}
       - APP_EMAIL_ENABLED=true
       - APP_FRONTEND_URL=http://localhost
       - LOG_PATH=/app/logs
