@@ -207,6 +207,7 @@ services:
       - DB_USERNAME=${DB_USERNAME:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-postgres}
       - SERVER_PORT=7007
+      - TZ=Europe/Rome
       - LOG_PATH=/app/logs
     ports:
       - "7007:7007"

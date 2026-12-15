@@ -145,13 +145,15 @@ export class AppComponent implements OnInit, OnDestroy {
       'questionnaire': { normal: 'Questionario', proxy: 'Questionario' },
       'documents': { normal: 'Documenti', proxy: 'Documenti' },
       'reports': { normal: 'Certificati', proxy: 'Certificati' },
-      'users': { normal: 'Utenti', proxy: 'Utenti' }
+      'users': { normal: 'Utenti', proxy: 'Utenti' },
+      'notifications': { normal: 'Notifiche', proxy: 'Notifiche' }
     };
     const label = labels[key];
     return label ? (isProxyUser ? label.proxy : label.normal) : key;
   }
 
   getUserTypeLabel(): string {
+    if (this.canSeeUsers()) return 'Utente Admin/Speciale';
     const user = this.authService.getCurrentUser();
     if (!user || !user.userType) return 'N/D';
     switch (user.userType) {
@@ -173,6 +175,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   getUserTypeBadgeClass(): string {
+    if (this.canSeeUsers()) return 'badge bg-custom-user-type';
     const user = this.authService.getCurrentUser();
     if (!user || !user.userType) return 'badge bg-secondary';
     switch (user.userType) {
