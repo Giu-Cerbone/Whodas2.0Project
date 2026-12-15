@@ -335,7 +335,7 @@ services:
     ports:
       - "8443:8443"
     volumes:
-      - ./whodas-be/ssl:/etc/nginx/ssl
+      - ./ssl:/etc/nginx/ssl
     depends_on:
       keycloak:
         condition: service_started
