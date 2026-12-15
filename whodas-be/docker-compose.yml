@@ -301,10 +301,11 @@ services:
       KC_DB_NAME: ${KC_DB_NAME:-keycloak}
       KC_DB_HOST: keycloak-db
       KC_DB_PORT: 5432
-      KC_HOSTNAME: localhost
+      KC_HOSTNAME_URL: "https://${KEYCLOAK_HOSTNAME:-localhost}:${KEYCLOAK_HOST_PORT:-8443}"
+      KC_PROXY: edge
+      KC_PROXY_ADDRESS_FORWARDING: true
       KC_HOSTNAME_STRICT: false
       KC_HOSTNAME_STRICT_BACKCHANNEL: false
-      KC_PROXY_ENABLED: true
       KEYCLOAK_ADMIN: ${KC_ADMIN_USER:-admin}
       KEYCLOAK_ADMIN_PASSWORD: ${KC_ADMIN_PASS:-admin}
     ports:
@@ -320,6 +321,25 @@ services:
     volumes:
       - ./keycloak-realm.json:/keycloak/realm.json:ro
       - ./setup-keycloak.js:/setup-keycloak.js:ro
+
+  # Reverse proxy HTTPS dedicato davanti a Keycloak (porta 8443 esposta).
+  # Termina TLS con il certificato della CA privata step-ca e fa proxy HTTP a
+  # keycloak:8080. Keycloak non e' esposto direttamente: parla solo con questo proxy.
+  keycloak-proxy:
+    build:
+      context: keycloak-proxy
+      dockerfile: Dockerfile
+    container_name: whodas-keycloak-proxy
+    environment:
+      - KC_HOSTNAME=${KEYCLOAK_HOSTNAME:-localhost}
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./whodas-be/ssl:/etc/nginx/ssl
+    depends_on:
+      keycloak:
+        condition: service_started
+    restart: unless-stopped
 
   # CA privata (step-ca) - emette il certificato HTTPS del frontend.
   # Porta 9000 NON pubblicata sull'host: la CA e' raggiungibile solo dalla

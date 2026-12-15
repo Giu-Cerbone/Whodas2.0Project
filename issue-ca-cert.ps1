@@ -2,6 +2,8 @@ param(
     [string]$Domain = "localhost",
     [string[]]$AdditionalSans = @(),
     [int]$ValidityDays = 365,
+    [string]$SslDir = "whodas-fe/ssl",
+    [string]$CertBaseName = "whodas-fe",
     [switch]$InstallRootCA,
     [switch]$ReloadFrontend
 )
@@ -10,7 +12,7 @@ $ErrorActionPreference = "Stop"
 
 $rootDir = $PSScriptRoot
 $beDir = Join-Path $rootDir "whodas-be"
-$sslDir = Join-Path $rootDir "whodas-fe/ssl"
+$sslDir = Join-Path $rootDir $SslDir
 $caContainer = "whodas-ca"
 $feContainer = "whodas-fe-standalone"
 
@@ -60,18 +62,18 @@ $createArgs = @(
 foreach ($san in $sans) {
     $createArgs += @("--san", $san)
 }
-$createArgs += @($Domain, "/tmp/whodas-fe.crt", "/tmp/whodas-fe.key")
+$createArgs += @($Domain, "/tmp/${CertBaseName}.crt", "/tmp/${CertBaseName}.key")
 
 Write-Host "Emissione certificato per: $($sans -join ', ') (validita' $ValidityDays giorni)..."
 Invoke-Native "docker" $createArgs
 
 New-Item -ItemType Directory -Path $sslDir -Force | Out-Null
-$certFile = Join-Path $sslDir "whodas-fe.crt"
-$keyFile = Join-Path $sslDir "whodas-fe.key"
+$certFile = Join-Path $sslDir "${CertBaseName}.crt"
+$keyFile = Join-Path $sslDir "${CertBaseName}.key"
 $rootCaFile = Join-Path $sslDir "whodas-ca-root.crt"
 
-Invoke-Native "docker" @("cp", "${caContainer}:/tmp/whodas-fe.crt", $certFile)
-Invoke-Native "docker" @("cp", "${caContainer}:/tmp/whodas-fe.key", $keyFile)
+Invoke-Native "docker" @("cp", "${caContainer}:/tmp/${CertBaseName}.crt", $certFile)
+Invoke-Native "docker" @("cp", "${caContainer}:/tmp/${CertBaseName}.key", $keyFile)
 Invoke-Native "docker" @("cp", "${caContainer}:/home/step/certs/root_ca.crt", $rootCaFile)
 
 if (Get-Command openssl -ErrorAction SilentlyContinue) {
