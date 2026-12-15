@@ -152,31 +152,103 @@ public class PasswordResetService {
 
         RegisteredUser user = userOpt.get();
 
-        // Genera password temporanea
         String tempPassword = generateTempPassword();
-        user.setPasswordHash(passwordEncoder.encode(tempPassword));
-        user.setPasswordTemporary(true);
-        user.setModifiedAt(LocalDateTime.now());
-        userRepository.save(user);
 
-        // Aggiorna LDAP
-        try {
-            ldapClient.updatePassword(user.getUsername(), tempPassword);
-        } catch (Exception e) {
-            log.warn("Impossibile aggiornare password LDAP per {}: {}", user.getUsername(), e.getMessage());
-        }
-
-        // Marca token come usato
-        resetToken.setUsed(true);
-        tokenRepository.save(resetToken);
-
-        log.info("Password temporanea generata per utente: {}", user.getUsername());
+        log.info("Anteprima password temporanea generata per utente: {}", user.getUsername());
 
         return TemporaryPasswordResponse.builder()
                 .success(true)
                 .temporaryPassword(tempPassword)
                 .message("Password temporanea generata. Copiala e conservala.")
                 .build();
+    }
+
+    @Transactional
+    public TemporaryPasswordResponse confirmTemporaryPassword(String token, String temporaryPassword) {
+        Optional<PasswordResetToken> tokenOpt = tokenRepository.findByToken(token);
+        if (tokenOpt.isEmpty()) {
+            return TemporaryPasswordResponse.builder()
+                    .success(false)
+                    .message("Token non valido o scaduto")
+                    .build();
+        }
+
+        PasswordResetToken resetToken = tokenOpt.get();
+
+        if (resetToken.getUsed()) {
+            return TemporaryPasswordResponse.builder()
+                    .success(false)
+                    .message("Token gia' utilizzato")
+                    .build();
+        }
+
+        if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
+            return TemporaryPasswordResponse.builder()
+                    .success(false)
+                    .message("Token scaduto")
+                    .build();
+        }
+
+        if (!isGeneratedTemporaryPassword(temporaryPassword)) {
+            return TemporaryPasswordResponse.builder()
+                    .success(false)
+                    .message("Password temporanea non valida")
+                    .build();
+        }
+
+        Optional<RegisteredUser> userOpt = userRepository.findByUsername(resetToken.getUsername());
+        if (userOpt.isEmpty()) {
+            return TemporaryPasswordResponse.builder()
+                    .success(false)
+                    .message("Utente non trovato")
+                    .build();
+        }
+
+        RegisteredUser user = userOpt.get();
+
+        user.setPasswordHash(passwordEncoder.encode(temporaryPassword));
+        user.setPasswordTemporary(true);
+        user.setModifiedAt(LocalDateTime.now());
+        userRepository.save(user);
+
+        try {
+            ldapClient.updatePassword(user.getUsername(), temporaryPassword);
+        } catch (Exception e) {
+            log.warn("Impossibile aggiornare password LDAP per {}: {}", user.getUsername(), e.getMessage());
+        }
+
+        resetToken.setUsed(true);
+        tokenRepository.save(resetToken);
+
+        log.info("Password temporanea confermata e salvata per utente: {}", user.getUsername());
+
+        return TemporaryPasswordResponse.builder()
+                .success(true)
+                .temporaryPassword(temporaryPassword)
+                .message("Password temporanea salvata. Copiala e conservala.")
+                .build();
+    }
+
+    private boolean isGeneratedTemporaryPassword(String candidate) {
+        if (candidate == null || candidate.length() != TEMP_PASSWORD_LENGTH) {
+            return false;
+        }
+        boolean hasUpper = false;
+        boolean hasLower = false;
+        boolean hasDigit = false;
+        for (int i = 0; i < candidate.length(); i++) {
+            char c = candidate.charAt(i);
+            if (Character.isUpperCase(c)) {
+                hasUpper = true;
+            } else if (Character.isLowerCase(c)) {
+                hasLower = true;
+            } else if (Character.isDigit(c)) {
+                hasDigit = true;
+            } else {
+                return false;
+            }
+        }
+        return hasUpper && hasLower && hasDigit;
     }
 
     @Transactional

@@ -73,6 +73,11 @@
           <i class="fas fa-users-cog me-2"></i> {{ getMenuLabel('users') }}
         </a>
       </li>
+      <li class="nav-item" *ngIf="canSeeUsers()">
+        <a class="nav-link" routerLink="/notifications/send" routerLinkActive="active">
+          <i class="fas fa-paper-plane me-2"></i> {{ getMenuLabel('notifications') }}
+        </a>
+      </li>
       <li class="nav-item">
         <a class="nav-link" href="#" (click)="openGuideline(); $event.preventDefault()">
           <i class="fas fa-book me-2"></i> Manuale
@@ -93,7 +98,7 @@
   <div class="container-fluid text-center">
     <span class="small">WHODAS 2.0 Platform &copy; 2026 - Sistema per la somministrazione del questionario WHO Disability Assessment Schedule</span>
     <br>
-    <span class="small">Amministratore del Sistema e Sviluppo : Giuseppe Cerbone - email : <a href="mailto:giuseppe_cerbone@hotmail.com" class="footer-mail-link" data-tooltip="Clicca per contattare e spedire una email">giuseppe_cerbone&#64;hotmail.com</a></span>
+    <span class="small">Amministratore del Sistema e Sviluppo : Amministratore Sistema - email : <a href="mailto:TUA_EMAIL@esempio.dominio" class="footer-mail-link" data-tooltip="Clicca per contattare e spedire una email">TUA_EMAIL&#64;esempio.dominio</a></span>
   </div>
 </footer>
 

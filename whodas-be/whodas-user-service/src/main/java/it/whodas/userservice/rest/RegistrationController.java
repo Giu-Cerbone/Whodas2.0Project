@@ -113,6 +113,12 @@ public class RegistrationController {
         return ResponseEntity.ok(passwordResetService.generateTemporaryPassword(token));
     }
 
+    @PostMapping("/confirm-temporary-password")
+    public ResponseEntity<TemporaryPasswordResponse> confirmTemporaryPassword(@RequestParam("token") String token,
+                                                                             @RequestParam("temporaryPassword") String temporaryPassword) {
+        return ResponseEntity.ok(passwordResetService.confirmTemporaryPassword(token, temporaryPassword));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<UserProfileResponse> me(@RequestParam("username") String username) {
         return ResponseEntity.ok(service.getProfile(username));

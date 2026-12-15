@@ -31,7 +31,7 @@ export class PatientFormComponent implements OnInit {
     this.patientForm = this.fb.group({
       firstName: ['', Validators.required],
       lastName: ['', Validators.required],
-      fiscalCode: [''],
+      fiscalCode: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9]{16}$/)]],
       birthDate: [''],
       birthPlace: [''],
       gender: [''],
@@ -59,6 +59,16 @@ export class PatientFormComponent implements OnInit {
     });
   }
 
+  onFiscalCodeInput(): void {
+    const control = this.patientForm.get('fiscalCode');
+    if (control) {
+      const value = control.value?.toUpperCase() ?? '';
+      if (value !== control.value) {
+        control.setValue(value, { emitEvent: false });
+      }
+    }
+  }
+
   onSubmit(): void {
     if (this.patientForm.invalid) {
       this.patientForm.markAllAsTouched();
@@ -66,7 +76,19 @@ export class PatientFormComponent implements OnInit {
     }
 
     this.saving = true;
-    const patient: Patient = this.patientForm.getRawValue();
+    const raw = this.patientForm.getRawValue();
+    const patient: Patient = {
+      ...raw,
+      firstName: raw.firstName?.trim(),
+      lastName: raw.lastName?.trim(),
+      fiscalCode: raw.fiscalCode?.trim().toUpperCase(),
+      email: raw.email?.trim() || undefined,
+      phone: raw.phone?.trim() || undefined,
+      address: raw.address?.trim() || undefined,
+      birthPlace: raw.birthPlace?.trim() || undefined,
+      healthCondition: raw.healthCondition?.trim() || undefined,
+      notes: raw.notes?.trim() || undefined
+    };
 
     if (this.isEdit && this.patientId) {
       this.patientService.update(this.patientId, patient).subscribe({

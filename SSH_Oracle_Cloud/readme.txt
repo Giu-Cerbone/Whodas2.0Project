@@ -8,7 +8,7 @@ https://github.com/Giu-Cerbone/Whodas20_Cloud_Oracle/tree/Whodas20-V2.0.0_Email
 Sotto Oracle Cloud, prima pulisci la cartella '/home/opc/whodas-cloud/' di tutto il conentuto e poi copia tutto la progetto 'whodas-be'(senza le carelle 'target') dal locale a Oracle Cloud sotto il percorso '/home/opc/whodas-cloud/' e il progetto 'whodas_fe'(senza la cartella dist, node_modules) da locale a Oracel Cloud sul percorso '/home/opc/whodas-cloud/'
 
 Ora sempre su Oracle CLoud e solo su Oracle Cloud, dobbiamo committare e pushare i progetti 'whodas-be' e 'whodas-fe' sotto '/home/opc/whodas-cloud' e la configurazione copmpleta di 'Postfix' su
-git, repository 'Whodas20_Cloud_Oracle' e su i tre branchs 'master,Whodas20-V2.0.0,Whodas20-V2.0.0_Email'.
+git, repository 'Whodas20_Cloud_Oracle' e sul branch 'Whodas20-V4.0.0_Modifiche'.
 Per Git il token di accesso e' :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
 
 
