@@ -106,10 +106,10 @@ public class WhodasTemplatePdfService {
                 + (request.language() == null ? "it" : request.language()),
                 SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 2f);
         if (request.compileTypeLabel() != null && !request.compileTypeLabel().isBlank()) {
-        layout.text("Tipo di compilazione: " + request.compileTypeLabel(),
-                SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 2f);
-    }
-        layout.horizontalRule(4f);
+            layout.text("Tipo di compilazione: " + request.compileTypeLabel(),
+                    SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 2f);
+        }
+        layout.space(6f);
     }
 
     private void drawPatientBlock(PdfLayout layout, TemplateRequest request) {
@@ -134,8 +134,7 @@ public class WhodasTemplatePdfService {
         layout.fieldRow(2, new PdfField("Intervistatore", "assessment.interviewer", request.interviewer()),
                 new PdfField("Data di compilazione", "assessment.date",
                         request.assessmentDate() == null ? null : request.assessmentDate().format(DATE_FORMATTER)));
-        layout.text("Tipo di compilazione", SMALL_SIZE, false, ColorConstants.DARK_GRAY, 0f);
-        layout.combo("assessment.compileType", compileTypeOptions(), request.compileTypeLabel());
+        layout.labelAndCombo("Tipo di compilazione", "assessment.compileType", compileTypeOptions(), request.compileTypeLabel(), true);
         layout.space(4f);
     }
 
@@ -156,7 +155,7 @@ public class WhodasTemplatePdfService {
         int drawnOnPage = 0;
         DomainType currentDomain = null;
 
-        for (WhodasItem item : WhodasItem.all()) {
+        for (WhodasItem item : WhodasItem.itemsForTemplate(request.templateCode())) {
             if (currentDomain != item.domain()) {
                 if (currentDomain != null && drawnOnPage > 0) {
                     layout.newPage();

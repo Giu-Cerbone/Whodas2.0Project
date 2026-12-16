@@ -222,8 +222,9 @@ class PdfLayout {
     }
 
     /** Campo a tendina: le opzioni sono testo libero, il valore selezionato coincide
- *  con l'opzione mostrata, cosi' il campo resta leggibile in un secondo passaggio. */
-    void combo(String name, String[] options, String selected) {
+     *  con l'opzione mostrata, cosi' il campo resta leggibile in un secondo passaggio.
+     *  Se readonly e' true il campo non e' modificabile nel PDF compilabile. */
+    void combo(String name, String[] options, String selected, boolean readonly) {
         if (!canFit(FIELD_HEIGHT + FIELD_PADDING)) {
             newPage();
         }
@@ -238,6 +239,41 @@ class PdfLayout {
         combo.setAlternativeName(name);
         if (selected != null && !selected.isBlank()) {
             combo.setValue(selected);
+        }
+        if (readonly) {
+            combo.setReadOnly(true);
+        }
+        acroForm.addField(combo);
+        cursor += height + FIELD_PADDING;
+    }
+
+    /** Label e campo a tendina affiancati sulla stessa riga. Il valore e' in grassetto. */
+    void labelAndCombo(String labelText, String name, String[] options, String selected, boolean readonly) {
+        if (!canFit(FIELD_HEIGHT + FIELD_PADDING)) {
+            newPage();
+        }
+        float height = FIELD_HEIGHT + 3f;
+        float bottom = page.getPageSize().getHeight() - cursor - height;
+        float labelSize = 7.5f;
+        float labelW = regular.getWidth(labelText, labelSize);
+        float labelY = bottom + height * 0.5f;
+        canvas.setFontAndSize(regular, labelSize).setFillColor(ColorConstants.BLACK);
+        canvas.beginText().moveText(MARGIN_LEFT, labelY).showText(labelText).endText();
+        float fieldX = MARGIN_LEFT + labelW + 8f;
+        float fieldW = 260f - labelW - 8f;
+        if (fieldW < 40f) fieldW = 40f;
+        PdfChoiceFormField combo = new ChoiceFormFieldBuilder(document, name)
+                .setWidgetRectangle(new Rectangle(fieldX, bottom + 2f, fieldW, height))
+                .setPage(page)
+                .setOptions(options)
+                .createComboBox();
+        combo.setFont(bold).setFontSize(9f);
+        combo.setAlternativeName(name);
+        if (selected != null && !selected.isBlank()) {
+            combo.setValue(selected);
+        }
+        if (readonly) {
+            combo.setReadOnly(true);
         }
         acroForm.addField(combo);
         cursor += height + FIELD_PADDING;
