@@ -41,7 +41,7 @@
 
 .sidebar .nav-link.active {
   color: #fff;
-  background: rgba(76, 175, 80, 0.14);
+  background: #457e52;
 }
 
 .sidebar .nav-link i {
@@ -53,14 +53,18 @@
 .main-wrapper {
   display: flex;
   flex: 1;
+  overflow: hidden;
 }
 
 .main-content {
   flex: 1;
   margin-left: 240px;
   margin-top: 56px;
-  min-height: 100vh;
+  height: calc(100vh - 56px - 100px);
+  max-height: calc(100vh - 56px - 100px);
+  overflow-y: auto;
   padding-top: 1rem;
+  padding-bottom: 1rem;
 }
 
 .main-content.login-page {

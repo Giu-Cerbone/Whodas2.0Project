@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import com.itextpdf.io.font.FontProgram;
 import com.itextpdf.io.font.FontProgramFactory;
 import com.itextpdf.io.font.PdfEncodings;
+import com.itextpdf.io.image.ImageDataFactory;
 import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.kernel.font.PdfFont;
 import com.itextpdf.kernel.font.PdfFontFactory;
@@ -101,8 +102,8 @@ public class WhodasTemplatePdfService {
 
     private void drawHeader(PdfLayout layout, TemplateRequest request) {
         layout.text("WHODAS 2.0", TITLE_SIZE, true, ColorConstants.BLACK, 0f);
-        layout.text("World Health Organization Disability Assessment Schedule 2.0",
-                SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 2f);
+        layout.text("WORLD HEALTH ORGANIZATION", SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 1f);
+        layout.text("DISABILITY ASSESSMENT SCHEDULE 2.0", SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 2f);
         String version = request.version() == null ? "36-ITEM" : request.version();
         layout.text("Versione a " + version.toLowerCase(Locale.ROOT) + " - lingua: "
                 + (request.language() == null ? "it" : request.language()),
@@ -115,7 +116,10 @@ public class WhodasTemplatePdfService {
     }
 
     private void drawPatientBlock(PdfLayout layout, TemplateRequest request) {
-        layout.text("Dati del paziente", DOMAIN_SIZE, true, ColorConstants.BLACK, 4f);
+        boolean isRequester = request.compileTypeLabel() != null
+                && (request.compileTypeLabel().equalsIgnoreCase("Autosomministrato")
+                    || request.compileTypeLabel().equalsIgnoreCase("Somministrato da un intervistatore"));
+        layout.text(isRequester ? "Dati del Richiedente" : "Dati del paziente", DOMAIN_SIZE, true, ColorConstants.BLACK, 4f);
 
         layout.fieldRow(2, new PdfField("Cognome", "patient.lastName", request.lastName()),
                 new PdfField("Nome", "patient.firstName", request.firstName()));

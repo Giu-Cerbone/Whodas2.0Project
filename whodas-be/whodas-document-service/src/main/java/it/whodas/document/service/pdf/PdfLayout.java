@@ -19,6 +19,12 @@ import com.itextpdf.forms.fields.TextFormFieldBuilder;
 import it.whodas.document.parser.WhodasItem;
 import it.whodas.document.parser.WhodasScale;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.itextpdf.io.image.ImageData;
+import com.itextpdf.io.image.ImageDataFactory;
+
 /**
  * Motore di impaginazione del modello: scrive il testo e colloca i campi modulo
  * nelle coordinate esatte della pagina.
@@ -38,6 +44,8 @@ class PdfLayout {
     private static final float FIELD_GAP = 6f;
     private static final float FIELD_PADDING = 4f;
     private static final float SCORE_FIELD_WIDTH = 132f;
+
+    private static final Logger log = LoggerFactory.getLogger(PdfLayout.class);
 
     private final PdfDocument document;
     private final PdfFont regular;
@@ -65,11 +73,29 @@ class PdfLayout {
         drawFooter();
     }
 
+    /** Disegna il logo dell'originale in alto a sinistra e avanza il cursore di layout. */
+    void drawLogo() {
+        try (var in = getClass().getResourceAsStream("/logo/Whodas20_1024.jpg")) {
+            if (in == null) {
+                return;
+            }
+            ImageData logoData = ImageDataFactory.create(in.readAllBytes());
+            float logoW = 55f;
+            float logoH = logoW * logoData.getHeight() / logoData.getWidth();
+            float logoX = MARGIN_LEFT;
+            float logoY = page.getPageSize().getHeight() - MARGIN_TOP - logoH;
+            canvas.addImageAt(logoData, logoX, logoY, true);
+            cursor += logoH + 6f;
+        } catch (Exception ex) {
+            log.debug("Impossibile disegnare il logo nell'intestazione PDF: {}", ex.getMessage());
+        }
+    }
+
     private void drawFooter() {
         canvas.setStrokeColor(ColorConstants.LIGHT_GRAY).setLineWidth(0.5f)
                 .moveTo(MARGIN_LEFT, MARGIN_BOTTOM - 14f).lineTo(contentWidth(), MARGIN_BOTTOM - 14f).stroke();
         canvas.setFontAndSize(regular, 7.5f).setFillColor(ColorConstants.DARK_GRAY);
-        canvas.beginText().moveText(contentWidth(), MARGIN_BOTTOM - 24f)
+        canvas.beginText().moveText(MARGIN_LEFT, MARGIN_BOTTOM - 24f)
                 .showText("WHODAS 2.0 - documento generato dal sistema - pagina " + pageNumber)
                 .endText();
     }
@@ -123,7 +149,8 @@ class PdfLayout {
         cursor += 3f;
     }
 
-    /** Riga di campi di testo, suddivisa in colonne uguali. */
+    /** Riga di campi di testo, suddivisa in colonne uguali. Label e campo sono
+     *  allineati sulla stessa riga orizzontale per una migliore leggibilità. */
     void fieldRow(int columns, PdfField... fields) {
         float labelSize = 7.5f;
         float width = (contentWidth() - FIELD_GAP * (columns - 1)) / columns;
@@ -133,9 +160,12 @@ class PdfLayout {
                 newPage();
             }
             PdfField field = fields[index];
-            label(field.label() == null ? "" : field.label(), x, baseline(labelSize), labelSize);
-            cursor += labelSize * 1.2f;
-            addTextField(field.name(), x, width, field.value() == null ? "" : field.value());
+            String labelText = field.label() == null ? "" : field.label();
+            float labelW = regular.getWidth(labelText, labelSize);
+            float fieldX = x + labelW + 5f;
+            float fieldW = Math.max(width - labelW - 5f - 4f, 40f);
+            label(labelText, x, baseline(labelSize), labelSize);
+            addTextField(field.name(), fieldX, fieldW, field.value() == null ? "" : field.value());
             cursor += FIELD_HEIGHT + FIELD_PADDING;
         }
     }

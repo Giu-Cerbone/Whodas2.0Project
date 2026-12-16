@@ -524,26 +524,26 @@
                      [class.bg-primary]="selectedVersionForDownload?.id === version.id"
                      [class.bg-white]="selectedVersionForDownload?.id !== version.id"
                      (click)="selectVersionForDownload(version)"
-                     style="min-height: 120px;">
-                   <div class="card-body text-center p-2 d-flex flex-column">
-                     <div class="mb-3">
+                     style="min-height: 90px;">
+                   <div class="card-body text-center p-1 d-flex flex-column">
+                     <div class="mb-2">
                        <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center"
-                            style="width: 56px; height: 56px;"
+                            style="width: 48px; height: 48px;"
                             [class.bg-primary]="selectedVersionForDownload?.id === version.id"
                             [class.bg-secondary]="selectedVersionForDownload?.id !== version.id">
-                         <i class="fas fa-file-alt fa-1x" [class.text-white]="selectedVersionForDownload?.id === version.id || selectedVersionForDownload?.id !== version.id"></i>
+                         <i class="fas fa-file-alt fa-xs" [class.text-white]="selectedVersionForDownload?.id === version.id || selectedVersionForDownload?.id !== version.id"></i>
                        </div>
                     </div>
-                    <h6 class="mb-3 fw-bold" [class.text-white]="selectedVersionForDownload?.id === version.id">{{ version.name }}</h6>
-                    <p class="small mb-2" [class.text-white]="selectedVersionForDownload?.id === version.id" [class.text-muted]="selectedVersionForDownload?.id !== version.id">{{ version.description }}</p>
+                    <h6 class="mb-1 fw-bold" [class.text-white]="selectedVersionForDownload?.id === version.id">{{ version.name }}</h6>
+                    <p class="small mb-1" [class.text-white]="selectedVersionForDownload?.id === version.id" [class.text-muted]="selectedVersionForDownload?.id !== version.id">{{ version.description }}</p>
                     <div class="mt-auto">
                       <span class="badge" [class.bg-primary]="selectedVersionForDownload?.id === version.id" [class.bg-secondary]="selectedVersionForDownload?.id !== version.id">
                         {{ version.itemCount }} item - {{ getVersionModeLabel(version.mode) }}
                       </span>
                     </div>
                   </div>
-                  <div class="card-footer text-center py-2 border-0" *ngIf="selectedVersionForDownload?.id === version.id" [class.bg-primary]="selectedVersionForDownload?.id === version.id">
-                    <i class="fas fa-check-circle fa-2x text-white"></i>
+                  <div class="card-footer text-center py-1 border-0" *ngIf="selectedVersionForDownload?.id === version.id" [class.bg-primary]="selectedVersionForDownload?.id === version.id">
+                    <i class="fas fa-check-circle fa-xs text-white"></i>
                   </div>
                 </div>
               </div>
