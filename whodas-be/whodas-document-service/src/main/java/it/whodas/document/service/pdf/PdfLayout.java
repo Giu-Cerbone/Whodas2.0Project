@@ -42,7 +42,7 @@ class PdfLayout {
     private static final float MARGIN_BOTTOM = 46f;
     private static final float FIELD_HEIGHT = 14f;
     private static final float FIELD_GAP = 6f;
-    private static final float FIELD_PADDING = 4f;
+    private static final float FIELD_PADDING = 8f;
     private static final float SCORE_FIELD_WIDTH = 132f;
 
     private static final Logger log = LoggerFactory.getLogger(PdfLayout.class);
@@ -71,6 +71,7 @@ class PdfLayout {
         cursor = MARGIN_TOP;
         pageNumber++;
         drawFooter();
+        drawHeaderImage();
     }
 
     /** Disegna il logo dell'originale in alto a sinistra e avanza il cursore di layout. */
@@ -88,6 +89,24 @@ class PdfLayout {
             cursor += logoH + 6f;
         } catch (Exception ex) {
             log.debug("Impossibile disegnare il logo nell'intestazione PDF: {}", ex.getMessage());
+        }
+    }
+
+    /** Disegna l'immagine dell'header (whodas20_text.jpg) a tutta larghezza utile. */
+    void drawHeaderImage() {
+        try (var in = getClass().getResourceAsStream("/logo/whodas20_text.jpg")) {
+            if (in == null) {
+                return;
+            }
+            ImageData imgData = ImageDataFactory.create(in.readAllBytes());
+            float imgW = contentWidth();
+            float imgH = imgW * imgData.getHeight() / imgData.getWidth();
+            float imgX = MARGIN_LEFT;
+            float imgY = page.getPageSize().getHeight() - MARGIN_TOP - imgH;
+            canvas.addImageAt(imgData, imgX, imgY, true);
+            cursor += imgH + 4f;
+        } catch (Exception ex) {
+            log.debug("Impossibile disegnare l'immagine header nel PDF: {}", ex.getMessage());
         }
     }
 
@@ -150,7 +169,8 @@ class PdfLayout {
     }
 
     /** Riga di campi di testo, suddivisa in colonne uguali. Label e campo sono
-     *  allineati sulla stessa riga orizzontale per una migliore leggibilità. */
+     *  affiancati sulla stessa riga orizzontale, con campi editabili più corti
+     *  rispetto alla larghezza della colonna. */
     void fieldRow(int columns, PdfField... fields) {
         float labelSize = 7.5f;
         float width = (contentWidth() - FIELD_GAP * (columns - 1)) / columns;
@@ -162,12 +182,30 @@ class PdfLayout {
             PdfField field = fields[index];
             String labelText = field.label() == null ? "" : field.label();
             float labelW = regular.getWidth(labelText, labelSize);
-            float fieldX = x + labelW + 5f;
-            float fieldW = Math.max(width - labelW - 5f - 4f, 40f);
+            float fieldX = x + labelW + 6f;
+            // Campo largo il 55% dello spazio residuo, per lasciare aria a destra
+            float fieldW = Math.min(width - labelW - 10f, width * 0.55f);
+            if (fieldW < 40f) fieldW = 40f;
+            // Posiziona il campo sulla stessa linea del testo label
+            float fieldBottom = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT + labelSize * 0.25f;
             label(labelText, x, baseline(labelSize), labelSize);
-            addTextField(field.name(), fieldX, fieldW, field.value() == null ? "" : field.value());
+            addTextFieldAt(field.name(), fieldX, fieldW, field.value() == null ? "" : field.value(), fieldBottom);
         }
         cursor += FIELD_HEIGHT + FIELD_PADDING;
+    }
+
+    /** Campo testo posizionato a una y assoluta specifica (stessa linea del label). */
+    private void addTextFieldAt(String name, float x, float width, String value, float fieldBottom) {
+        PdfTextFormField field = new TextFormFieldBuilder(document, name)
+                .setWidgetRectangle(new Rectangle(x, fieldBottom, width, FIELD_HEIGHT))
+                .setPage(page)
+                .createText();
+        field.setFont(regular).setFontSize(9f);
+        field.setAlternativeName(name);
+        if (value != null && !value.isBlank()) {
+            field.setValue(value);
+        }
+        acroForm.addField(field);
     }
 
     /** Campo a tendina: le opzioni sono testo libero, il valore selezionato coincide
@@ -237,7 +275,7 @@ class PdfLayout {
         note.setAlternativeName("Nota per l'item " + item.officialCode());
         acroForm.addField(note);
 
-        cursor += height + FIELD_PADDING + 3f;
+        cursor += height + FIELD_PADDING + 8f;
     }
 
     private void addTextField(String name, float x, float width, String value) {
