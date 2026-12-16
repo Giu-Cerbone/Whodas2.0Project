@@ -7,7 +7,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import it.whodas.certificate.client.NotificationClient;
 import it.whodas.certificate.service.CertificateService;
 import it.whodas.common.dto.CertificateDto;
 import it.whodas.common.dto.DomainScoreDto;
@@ -23,11 +22,9 @@ public class WhodasReportController {
     private static final String USERNAME_HEADER = "X-Username";
 
     private final CertificateService service;
-    private final NotificationClient notificationClient;
 
-    public WhodasReportController(CertificateService service, NotificationClient notificationClient) {
+    public WhodasReportController(CertificateService service) {
         this.service = service;
-        this.notificationClient = notificationClient;
     }
 
     private String resolveUserUid(@RequestHeader(value = USERNAME_HEADER, required = false) String xUsername) {
@@ -42,7 +39,6 @@ public class WhodasReportController {
             @RequestHeader(value = USERNAME_HEADER, required = false) String xUsername) {
         String uid = resolveUserUid(xUsername);
         List<CertificateDto> certificates = service.findAll(uid);
-        notificationClient.sendDataLoadedNotification(xUsername, "GET /api/v1/whodas-reports");
         return ResponseEntity.ok(certificates.stream().map(this::toWhodasReportDto).toList());
     }
 
@@ -51,7 +47,6 @@ public class WhodasReportController {
             @RequestHeader(value = USERNAME_HEADER, required = false) String xUsername) {
         String uid = resolveUserUid(xUsername);
         CertificateDto certificate = service.findById(id, uid);
-        notificationClient.sendDataLoadedNotification(xUsername, "GET /api/v1/whodas-reports/{id}");
         return ResponseEntity.ok(toWhodasReportDto(certificate));
     }
 
@@ -60,7 +55,6 @@ public class WhodasReportController {
             @RequestHeader(value = USERNAME_HEADER, required = false) String xUsername) {
         String uid = resolveUserUid(xUsername);
         CertificateDto certificate = service.findByCertificateNumber(reportNumber, uid);
-        notificationClient.sendDataLoadedNotification(xUsername, "GET /api/v1/whodas-reports/number/{reportNumber}");
         return ResponseEntity.ok(toWhodasReportDto(certificate));
     }
 
@@ -69,7 +63,6 @@ public class WhodasReportController {
             @RequestHeader(value = USERNAME_HEADER, required = false) String xUsername) {
         String uid = resolveUserUid(xUsername);
         List<CertificateDto> certificates = service.findByPatientId(patientId, uid);
-        notificationClient.sendDataLoadedNotification(xUsername, "GET /api/v1/whodas-reports/patient/{patientId}");
         return ResponseEntity.ok(certificates.stream().map(this::toWhodasReportDto).toList());
     }
 
@@ -78,7 +71,6 @@ public class WhodasReportController {
             @RequestHeader(value = USERNAME_HEADER, required = false) String xUsername) {
         String uid = resolveUserUid(xUsername);
         List<CertificateDto> certificates = service.findByAssessmentId(assessmentId, uid);
-        notificationClient.sendDataLoadedNotification(xUsername, "GET /api/v1/whodas-reports/assessment/{assessmentId}");
         return ResponseEntity.ok(certificates.stream().map(this::toWhodasReportDto).toList());
     }
 
@@ -88,7 +80,6 @@ public class WhodasReportController {
         String uid = resolveUserUid(xUsername);
         CertificateDto certDto = toCertificateDto(dto);
         CertificateDto created = service.create(certDto, uid);
-        notificationClient.sendDataLoadedNotification(xUsername, "POST /api/v1/whodas-reports");
         return ResponseEntity.status(201).body(toWhodasReportDto(created));
     }
 
@@ -99,7 +90,6 @@ public class WhodasReportController {
         CertificateDto certDto = toCertificateDto(dto);
         certDto.setId(id);
         CertificateDto updated = service.update(id, certDto, uid);
-        notificationClient.sendDataLoadedNotification(xUsername, "PUT /api/v1/whodas-reports/{id}");
         return ResponseEntity.ok(toWhodasReportDto(updated));
     }
 
@@ -108,7 +98,6 @@ public class WhodasReportController {
             @RequestHeader(value = USERNAME_HEADER, required = false) String xUsername) {
         String uid = resolveUserUid(xUsername);
         service.delete(id, uid);
-        notificationClient.sendDataLoadedNotification(xUsername, "DELETE /api/v1/whodas-reports/{id}");
         return ResponseEntity.noContent().build();
     }
 
