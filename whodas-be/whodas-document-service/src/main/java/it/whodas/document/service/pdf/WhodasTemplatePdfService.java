@@ -101,6 +101,7 @@ public class WhodasTemplatePdfService {
     // ------------------------------------------------------------------
 
     private void drawHeader(PdfLayout layout, TemplateRequest request) {
+        layout.drawLogo();
         layout.text("WHODAS 2.0", TITLE_SIZE, true, ColorConstants.BLACK, 0f);
         layout.text("WORLD HEALTH ORGANIZATION", SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 1f);
         layout.text("DISABILITY ASSESSMENT SCHEDULE 2.0", SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 2f);

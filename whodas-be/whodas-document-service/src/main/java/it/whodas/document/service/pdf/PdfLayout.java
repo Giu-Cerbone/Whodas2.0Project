@@ -75,7 +75,7 @@ class PdfLayout {
 
     /** Disegna il logo dell'originale in alto a sinistra e avanza il cursore di layout. */
     void drawLogo() {
-        try (var in = getClass().getResourceAsStream("/logo/Whodas20_1024.jpg")) {
+        try (var in = getClass().getResourceAsStream("/logo/whodas20.jpg")) {
             if (in == null) {
                 return;
             }
@@ -154,11 +154,11 @@ class PdfLayout {
     void fieldRow(int columns, PdfField... fields) {
         float labelSize = 7.5f;
         float width = (contentWidth() - FIELD_GAP * (columns - 1)) / columns;
+        if (!canFit(labelSize + FIELD_HEIGHT + FIELD_PADDING)) {
+            newPage();
+        }
         for (int index = 0; index < fields.length && index < columns; index++) {
             float x = MARGIN_LEFT + index * (width + FIELD_GAP);
-            if (!canFit(labelSize + FIELD_HEIGHT + FIELD_PADDING)) {
-                newPage();
-            }
             PdfField field = fields[index];
             String labelText = field.label() == null ? "" : field.label();
             float labelW = regular.getWidth(labelText, labelSize);
@@ -166,8 +166,8 @@ class PdfLayout {
             float fieldW = Math.max(width - labelW - 5f - 4f, 40f);
             label(labelText, x, baseline(labelSize), labelSize);
             addTextField(field.name(), fieldX, fieldW, field.value() == null ? "" : field.value());
-            cursor += FIELD_HEIGHT + FIELD_PADDING;
         }
+        cursor += FIELD_HEIGHT + FIELD_PADDING;
     }
 
     /** Campo a tendina: le opzioni sono testo libero, il valore selezionato coincide
