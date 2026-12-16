@@ -106,9 +106,9 @@ public class WhodasTemplatePdfService {
                 + (request.language() == null ? "it" : request.language()),
                 SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 2f);
         if (request.compileTypeLabel() != null && !request.compileTypeLabel().isBlank()) {
-            layout.text("Tipo di compilazione: " + request.compileTypeLabel(),
-                    SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 2f);
-        }
+        layout.text("Tipo di compilazione: " + request.compileTypeLabel(),
+                SUBTITLE_SIZE, false, ColorConstants.DARK_GRAY, 2f);
+    }
         layout.horizontalRule(4f);
     }
 
@@ -144,8 +144,7 @@ public class WhodasTemplatePdfService {
                 BODY_SIZE, true, ColorConstants.BLACK, 2f);
         layout.text("Per ogni domanda scegli una sola risposta: "
                         + String.join("  |  ", WhodasScale.labels()) + ".",
-                SMALL_SIZE, false, ColorConstants.DARK_GRAY, 0f);
-        layout.horizontalRule(6f);
+                SMALL_SIZE, false, ColorConstants.DARK_GRAY, 8f);
     }
 
     // ------------------------------------------------------------------

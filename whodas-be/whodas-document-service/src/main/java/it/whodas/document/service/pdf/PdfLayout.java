@@ -24,6 +24,7 @@ import org.slf4j.LoggerFactory;
 
 import com.itextpdf.io.image.ImageData;
 import com.itextpdf.io.image.ImageDataFactory;
+import com.itextpdf.kernel.pdf.xobject.PdfImageXObject;
 
 /**
  * Motore di impaginazione del modello: scrive il testo e colloca i campi modulo
@@ -38,13 +39,13 @@ class PdfLayout {
 
     private static final float MARGIN_LEFT = 36f;
     private static final float MARGIN_RIGHT = 36f;
-    private static final float MARGIN_TOP = 125f;
+    private static final float MARGIN_TOP = 10f;
     private static final float MARGIN_BOTTOM = 46f;
     private static final float FIELD_HEIGHT = 14f;
     private static final float FIELD_GAP = 6f;
     private static final float FIELD_PADDING = 8f;
     private static final float SCORE_FIELD_WIDTH = 132f;
-    private static final float HEADER_HEIGHT = 8f;
+    private static final float HEADER_HEIGHT = 80f;
 
     private static final Logger log = LoggerFactory.getLogger(PdfLayout.class);
 
@@ -103,15 +104,20 @@ class PdfLayout {
             ImageData imgData = ImageDataFactory.create(in.readAllBytes());
             float imgW = contentWidth();
             float imgH = imgW * imgData.getHeight() / imgData.getWidth();
-            float maxImgH = 1.4f;
+            float maxImgH = 75f;
             if (imgH > maxImgH) {
                 imgH = maxImgH;
                 imgW = imgH * imgData.getWidth() / imgData.getHeight();
             }
             float headerTop = page.getPageSize().getHeight() - MARGIN_TOP;
+            float headerBottom = headerTop - HEADER_HEIGHT;
             float imgX = MARGIN_LEFT;
-            float imgY = headerTop - HEADER_HEIGHT;
-            canvas.addImageAt(imgData, imgX, imgY, true);
+            float imgY = headerTop - imgH; // allineamento on top
+            PdfImageXObject xobj = new PdfImageXObject(imgData);
+            canvas.saveState();
+            canvas.concatMatrix(imgW / xobj.getWidth(), 0, 0, imgH / xobj.getHeight(), imgX, imgY);
+            canvas.addXObject(xobj);
+            canvas.restoreState();
         } catch (Exception ex) {
             log.debug("Impossibile disegnare l'immagine header nel PDF: {}", ex.getMessage());
         }
