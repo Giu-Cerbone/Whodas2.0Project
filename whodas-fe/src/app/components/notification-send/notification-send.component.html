@@ -14,7 +14,7 @@
       <strong>{{ sentNotification.stato === 'PROGRAMMATO' ? 'programmata' : 'inviata' }}</strong>
       per <strong>{{ sentNotification.username }}</strong>
       &mdash; <strong>{{ sentNotification.oggetto }}</strong>
-      con spedizione {{ sentNotification.dataSpedizione | date:'dd/MM/yyyy HH:mm' }}
+      con spedizione {{ sentNotification.dataSpedizione | date:'dd-MM-yyyy HH:mm' }}
       <span *ngIf="sentNotification.priorita" class="badge ms-1" [ngClass]="{
         'bg-secondary': sentNotification.priorita === 'BASSA',
         'bg-primary': sentNotification.priorita === 'MEDIA',
@@ -102,8 +102,10 @@
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label" for="dataSpedizione">Data e ora di spedizione *</label>
-            <input id="dataSpedizione" type="datetime-local" class="form-control" formControlName="dataSpedizione"
+            <input id="dataSpedizione" type="text" class="form-control data-spedizione-input" readonly
+                   [value]="dataSpedizioneFormatted"
                    [class.is-invalid]="notificationForm.get('dataSpedizione')?.invalid && notificationForm.get('dataSpedizione')?.touched">
+            <input type="hidden" formControlName="dataSpedizione">
             <div class="invalid-feedback">La data di spedizione è obbligatoria</div>
             <div class="form-text">
               <span *ngIf="isScheduled">
@@ -116,6 +118,7 @@
           </div>
         </div>
       </div>
+
 
       <div class="card-footer text-end">
         <button type="button" class="btn btn-secondary me-2" (click)="onReset()" [disabled]="sending">
