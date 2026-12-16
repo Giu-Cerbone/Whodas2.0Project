@@ -38,12 +38,13 @@ class PdfLayout {
 
     private static final float MARGIN_LEFT = 36f;
     private static final float MARGIN_RIGHT = 36f;
-    private static final float MARGIN_TOP = 40f;
+    private static final float MARGIN_TOP = 125f;
     private static final float MARGIN_BOTTOM = 46f;
     private static final float FIELD_HEIGHT = 14f;
     private static final float FIELD_GAP = 6f;
     private static final float FIELD_PADDING = 8f;
     private static final float SCORE_FIELD_WIDTH = 132f;
+    private static final float HEADER_HEIGHT = 8f;
 
     private static final Logger log = LoggerFactory.getLogger(PdfLayout.class);
 
@@ -68,10 +69,10 @@ class PdfLayout {
     void newPage() {
         page = document.addNewPage();
         canvas = new PdfCanvas(page);
-        cursor = MARGIN_TOP;
         pageNumber++;
-        drawFooter();
         drawHeaderImage();
+        drawFooter();
+        cursor = MARGIN_TOP + HEADER_HEIGHT + 8f;
     }
 
     /** Disegna il logo dell'originale in alto a sinistra e avanza il cursore di layout. */
@@ -92,7 +93,8 @@ class PdfLayout {
         }
     }
 
-    /** Disegna l'immagine dell'header (whodas20_text.jpg) a tutta larghezza utile, altezza contenuta. */
+    /** Disegna l'immagine dell'header (whodas20_text.jpg) centrata nell'area header
+     *  di altezza fissa HEADER_HEIGHT, su ogni pagina. */
     void drawHeaderImage() {
         try (var in = getClass().getResourceAsStream("/logo/whodas20_text.jpg")) {
             if (in == null) {
@@ -101,15 +103,15 @@ class PdfLayout {
             ImageData imgData = ImageDataFactory.create(in.readAllBytes());
             float imgW = contentWidth();
             float imgH = imgW * imgData.getHeight() / imgData.getWidth();
-            float maxImgH = 22f;
+            float maxImgH = 1.4f;
             if (imgH > maxImgH) {
                 imgH = maxImgH;
                 imgW = imgH * imgData.getWidth() / imgData.getHeight();
             }
+            float headerTop = page.getPageSize().getHeight() - MARGIN_TOP;
             float imgX = MARGIN_LEFT;
-            float imgY = page.getPageSize().getHeight() - MARGIN_TOP - imgH;
+            float imgY = headerTop - HEADER_HEIGHT;
             canvas.addImageAt(imgData, imgX, imgY, true);
-            cursor += imgH + 2f;
         } catch (Exception ex) {
             log.debug("Impossibile disegnare l'immagine header nel PDF: {}", ex.getMessage());
         }
@@ -182,8 +184,8 @@ class PdfLayout {
         if (!canFit(labelSize + FIELD_HEIGHT + FIELD_PADDING)) {
             newPage();
         }
-        // Posiziona il campo con il centro allineato al baseline del testo label
-        float fieldBottom = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT * 0.2f;
+        // Posiziona il campo leggermente sopra la label per un migliore allineamento visivo
+        float fieldBottom = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT * 0.05f;
         for (int index = 0; index < fields.length && index < columns; index++) {
             float x = MARGIN_LEFT + index * (width + FIELD_GAP);
             PdfField field = fields[index];
@@ -192,8 +194,7 @@ class PdfLayout {
             float fieldX = x + labelW + 6f;
             float fieldW = Math.min(width - labelW - 10f, width * 0.55f);
             if (fieldW < 40f) fieldW = 40f;
-            // Label con baseline allineata al centro del campo
-            float labelY = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT * 0.2f + FIELD_HEIGHT * 0.55f;
+            float labelY = fieldBottom + FIELD_HEIGHT * 0.5f;
             label(labelText, x, labelY, labelSize);
             addTextFieldAt(field.name(), fieldX, fieldW, field.value() == null ? "" : field.value(), fieldBottom);
         }
