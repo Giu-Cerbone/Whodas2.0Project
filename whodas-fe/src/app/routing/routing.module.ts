@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { AuthGuard, LoginGuard, SpecialUsersGuard } from '../guards/auth.guard';
+import { AuthGuard, LoginGuard } from '../guards/auth.guard';
 
 export const routes: Routes = [
   { path: 'login', loadComponent: () => import('../components/header/login.component').then(c => c.HeaderComponent), canActivate: [LoginGuard] },
@@ -18,7 +18,7 @@ export const routes: Routes = [
   { path: 'documents/download', loadComponent: () => import('../components/document-download/document-download.component').then(c => c.DocumentDownloadComponent),canActivate: [AuthGuard] },
   { path: 'documents/history', loadComponent: () => import('../components/document-history/document-history.component').then(c => c.DocumentHistoryComponent),canActivate: [AuthGuard] },
   { path: 'whodas-reports', loadComponent: () => import('../components/certificate-management/whodas-report-management.component').then(c => c.WhodasReportManagementComponent), canActivate: [AuthGuard] },
-  { path: 'notifications/send', loadComponent: () => import('../components/notification-send/notification-send.component').then(c => c.NotificationSendComponent),canActivate: [AuthGuard, SpecialUsersGuard] },
+  { path: 'notifications/send', loadComponent: () => import('../components/notification-send/notification-send.component').then(c => c.NotificationSendComponent),canActivate: [AuthGuard] },
   { path: 'notifications', loadComponent: () => import('../components/notification-list/notification-list.component').then(c => c.NotificationListComponent),canActivate: [AuthGuard] },
   { path: 'users', loadComponent: () => import('../components/user-management/user-management.component').then(c => c.UserManagementComponent), canActivate: [AuthGuard] },
   { path: '**', redirectTo: 'dashboard' }

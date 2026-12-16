@@ -48,3 +48,8 @@
   padding: 6px 10px;
   font-weight: 500;
 }
+
+.data-spedizione-input {
+  width: 170px;
+  max-width: 170px;
+}
