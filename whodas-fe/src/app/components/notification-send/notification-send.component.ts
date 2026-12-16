@@ -114,6 +114,14 @@ export class NotificationSendComponent implements OnInit {
     this.userDropdownOpen = false;
   }
 
+  get dataSpedizioneFormatted(): string {
+    const value = this.notificationForm.get('dataSpedizione')?.value;
+    if (!value) return '';
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
   get isScheduled(): boolean {
     const value = this.notificationForm.get('dataSpedizione')?.value;
     return !!value && new Date(value).getTime() > Date.now();
