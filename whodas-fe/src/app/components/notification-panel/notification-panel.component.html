@@ -56,7 +56,7 @@
             {{ notification.description | slice: 0:100 }}<span *ngIf="notification.description.length > 100">...</span>
           </div>
           <div class="notification-time">
-            <i class="fas fa-clock me-1"></i>{{ notification.dataSpedizione | date:'dd/MM/yyyy HH:mm' }}
+            <i class="fas fa-clock me-1"></i>{{ notification.dataSpedizione | date:'dd-MM-yyyy HH:mm' }}
           </div>
         </div>
         <button class="btn btn-sm btn-outline-secondary notification-delete" (click)="$event.stopPropagation(); deleteNotification(notification)" data-tooltip="Elimina">

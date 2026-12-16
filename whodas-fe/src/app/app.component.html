@@ -35,7 +35,17 @@
   </div>
   <ul class="nav flex-column px-2">
     @if (isAutonomo()) {
-      <!-- UTENTE_AUTONOMO: solo Manuale (+ Notifiche sotto, comune a tutti i tipi di utente) -->
+      <!-- UTENTE_AUTONOMO: Questionario + Manuale (+ Spedizione Notifica comune a tutti i tipi di utente) -->
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/questionnaire" routerLinkActive="active">
+          <i class="fas fa-list me-2"></i> {{ getMenuLabel('questionnaire') }}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/notifications/send" routerLinkActive="active">
+          <i class="fas fa-paper-plane me-2"></i> Spedizione Notifica
+        </a>
+      </li>
       <li class="nav-item">
         <a class="nav-link" href="#" (click)="openGuideline(); $event.preventDefault()">
           <i class="fas fa-book me-2"></i> Manuale
@@ -74,16 +84,16 @@
         </a>
       </li>
       <li class="nav-item">
+        <a class="nav-link" routerLink="/notifications/send" routerLinkActive="active">
+          <i class="fas fa-paper-plane me-2"></i> Spedizione Notifica
+        </a>
+      </li>
+      <li class="nav-item">
         <a class="nav-link" href="#" (click)="openGuideline(); $event.preventDefault()">
           <i class="fas fa-book me-2"></i> Manuale
         </a>
       </li>
     }
-    <li class="nav-item">
-      <a class="nav-link" routerLink="/notifications/send" routerLinkActive="active">
-        <i class="fas fa-paper-plane me-2"></i> Spedizione Notifica
-      </a>
-    </li>
   </ul>
 </aside>
 

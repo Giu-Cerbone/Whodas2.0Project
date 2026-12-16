@@ -190,3 +190,26 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Template download modal: limited height, scrollable body, fixed footer */
+.modal-template-download {
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-template-download .modal-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 90vh;
+}
+
+.modal-template-download .modal-body {
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.modal-template-download .modal-footer {
+  flex-shrink: 0;
+}

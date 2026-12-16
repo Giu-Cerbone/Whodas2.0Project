@@ -14,7 +14,7 @@
       <strong>{{ sentNotification.stato === 'PROGRAMMATO' ? 'programmata' : 'inviata' }}</strong>
       per <strong>{{ sentNotification.username }}</strong>
       &mdash; <strong>{{ sentNotification.oggetto }}</strong>
-      con spedizione {{ sentNotification.dataSpedizione | date:'dd/MM/yyyy HH:mm' }}
+      con spedizione {{ sentNotification.dataSpedizione | date:'dd-MM-yyyy HH:mm' }}
       <span *ngIf="sentNotification.priorita" class="badge ms-1" [ngClass]="{
         'bg-secondary': sentNotification.priorita === 'BASSA',
         'bg-primary': sentNotification.priorita === 'MEDIA',
