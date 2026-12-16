@@ -22,3 +22,21 @@ uidNumber: 10000
 gidNumber: 10000
 homeDirectory: /home/whodas_user
 loginShell: /bin/sh
+
+dn: uid=gcerbone,ou=users,dc=whodascompany,dc=local
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: gcerbone
+cn: Giuseppe Cerbone
+sn: Cerbone
+givenName: Giuseppe
+mail: giuseppe_cerbone@hotmail.com
+userPassword: gcerbone
+uidNumber: 10001
+gidNumber: 10000
+homeDirectory: /home/gcerbone
+loginShell: /bin/sh
