@@ -183,7 +183,7 @@ class PdfLayout {
             newPage();
         }
         // Posiziona il campo con il centro allineato al baseline del testo label
-        float fieldBottom = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT * 0.4f;
+        float fieldBottom = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT * 0.2f;
         for (int index = 0; index < fields.length && index < columns; index++) {
             float x = MARGIN_LEFT + index * (width + FIELD_GAP);
             PdfField field = fields[index];
@@ -193,7 +193,7 @@ class PdfLayout {
             float fieldW = Math.min(width - labelW - 10f, width * 0.55f);
             if (fieldW < 40f) fieldW = 40f;
             // Label con baseline allineata al centro del campo
-            float labelY = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT * 0.4f + FIELD_HEIGHT * 0.55f;
+            float labelY = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT * 0.2f + FIELD_HEIGHT * 0.55f;
             label(labelText, x, labelY, labelSize);
             addTextFieldAt(field.name(), fieldX, fieldW, field.value() == null ? "" : field.value(), fieldBottom);
         }
