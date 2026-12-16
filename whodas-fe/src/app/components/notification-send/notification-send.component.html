@@ -102,7 +102,7 @@
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label" for="dataSpedizione">Data e ora di spedizione *</label>
-            <input id="dataSpedizione" type="text" class="form-control" readonly
+            <input id="dataSpedizione" type="text" class="form-control data-spedizione-input" readonly
                    [value]="dataSpedizioneFormatted"
                    [class.is-invalid]="notificationForm.get('dataSpedizione')?.invalid && notificationForm.get('dataSpedizione')?.touched">
             <input type="hidden" formControlName="dataSpedizione">
