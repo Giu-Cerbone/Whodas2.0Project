@@ -102,7 +102,7 @@
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label" for="dataSpedizione">Data e ora di spedizione *</label>
-            <input id="dataSpedizione" type="datetime-local" class="form-control" formControlName="dataSpedizione"
+            <input id="dataSpedizione" type="text" class="form-control" formControlName="dataSpedizione" readonly
                    [class.is-invalid]="notificationForm.get('dataSpedizione')?.invalid && notificationForm.get('dataSpedizione')?.touched">
             <div class="invalid-feedback">La data di spedizione è obbligatoria</div>
             <div class="form-text">
