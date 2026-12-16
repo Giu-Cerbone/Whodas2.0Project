@@ -92,7 +92,7 @@ class PdfLayout {
         }
     }
 
-    /** Disegna l'immagine dell'header (whodas20_text.jpg) a tutta larghezza utile. */
+    /** Disegna l'immagine dell'header (whodas20_text.jpg) a tutta larghezza utile, altezza contenuta. */
     void drawHeaderImage() {
         try (var in = getClass().getResourceAsStream("/logo/whodas20_text.jpg")) {
             if (in == null) {
@@ -101,10 +101,15 @@ class PdfLayout {
             ImageData imgData = ImageDataFactory.create(in.readAllBytes());
             float imgW = contentWidth();
             float imgH = imgW * imgData.getHeight() / imgData.getWidth();
+            float maxImgH = 22f;
+            if (imgH > maxImgH) {
+                imgH = maxImgH;
+                imgW = imgH * imgData.getWidth() / imgData.getHeight();
+            }
             float imgX = MARGIN_LEFT;
             float imgY = page.getPageSize().getHeight() - MARGIN_TOP - imgH;
             canvas.addImageAt(imgData, imgX, imgY, true);
-            cursor += imgH + 4f;
+            cursor += imgH + 2f;
         } catch (Exception ex) {
             log.debug("Impossibile disegnare l'immagine header nel PDF: {}", ex.getMessage());
         }
@@ -177,18 +182,19 @@ class PdfLayout {
         if (!canFit(labelSize + FIELD_HEIGHT + FIELD_PADDING)) {
             newPage();
         }
+        // Posiziona il campo con il centro allineato al baseline del testo label
+        float fieldBottom = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT * 0.4f;
         for (int index = 0; index < fields.length && index < columns; index++) {
             float x = MARGIN_LEFT + index * (width + FIELD_GAP);
             PdfField field = fields[index];
             String labelText = field.label() == null ? "" : field.label();
             float labelW = regular.getWidth(labelText, labelSize);
             float fieldX = x + labelW + 6f;
-            // Campo largo il 55% dello spazio residuo, per lasciare aria a destra
             float fieldW = Math.min(width - labelW - 10f, width * 0.55f);
             if (fieldW < 40f) fieldW = 40f;
-            // Posiziona il campo sulla stessa linea del testo label
-            float fieldBottom = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT + labelSize * 0.25f;
-            label(labelText, x, baseline(labelSize), labelSize);
+            // Label con baseline allineata al centro del campo
+            float labelY = page.getPageSize().getHeight() - cursor - FIELD_HEIGHT * 0.4f + FIELD_HEIGHT * 0.55f;
+            label(labelText, x, labelY, labelSize);
             addTextFieldAt(field.name(), fieldX, fieldW, field.value() == null ? "" : field.value(), fieldBottom);
         }
         cursor += FIELD_HEIGHT + FIELD_PADDING;
