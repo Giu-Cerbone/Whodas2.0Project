@@ -9,6 +9,7 @@ Sotto Oracle Cloud, prima pulisci la cartella '/home/opc/whodas-cloud/' di tutto
 
 Ora sempre su Oracle CLoud e solo su Oracle Cloud, dobbiamo committare e pushare i progetti 'whodas-be' e 'whodas-fe' sotto '/home/opc/whodas-cloud' e la configurazione copmpleta di 'Postfix' su
 git, repository 'Whodas20_Cloud_Oracle' e sul branch 'Whodas20-V4.0.0_Modifiche'.
+Per Git il token di accesso e' : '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'
 
 
 Campo JXplorer
